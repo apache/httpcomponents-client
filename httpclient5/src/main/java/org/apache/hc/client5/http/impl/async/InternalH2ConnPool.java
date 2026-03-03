@@ -45,6 +45,7 @@ import org.apache.hc.core5.http2.nio.command.PingCommand;
 import org.apache.hc.core5.http2.nio.support.BasicPingHandler;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.io.ModalCloseable;
+import org.apache.hc.core5.net.NamedEndpoint;
 import org.apache.hc.core5.reactor.AbstractIOSessionPool;
 import org.apache.hc.core5.reactor.Command;
 import org.apache.hc.core5.reactor.ConnectionInitiator;
@@ -63,7 +64,16 @@ class InternalH2ConnPool implements ModalCloseable {
             final ConnectionInitiator connectionInitiator,
             final Resolver<HttpHost, InetSocketAddress> addressResolver,
             final TlsStrategy tlsStrategy) {
-        this.sessionPool = new SessionPool(clock, connectionInitiator, addressResolver, tlsStrategy);
+        this(clock, connectionInitiator, addressResolver, tlsStrategy, null);
+    }
+
+    InternalH2ConnPool(
+            final Clock clock,
+            final ConnectionInitiator connectionInitiator,
+            final Resolver<HttpHost, InetSocketAddress> addressResolver,
+            final TlsStrategy tlsStrategy,
+            final H2RouteOperator routeOperator) {
+        this.sessionPool = new SessionPool(clock, connectionInitiator, addressResolver, tlsStrategy, routeOperator);
     }
 
     @Override
@@ -96,17 +106,20 @@ class InternalH2ConnPool implements ModalCloseable {
         private final ConnectionInitiator connectionInitiator;
         private final Resolver<HttpHost, InetSocketAddress> addressResolver;
         private final TlsStrategy tlsStrategy;
+        private final H2RouteOperator routeOperator;
 
         private volatile Resolver<HttpHost, ConnectionConfig> connectionConfigResolver;
 
         SessionPool(final Clock clock,
                     final ConnectionInitiator connectionInitiator,
                     final Resolver<HttpHost, InetSocketAddress> addressResolver,
-                    final TlsStrategy tlsStrategy) {
+                    final TlsStrategy tlsStrategy,
+                    final H2RouteOperator routeOperator) {
             super(clock);
             this.connectionInitiator = connectionInitiator;
             this.addressResolver = addressResolver;
             this.tlsStrategy = tlsStrategy;
+            this.routeOperator = routeOperator;
         }
 
         public void setConnectionConfigResolver(final Resolver<HttpHost, ConnectionConfig> connectionConfigResolver) {
@@ -117,13 +130,16 @@ class InternalH2ConnPool implements ModalCloseable {
         protected Future<IOSession> connectSession(final HttpRoute route,
                                                    final Timeout timeout,
                                                    final FutureCallback<IOSession> callback) {
+            final HttpHost proxy = route.getProxyHost();
             final HttpHost target = route.getTargetHost();
+            final HttpHost firstHop = proxy != null ? proxy : target;
+            final NamedEndpoint firstHopName = proxy == null && route.getTargetName() != null ? route.getTargetName() : firstHop;
             final InetSocketAddress localAddress = route.getLocalSocketAddress();
-            final InetSocketAddress remoteAddress = addressResolver.resolve(target);
+            final InetSocketAddress remoteAddress = addressResolver.resolve(firstHop);
             final ConnectionConfig connectionConfig = resolveConnectionConfig(route);
             final Timeout connectTimeout = timeout != null ? timeout : connectionConfig.getConnectTimeout();
             return connectionInitiator.connect(
-                    target,
+                    firstHopName,
                     remoteAddress,
                     localAddress,
                     connectTimeout,
@@ -134,12 +150,12 @@ class InternalH2ConnPool implements ModalCloseable {
                         public void completed(final IOSession ioSession) {
                             final Timeout socketTimeout = connectionConfig.getSocketTimeout();
                             if (tlsStrategy != null
-                                    && URIScheme.HTTPS.same(target.getSchemeName())
+                                    && URIScheme.HTTPS.same(firstHop.getSchemeName())
                                     && ioSession instanceof TransportSecurityLayer) {
                                 ioSession.setSocketTimeout(connectTimeout);
                                 tlsStrategy.upgrade(
                                         (TransportSecurityLayer) ioSession,
-                                        target,
+                                        firstHopName,
                                         null,
                                         connectTimeout,
                                         new CallbackContribution<TransportSecurityLayer>(callback) {
@@ -149,7 +165,7 @@ class InternalH2ConnPool implements ModalCloseable {
                                                 if (socketTimeout != null) {
                                                     ioSession.setSocketTimeout(socketTimeout);
                                                 }
-                                                callback.completed(ioSession);
+                                                completeRoute(route, connectTimeout, ioSession, callback);
                                             }
 
                                         });
@@ -157,11 +173,23 @@ class InternalH2ConnPool implements ModalCloseable {
                                 if (socketTimeout != null) {
                                     ioSession.setSocketTimeout(socketTimeout);
                                 }
-                                callback.completed(ioSession);
+                                completeRoute(route, connectTimeout, ioSession, callback);
                             }
                         }
 
                     });
+        }
+
+        private void completeRoute(
+                final HttpRoute route,
+                final Timeout connectTimeout,
+                final IOSession ioSession,
+                final FutureCallback<IOSession> callback) {
+            if (routeOperator != null) {
+                routeOperator.completeRoute(route, connectTimeout, ioSession, callback);
+            } else {
+                callback.completed(ioSession);
+            }
         }
 
         @Override
@@ -195,9 +223,10 @@ class InternalH2ConnPool implements ModalCloseable {
         }
 
         ConnectionConfig resolveConnectionConfig(final HttpRoute route) {
-            final HttpHost target = route.getTargetHost();
+            final HttpHost proxy = route.getProxyHost();
+            final HttpHost firstHop = proxy != null ? proxy : route.getTargetHost();
             final Resolver<HttpHost, ConnectionConfig> localResolver = connectionConfigResolver;
-            final ConnectionConfig connectionConfig = localResolver != null ? localResolver.resolve(target) : null;
+            final ConnectionConfig connectionConfig = localResolver != null ? localResolver.resolve(firstHop) : null;
             return connectionConfig != null ? connectionConfig : ConnectionConfig.DEFAULT;
         }
 
