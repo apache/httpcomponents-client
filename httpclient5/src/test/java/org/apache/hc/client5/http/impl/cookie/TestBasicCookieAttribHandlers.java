@@ -27,7 +27,9 @@
 
 package org.apache.hc.client5.http.impl.cookie;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 
 import org.apache.hc.client5.http.cookie.Cookie;
@@ -332,6 +334,75 @@ class TestBasicCookieAttribHandlers {
     }
 
     @Test
+    void testBasicSecureValidate() {
+        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+        final CookieAttributeHandler h = BasicSecureHandler.INSTANCE;
+
+        final CookieOrigin nonSecureOrigin = new CookieOrigin("somehost", 80, "/stuff", false);
+        final CookieOrigin secureOrigin = new CookieOrigin("somehost", 443, "/stuff", true);
+
+        // A secure cookie must not be accepted over a non-secure connection.
+        cookie.setSecure(true);
+        Assertions.assertThrows(MalformedCookieException.class, () -> h.validate(cookie, nonSecureOrigin));
+        Assertions.assertDoesNotThrow(() -> h.validate(cookie, secureOrigin));
+
+        // A non-secure cookie is unaffected by the origin's security.
+        cookie.setSecure(false);
+        Assertions.assertDoesNotThrow(() -> h.validate(cookie, nonSecureOrigin));
+    }
+
+    @Test
+    void testBasicSameSiteValidate() {
+        final CookieAttributeHandler h = BasicSameSiteHandler.INSTANCE;
+        final CookieOrigin origin = new CookieOrigin("somehost", 443, "/stuff", true);
+
+        final BasicClientCookie none = new BasicClientCookie("name", "value");
+        none.setAttribute(Cookie.SAME_SITE_ATTR, "None");
+        // SameSite=None without Secure is rejected.
+        Assertions.assertThrows(MalformedCookieException.class, () -> h.validate(none, origin));
+        // SameSite=None with Secure is accepted.
+        none.setSecure(true);
+        Assertions.assertDoesNotThrow(() -> h.validate(none, origin));
+
+        final BasicClientCookie lax = new BasicClientCookie("name", "value");
+        lax.setAttribute(Cookie.SAME_SITE_ATTR, "Lax");
+        Assertions.assertDoesNotThrow(() -> h.validate(lax, origin));
+    }
+
+    @Test
+    void testMaxAgeExpiryCappedAt400Days() throws Exception {
+        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+        final Instant before = Instant.now();
+        // A Max-Age of ~68 years must be capped to 400 days from now.
+        BasicMaxAgeHandler.INSTANCE.parse(cookie, Integer.toString(Integer.MAX_VALUE));
+        final Instant expiry = cookie.getExpiryInstant();
+        Assertions.assertNotNull(expiry);
+        Assertions.assertFalse(expiry.isAfter(before.plus(Duration.ofDays(400)).plusSeconds(5)));
+        Assertions.assertTrue(expiry.isAfter(before.plus(Duration.ofDays(399))));
+    }
+
+    @Test
+    void testMaxAgeLargerThanIntegerAcceptedAndCapped() throws Exception {
+        final Instant before = Instant.now();
+        final Instant upper = before.plus(Duration.ofDays(400)).plusSeconds(5);
+        final Instant lower = before.plus(Duration.ofDays(399));
+
+        // Just beyond Integer.MAX_VALUE: must be accepted, not rejected, then capped.
+        final BasicClientCookie c1 = new BasicClientCookie("name", "value");
+        BasicMaxAgeHandler.INSTANCE.parse(c1, "3000000000");
+        Assertions.assertNotNull(c1.getExpiryInstant());
+        Assertions.assertFalse(c1.getExpiryInstant().isAfter(upper));
+        Assertions.assertTrue(c1.getExpiryInstant().isAfter(lower));
+
+        // Far beyond Long.MAX_VALUE: still accepted and capped rather than overflowing.
+        final BasicClientCookie c2 = new BasicClientCookie("name", "value");
+        BasicMaxAgeHandler.INSTANCE.parse(c2, "99999999999999999999999999");
+        Assertions.assertNotNull(c2.getExpiryInstant());
+        Assertions.assertFalse(c2.getExpiryInstant().isAfter(upper));
+        Assertions.assertTrue(c2.getExpiryInstant().isAfter(lower));
+    }
+
+    @Test
     void testBasicSecureInvalidInput() {
         final CookieAttributeHandler h = new BasicSecureHandler();
         Assertions.assertThrows(NullPointerException.class, () -> h.parse(null, null));
@@ -353,16 +424,29 @@ class TestBasicCookieAttribHandlers {
     void testBasicExpiresRejectsMismatchedDayOfWeek() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new BasicExpiresHandler(DateUtils.STANDARD_PATTERNS);
-        final Instant expiry = Instant.parse("2030-01-01T00:00:00Z");
+        // Within the 400-day cap applied by BasicExpiresHandler, so the exact instant survives.
+        final Instant expiry = Instant.now().plus(Duration.ofDays(10)).truncatedTo(ChronoUnit.SECONDS);
+        final String rightWeekday = DateUtils.formatStandardDate(expiry);
+        final String wrongWeekday = withMismatchedWeekday(rightWeekday);
 
         Assertions.assertThrows(MalformedCookieException.class, () ->
-                h.parse(cookie, "Mon, 01 Jan 2030 00:00:00 GMT"));
-        h.parse(cookie, "Tue, 01 Jan 2030 00:00:00 GMT");
+                h.parse(cookie, wrongWeekday));
+        h.parse(cookie, rightWeekday);
         Assertions.assertEquals(expiry, cookie.getExpiryInstant());
         Assertions.assertThrows(MalformedCookieException.class, () ->
                 h.parse(cookie, "Mon, 31 Feb 2030 00:00:00 GMT"));
         Assertions.assertThrows(MalformedCookieException.class, () ->
                 h.parse(cookie, "Tue, 30 Feb 2030 00:00:00 GMT"));
+    }
+
+    /**
+     * Relabels an RFC 1123 date string with a day-of-week guaranteed not to match its
+     * calendar date.
+     */
+    private static String withMismatchedWeekday(final String rfc1123Date) {
+        final String actual = rfc1123Date.substring(0, 3);
+        final String mismatched = "Mon".equals(actual) ? "Tue" : "Mon";
+        return mismatched + rfc1123Date.substring(3);
     }
 
     @Test
