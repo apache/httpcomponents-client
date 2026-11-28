@@ -18,6 +18,11 @@ Release 4.5.15 (SNAPSHOT)
   and explicitly select the legacy logging factory for NoOpLog in unit tests.
   Contributed by Gary Gregory <ggregory at apache.org>
 
+* HTTPCLIENT-2288: Retry logic in DefaultHttpClientConnectionOperator doesn't handle SocketException.
+  Contributed by Liam Miller-Cushon <cushon at google.com>
+
+* HTTPCLIENT-2263: Cannot Access Trailer-Headers in Chunked transfer-encoding (#425)
+  Contributed by Cole Greer <112986082+Cole-Greer at users.noreply.github.com>
 
 Release 4.5.14
 -------------------
