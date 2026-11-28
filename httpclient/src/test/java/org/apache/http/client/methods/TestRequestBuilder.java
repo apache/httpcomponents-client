@@ -41,104 +41,104 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.List;
 
-public class TestRequestBuilder {
+class TestRequestBuilder {
 
     @Test
-    public void testBasicGet() throws Exception {
+    void testBasicGet() throws Exception {
         final HttpUriRequest request = RequestBuilder.get().build();
-        Assert.assertNotNull(request);
-        Assert.assertEquals("GET", request.getMethod());
-        Assert.assertEquals(URI.create("/"), request.getURI());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
-        Assert.assertFalse(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("GET", request.getMethod());
+        Assertions.assertEquals(URI.create("/"), request.getURI());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
+        Assertions.assertFalse(request instanceof HttpEntityEnclosingRequest);
     }
 
     @Test
-    public void testArbitraryMethod() throws Exception {
+    void testArbitraryMethod() throws Exception {
         final HttpUriRequest request = RequestBuilder.create("Whatever").build();
-        Assert.assertNotNull(request);
-        Assert.assertEquals("Whatever", request.getMethod());
-        Assert.assertEquals(URI.create("/"), request.getURI());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("Whatever", request.getMethod());
+        Assertions.assertEquals(URI.create("/"), request.getURI());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
     }
 
     @Test
-    public void testBasicWithEntity() throws Exception {
+    void testBasicWithEntity() throws Exception {
         final HttpEntity entity = new BasicHttpEntity();
         final HttpUriRequest request = RequestBuilder.post().setEntity(entity).build();
-        Assert.assertNotNull(request);
-        Assert.assertEquals("POST", request.getMethod());
-        Assert.assertEquals(URI.create("/"), request.getURI());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
-        Assert.assertTrue(request instanceof HttpEntityEnclosingRequest);
-        Assert.assertSame(entity, ((HttpEntityEnclosingRequest) request).getEntity());
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        Assertions.assertEquals(URI.create("/"), request.getURI());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
+        Assertions.assertTrue(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertSame(entity, ((HttpEntityEnclosingRequest) request).getEntity());
     }
 
     @Test
-    public void testGetWithEntity() throws Exception {
+    void testGetWithEntity() throws Exception {
         final HttpEntity entity = new BasicHttpEntity();
         final HttpUriRequest request = RequestBuilder.get().setEntity(entity).build();
-        Assert.assertNotNull(request);
-        Assert.assertEquals("GET", request.getMethod());
-        Assert.assertEquals(URI.create("/"), request.getURI());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
-        Assert.assertTrue(request instanceof HttpEntityEnclosingRequest);
-        Assert.assertSame(entity, ((HttpEntityEnclosingRequest) request).getEntity());
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("GET", request.getMethod());
+        Assertions.assertEquals(URI.create("/"), request.getURI());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, request.getProtocolVersion());
+        Assertions.assertTrue(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertSame(entity, ((HttpEntityEnclosingRequest) request).getEntity());
     }
 
     @Test
-    public void testAddParameters1() throws Exception {
+    void testAddParameters1() throws Exception {
         final HttpUriRequest request = RequestBuilder.get()
                 .addParameter("p1", "this")
                 .addParameter("p2", "that")
                 .build();
-        Assert.assertFalse(request instanceof HttpEntityEnclosingRequest);
-        Assert.assertEquals(new URI("/?p1=this&p2=that"), request.getURI());
+        Assertions.assertFalse(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertEquals(new URI("/?p1=this&p2=that"), request.getURI());
     }
 
     @Test
-    public void testAddParameters2() throws Exception {
+    void testAddParameters2() throws Exception {
         final HttpUriRequest request = RequestBuilder.get()
                 .addParameter("p1", "this")
                 .addParameters(new BasicNameValuePair("p2", "that"))
                 .build();
-        Assert.assertFalse(request instanceof HttpEntityEnclosingRequest);
-        Assert.assertEquals(new URI("/?p1=this&p2=that"), request.getURI());
+        Assertions.assertFalse(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertEquals(new URI("/?p1=this&p2=that"), request.getURI());
     }
 
     @Test
-    public void testAddParameters3() throws Exception {
+    void testAddParameters3() throws Exception {
         final HttpUriRequest request = RequestBuilder.post()
                 .addParameter("p1", "this")
                 .addParameter("p2", "that")
                 .build();
-        Assert.assertTrue(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertTrue(request instanceof HttpEntityEnclosingRequest);
         final HttpEntity entity = ((HttpEntityEnclosingRequest) request).getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertEquals(new URI("/"), request.getURI());
-        Assert.assertEquals("p1=this&p2=that", EntityUtils.toString(entity));
+        Assertions.assertNotNull(entity);
+        Assertions.assertEquals(new URI("/"), request.getURI());
+        Assertions.assertEquals("p1=this&p2=that", EntityUtils.toString(entity));
     }
 
     @Test
-    public void testAddParameters4() throws Exception {
+    void testAddParameters4() throws Exception {
         final HttpUriRequest request = RequestBuilder.post()
                 .setUri("http://targethost/?blah")
                 .addParameter("p1", "this")
                 .addParameter("p2", "that")
                 .setEntity(new StringEntity("blah"))
                 .build();
-        Assert.assertTrue(request instanceof HttpEntityEnclosingRequest);
-        Assert.assertEquals(new URI("http://targethost/?blah&p1=this&p2=that"), request.getURI());
+        Assertions.assertTrue(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertEquals(new URI("http://targethost/?blah&p1=this&p2=that"), request.getURI());
     }
 
     @Test
-    public void testCopy() throws Exception {
+    void testCopy() throws Exception {
         final HttpEntity entity = new StringEntity("stuff");
         final RequestConfig config = RequestConfig.custom().build();
         final HttpUriRequest request = RequestBuilder.put()
@@ -149,84 +149,84 @@ public class TestRequestBuilder {
             .setEntity(entity)
             .setConfig(config)
             .build();
-        Assert.assertNotNull(request);
-        Assert.assertEquals("PUT", request.getMethod());
-        Assert.assertEquals(URI.create("/stuff"), request.getURI());
-        Assert.assertEquals(HttpVersion.HTTP_1_0, request.getProtocolVersion());
-        Assert.assertTrue(request instanceof HttpEntityEnclosingRequest);
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("PUT", request.getMethod());
+        Assertions.assertEquals(URI.create("/stuff"), request.getURI());
+        Assertions.assertEquals(HttpVersion.HTTP_1_0, request.getProtocolVersion());
+        Assertions.assertTrue(request instanceof HttpEntityEnclosingRequest);
 
         final HttpUriRequest copy = RequestBuilder.copy(request).setUri("/other-stuff").build();
-        Assert.assertEquals("PUT", copy.getMethod());
-        Assert.assertEquals(URI.create("/other-stuff"), copy.getURI());
-        Assert.assertTrue(copy instanceof HttpEntityEnclosingRequest);
-        Assert.assertSame(entity, ((HttpEntityEnclosingRequest) copy).getEntity());
-        Assert.assertTrue(copy instanceof Configurable);
-        Assert.assertSame(config, ((Configurable) copy).getConfig());
+        Assertions.assertEquals("PUT", copy.getMethod());
+        Assertions.assertEquals(URI.create("/other-stuff"), copy.getURI());
+        Assertions.assertTrue(copy instanceof HttpEntityEnclosingRequest);
+        Assertions.assertSame(entity, ((HttpEntityEnclosingRequest) copy).getEntity());
+        Assertions.assertTrue(copy instanceof Configurable);
+        Assertions.assertSame(config, ((Configurable) copy).getConfig());
     }
 
     @Test
-    public void testCopyWithQueryParams() throws Exception {
+    void testCopyWithQueryParams() throws Exception {
         final HttpGet get = new HttpGet("/stuff?p1=this&p2=that");
         final RequestBuilder builder = RequestBuilder.copy(get);
         final List<NameValuePair> parameters = builder.getParameters();
-        Assert.assertNotNull(parameters);
-        Assert.assertEquals(0, parameters.size());
-        Assert.assertEquals(new URI("/stuff?p1=this&p2=that"), builder.getUri());
+        Assertions.assertNotNull(parameters);
+        Assertions.assertEquals(0, parameters.size());
+        Assertions.assertEquals(new URI("/stuff?p1=this&p2=that"), builder.getUri());
     }
 
     @Test
-    public void testCopyWithFormParams() throws Exception {
+    void testCopyWithFormParams() throws Exception {
         final HttpPost post = new HttpPost("/stuff?p1=wtf");
         post.setEntity(new StringEntity("p1=this&p2=that", ContentType.APPLICATION_FORM_URLENCODED));
         final RequestBuilder builder = RequestBuilder.copy(post);
         final List<NameValuePair> parameters = builder.getParameters();
-        Assert.assertNotNull(parameters);
-        Assert.assertEquals(2, parameters.size());
-        Assert.assertEquals(new BasicNameValuePair("p1", "this"), parameters.get(0));
-        Assert.assertEquals(new BasicNameValuePair("p2", "that"), parameters.get(1));
-        Assert.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
-        Assert.assertNull(builder.getEntity());
+        Assertions.assertNotNull(parameters);
+        Assertions.assertEquals(2, parameters.size());
+        Assertions.assertEquals(new BasicNameValuePair("p1", "this"), parameters.get(0));
+        Assertions.assertEquals(new BasicNameValuePair("p2", "that"), parameters.get(1));
+        Assertions.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
+        Assertions.assertNull(builder.getEntity());
     }
 
     @Test
-    public void testCopyWithStringEntity() throws Exception {
+    void testCopyWithStringEntity() throws Exception {
         final HttpPost post = new HttpPost("/stuff?p1=wtf");
         final HttpEntity entity = new StringEntity("p1=this&p2=that", ContentType.TEXT_PLAIN);
         post.setEntity(entity);
         final RequestBuilder builder = RequestBuilder.copy(post);
         final List<NameValuePair> parameters = builder.getParameters();
-        Assert.assertNotNull(parameters);
-        Assert.assertEquals(0, parameters.size());
-        Assert.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
-        Assert.assertSame(entity, builder.getEntity());
+        Assertions.assertNotNull(parameters);
+        Assertions.assertEquals(0, parameters.size());
+        Assertions.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
+        Assertions.assertSame(entity, builder.getEntity());
     }
 
     @Test
-    public void testCopyWithStringEntityAndCharset() throws Exception {
+    void testCopyWithStringEntityAndCharset() throws Exception {
         final HttpPost post = new HttpPost("/stuff?p1=wtf");
         final HttpEntity entity = new StringEntity("p1=this&p2=that",
                 ContentType.APPLICATION_FORM_URLENCODED.withCharset(Consts.ISO_8859_1));
         post.setEntity(entity);
         final RequestBuilder builder = RequestBuilder.copy(post);
         final List<NameValuePair> parameters = builder.getParameters();
-        Assert.assertNotNull(parameters);
-        Assert.assertEquals(2, parameters.size());
-        Assert.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
-        Assert.assertNull(builder.getEntity());
-        Assert.assertEquals(Consts.ISO_8859_1, builder.getCharset());
+        Assertions.assertNotNull(parameters);
+        Assertions.assertEquals(2, parameters.size());
+        Assertions.assertEquals(new URI("/stuff?p1=wtf"), builder.getUri());
+        Assertions.assertNull(builder.getEntity());
+        Assertions.assertEquals(Consts.ISO_8859_1, builder.getCharset());
     }
 
     @Test
-    public void testCopyAndSetUri() throws Exception {
+    void testCopyAndSetUri() throws Exception {
         final URI uri1 = URI.create("http://host1.com/path?param=something");
         final URI uri2 = URI.create("http://host2.com/path?param=somethingdifferent");
         final HttpRequest request1 = new HttpGet(uri1);
         final HttpUriRequest request2 = RequestBuilder.copy(request1).setUri(uri2).build();
-        Assert.assertEquals(request2.getURI(), uri2);
+        Assertions.assertEquals(request2.getURI(), uri2);
     }
 
     @Test
-    public void testGettersAndMutators() throws Exception {
+    void testGettersAndMutators() throws Exception {
         final HttpEntity entity = new StringEntity("stuff");
         final RequestConfig config = RequestConfig.custom().build();
         final Header h1 = new BasicHeader("header1", "stuff");
@@ -238,14 +238,14 @@ public class TestRequestBuilder {
             .addHeader(h2)
             .setEntity(entity)
             .setConfig(config);
-        Assert.assertEquals("PUT", builder.getMethod());
-        Assert.assertEquals(URI.create("/stuff"), builder.getUri());
-        Assert.assertEquals(HttpVersion.HTTP_1_0, builder.getVersion());
-        Assert.assertSame(h1, builder.getFirstHeader("header1"));
-        Assert.assertSame(h2, builder.getLastHeader("header1"));
-        Assert.assertEquals(2, builder.getHeaders("header1").length);
-        Assert.assertSame(entity, builder.getEntity());
-        Assert.assertSame(config, builder.getConfig());
+        Assertions.assertEquals("PUT", builder.getMethod());
+        Assertions.assertEquals(URI.create("/stuff"), builder.getUri());
+        Assertions.assertEquals(HttpVersion.HTTP_1_0, builder.getVersion());
+        Assertions.assertSame(h1, builder.getFirstHeader("header1"));
+        Assertions.assertSame(h2, builder.getLastHeader("header1"));
+        Assertions.assertEquals(2, builder.getHeaders("header1").length);
+        Assertions.assertSame(entity, builder.getEntity());
+        Assertions.assertSame(config, builder.getConfig());
 
         builder.setUri((String) null)
             .setVersion(null)
@@ -254,23 +254,23 @@ public class TestRequestBuilder {
             .removeHeader(h2)
             .setEntity(null)
             .setConfig(null);
-        Assert.assertEquals(null, builder.getUri());
-        Assert.assertEquals(null, builder.getVersion());
-        Assert.assertSame(null, builder.getFirstHeader("header1"));
-        Assert.assertSame(null, builder.getLastHeader("header1"));
-        Assert.assertEquals(0, builder.getHeaders("header1").length);
-        Assert.assertSame(null, builder.getEntity());
-        Assert.assertSame(null, builder.getConfig());
+        Assertions.assertEquals(null, builder.getUri());
+        Assertions.assertEquals(null, builder.getVersion());
+        Assertions.assertSame(null, builder.getFirstHeader("header1"));
+        Assertions.assertSame(null, builder.getLastHeader("header1"));
+        Assertions.assertEquals(0, builder.getHeaders("header1").length);
+        Assertions.assertSame(null, builder.getEntity());
+        Assertions.assertSame(null, builder.getConfig());
 
         builder.setHeader(h2)
             .setHeader("header1", "a-lot-more-stuff");
-        Assert.assertSame("a-lot-more-stuff", builder.getLastHeader("header1").getValue());
-        Assert.assertEquals(1, builder.getHeaders("header1").length);
+        Assertions.assertSame("a-lot-more-stuff", builder.getLastHeader("header1").getValue());
+        Assertions.assertEquals(1, builder.getHeaders("header1").length);
     }
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testCopyNull() throws Exception {
-        RequestBuilder.copy(null);
+    @Test
+    void testCopyNull() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> RequestBuilder.copy(null));
     }
 
 }

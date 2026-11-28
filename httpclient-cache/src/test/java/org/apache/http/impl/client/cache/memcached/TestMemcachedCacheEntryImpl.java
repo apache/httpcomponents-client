@@ -30,13 +30,13 @@ import static org.apache.http.impl.client.cache.memcached.MemcachedSerialization
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.assertNoCallbacks;
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.entry;
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.serialize;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -74,10 +74,9 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicStatusLine;
 import org.apache.http.message.BufferedHeader;
 import org.apache.http.util.CharArrayBuffer;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Tests serialization and deserialization of {@link MemcachedCacheEntryImpl}.
@@ -88,7 +87,7 @@ import org.junit.rules.TemporaryFolder;
  * classes before executing their deserialization callbacks.
  * </p>
  */
-public class TestMemcachedCacheEntryImpl {
+class TestMemcachedCacheEntryImpl {
 
     /**
      * Date subclass used to verify exact-class filtering.
@@ -142,22 +141,22 @@ public class TestMemcachedCacheEntryImpl {
         }
     }
 
-    @Rule
-    public final TemporaryFolder temporaryFolder = new TemporaryFolder();
+    @TempDir
+    File temporaryFolder;
 
     private MemcachedCacheEntryImpl impl;
 
     private HttpCacheEntry originalEntry;
 
     @Test
-    public void acceptsClassAnnotationsContainingAllowedData() throws Exception {
+    void acceptsClassAnnotationsContainingAllowedData() throws Exception {
         impl.set(MemcachedSerializationTestUtils.serializeWithAnnotation(new Date(1L), "new-key", originalEntry));
         assertEquals("new-key", impl.getStorageKey());
         assertEntryEquals(originalEntry, impl.getHttpCacheEntry());
     }
 
     @Test
-    public void acceptsTrailingNonObjectDataWithoutReadingIt() throws Exception {
+    void acceptsTrailingNonObjectDataWithoutReadingIt() throws Exception {
         final byte[] bytes = serialize("new-key", originalEntry);
         final byte[] withTrailingData = Arrays.copyOf(bytes, bytes.length + 1);
         withTrailingData[bytes.length] = (byte) 0xff;
@@ -196,7 +195,7 @@ public class TestMemcachedCacheEntryImpl {
             return null;
         } catch (final MemcachedSerializationException expected) {
             assertNotNull(expected.getCause());
-            assertTrue("Unexpected cause: " + expected.getCause(), causeType.isInstance(expected.getCause()));
+            assertTrue(causeType.isInstance(expected.getCause()), "Unexpected cause: " + expected.getCause());
             return expected;
         } finally {
             assertSame(previousKey, impl.getStorageKey());
@@ -211,14 +210,14 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void canBeCreatedEmpty() {
+    void canBeCreatedEmpty() {
         impl = new MemcachedCacheEntryImpl();
         assertNull(impl.getStorageKey());
         assertNull(impl.getHttpCacheEntry());
     }
 
     @Test
-    public void canBeReconstitutedFromByteArray() throws Exception {
+    void canBeReconstitutedFromByteArray() throws Exception {
         final byte[] bytes = impl.toByteArray();
         impl = new MemcachedCacheEntryImpl();
         impl.set(bytes);
@@ -227,12 +226,12 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void canBeSerialized() {
+    void canBeSerialized() {
         assertTrue(impl.toByteArray().length > 0);
     }
 
     @Test
-    public void canRecoverAfterFailedReplacement() throws Exception {
+    void canRecoverAfterFailedReplacement() throws Exception {
         assertRejected(serialize("new-key", new ReadObjectProbe()), InvalidClassException.class);
         assertRoundTrip("replacement-key", entry(null));
         assertRejected(serialize("another-key"), IOException.class);
@@ -240,7 +239,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void doesNotDeserializeTrailingObjects() throws Exception {
+    void doesNotDeserializeTrailingObjects() throws Exception {
         impl.set(serialize("new-key", originalEntry, new ReadObjectProbe()));
         assertEquals("new-key", impl.getStorageKey());
         assertEntryEquals(originalEntry, impl.getHttpCacheEntry());
@@ -248,12 +247,12 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void knowsItsCacheEntry() {
+    void knowsItsCacheEntry() {
         assertSame(originalEntry, impl.getHttpCacheEntry());
     }
 
     @Test
-    public void knowsItsCacheKey() {
+    void knowsItsCacheKey() {
         assertEquals("original-key", impl.getStorageKey());
     }
 
@@ -267,12 +266,12 @@ public class TestMemcachedCacheEntryImpl {
             in.close();
         }
         final String encoded = fixture.getProperty(name);
-        assertNotNull(name, encoded);
+        assertNotNull(encoded, name);
         return Base64.decodeBase64(encoded);
     }
 
     @Test
-    public void preservesEveryNullStateAfterFailure() throws Exception {
+    void preservesEveryNullStateAfterFailure() throws Exception {
         for (final String key : new String[] {null, "previous-key"}) {
             for (final HttpCacheEntry entry : new HttpCacheEntry[] {null, originalEntry}) {
                 impl = new MemcachedCacheEntryImpl(key, entry);
@@ -295,23 +294,23 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void readsLegacyEntryWithoutCachedDate() throws Exception {
+    void readsLegacyEntryWithoutCachedDate() throws Exception {
         // 4.2 did not serialize a date field. Preserve the existing reader's default for that field.
         assertLegacyFixture("entry4.2", null);
     }
 
     @Test
-    public void readsLegacyFixture() throws Exception {
+    void readsLegacyFixture() throws Exception {
         assertLegacyFixture("entry", new Date(784111777000L));
     }
 
     @Test
-    public void readsLegacyHeaderArrayFixture() throws Exception {
+    void readsLegacyHeaderArrayFixture() throws Exception {
         assertLegacyFixture("entry4.5.5", new Date(784111777000L));
     }
 
     @Test
-    public void rejectsAllowedClassesInEntryPosition() throws Exception {
+    void rejectsAllowedClassesInEntryPosition() throws Exception {
         for (final Object object : new Object[] {"not-an-entry", new Date(), new ArrayList<String>(),
                 new HashMap<String, String>(), new byte[0], new char[0], new Header[0]}) {
             assertRejected(serialize("new-key", object), InvalidObjectException.class);
@@ -319,7 +318,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsAllowedClassesInKeyPosition() throws Exception {
+    void rejectsAllowedClassesInKeyPosition() throws Exception {
         for (final Object object : new Object[] {new Date(), new ArrayList<String>(),
                 new HashMap<String, String>(), originalEntry, new byte[0], new char[0], new Header[0]}) {
             assertRejected(serialize(object, originalEntry), InvalidObjectException.class);
@@ -327,7 +326,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsArraysOfUnapprovedClassesIncludingEmptyArrays() throws Exception {
+    void rejectsArraysOfUnapprovedClassesIncludingEmptyArrays() throws Exception {
         for (final Object array : new Object[] {new ReadObjectProbe[0], new ReadObjectProbe[] {new ReadObjectProbe()},
                 new ReadObjectProbe[][] {{new ReadObjectProbe()}}, new String[0], new String[][] {{"value"}},
                 new Object[] {new ReadObjectProbe()}}) {
@@ -337,7 +336,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsCallbacksInClassAnnotations() throws Exception {
+    void rejectsCallbacksInClassAnnotations() throws Exception {
         for (final Object probe : new Object[] {new ReadObjectProbe(), new ReadResolveResource(),
                 new ExternalResource()}) {
             final byte[] bytes = MemcachedSerializationTestUtils.serializeWithAnnotation(probe, "new-key", originalEntry);
@@ -353,7 +352,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsCallbacksInsideAllowedCollections() throws Exception {
+    void rejectsCallbacksInsideAllowedCollections() throws Exception {
         final ArrayList<Object> list = new ArrayList<Object>();
         list.add(new ReadObjectProbe());
         final HashMap<String, Object> map = new HashMap<String, Object>();
@@ -364,7 +363,7 @@ public class TestMemcachedCacheEntryImpl {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Test
-    public void rejectsCallbacksInsideVariantMap() throws Exception {
+    void rejectsCallbacksInsideVariantMap() throws Exception {
         final Map<String, String> variants = new HashMap<String, String>();
         // Deliberately violate the generic type to exercise the serialized object graph.
         final Map untyped = variants;
@@ -376,24 +375,24 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsCustomDateSubclass() throws Exception {
+    void rejectsCustomDateSubclass() throws Exception {
         final HttpCacheEntry entry = new HttpCacheEntry(new CustomDate(), new Date(2L),
                 new BasicStatusLine(HttpVersion.HTTP_1_1, 200, "OK"), new Header[0], null);
         assertRejected(serialize("new-key", entry), InvalidClassException.class);
     }
 
     @Test
-    public void rejectsCustomEntrySubclass() throws Exception {
+    void rejectsCustomEntrySubclass() throws Exception {
         assertRejected(serialize("new-key", new CustomEntry()), InvalidClassException.class);
     }
 
     @Test
-    public void rejectsCustomHeadersInsideLegacyHeaderArrays() throws Exception {
+    void rejectsCustomHeadersInsideLegacyHeaderArrays() throws Exception {
         assertRejected(serialize("new-key", new Header[] {new CustomHeader()}), InvalidClassException.class);
     }
 
     @Test
-    public void rejectsCustomHeaderSubclass() throws Exception {
+    void rejectsCustomHeaderSubclass() throws Exception {
         final HttpCacheEntry entry = new HttpCacheEntry(new Date(1L), new Date(2L),
                 new BasicStatusLine(HttpVersion.HTTP_1_1, 200, "OK"),
                 new Header[] {new CustomHeader()}, null);
@@ -401,28 +400,28 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsCustomProtocolVersionSubclass() throws Exception {
+    void rejectsCustomProtocolVersionSubclass() throws Exception {
         final HttpCacheEntry entry = new HttpCacheEntry(new Date(1L), new Date(2L),
                 new BasicStatusLine(new CustomProtocolVersion(), 200, "OK"), new Header[0], null);
         assertRejected(serialize("new-key", entry), InvalidClassException.class);
     }
 
     @Test
-    public void rejectsCustomStatusLineSubclass() throws Exception {
+    void rejectsCustomStatusLineSubclass() throws Exception {
         final HttpCacheEntry entry = new HttpCacheEntry(new Date(1L), new Date(2L),
                 new CustomStatusLine(), new Header[0], null);
         assertRejected(serialize("new-key", entry), InvalidClassException.class);
     }
 
     @Test
-    public void rejectsEmptyAndInvalidStreamHeaders() {
+    void rejectsEmptyAndInvalidStreamHeaders() {
         assertRejected(new byte[0], IOException.class);
         assertRejected(new byte[] {1, 2, 3, 4}, IOException.class);
         assertRejected(new byte[] {(byte) 0xac, (byte) 0xed, 0, 6}, IOException.class);
     }
 
     @Test
-    public void rejectsEveryTruncatedPrefix() throws Exception {
+    void rejectsEveryTruncatedPrefix() throws Exception {
         final byte[] complete = serialize("new-key", originalEntry);
         for (int length = 0; length < complete.length; length++) {
             assertRejected(Arrays.copyOf(complete, length), IOException.class);
@@ -430,14 +429,14 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsExternalizableCallbacksInEitherRoot() throws Exception {
+    void rejectsExternalizableCallbacksInEitherRoot() throws Exception {
         assertRejected(serialize(new ExternalResource(), originalEntry), InvalidClassException.class);
         assertRejected(serialize("new-key", new ExternalResource()), InvalidClassException.class);
         assertNoCallbacks();
     }
 
     @Test
-    public void rejectsIncompatibleSerialVersionUid() throws Exception {
+    void rejectsIncompatibleSerialVersionUid() throws Exception {
         final byte[] bytes = serialize("new-key", originalEntry);
         final byte[] name = HttpCacheEntry.class.getName().getBytes("UTF-8");
         int offset = -1;
@@ -453,23 +452,23 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsMissingSecondObject() throws Exception {
+    void rejectsMissingSecondObject() throws Exception {
         assertRejected(serialize("new-key"), IOException.class);
     }
 
     @Test
-    public void rejectsNegativeArrayLengths() throws Exception {
+    void rejectsNegativeArrayLengths() throws Exception {
         assertRejected(MemcachedSerializationTestUtils.negativeArrayLength("new-key", new byte[0]), Exception.class);
         assertRejected(MemcachedSerializationTestUtils.negativeArrayLength("new-key", new char[0]), Exception.class);
     }
 
     @Test
-    public void rejectsNegativeProxyInterfaceCount() throws Exception {
+    void rejectsNegativeProxyInterfaceCount() throws Exception {
         assertRejected(MemcachedSerializationTestUtils.negativeProxyInterfaceCount("new-key"), Exception.class);
     }
 
     @Test
-    public void rejectsNestedResourceCallbacks() throws Exception {
+    void rejectsNestedResourceCallbacks() throws Exception {
         for (final Resource resource : new Resource[] {new ReadObjectResource(),
                 new ReadResolveResource(), new ExternalResource()}) {
             assertRejected(serialize("new-key", entry(resource)), InvalidClassException.class);
@@ -478,17 +477,17 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsNullBytes() {
+    void rejectsNullBytes() {
         assertRejected(null, IOException.class);
     }
 
     @Test
-    public void rejectsNullFilePath() throws Exception {
+    void rejectsNullFilePath() throws Exception {
         assertRejected(MemcachedSerializationTestUtils.nullFilePath("new-key"), Exception.class);
     }
 
     @Test
-    public void rejectsPrimitiveDataInEitherRootPosition() throws Exception {
+    void rejectsPrimitiveDataInEitherRootPosition() throws Exception {
         for (final boolean keyFirst : new boolean[] {false, true}) {
             final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             final ObjectOutputStream out = new ObjectOutputStream(bytes);
@@ -506,7 +505,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsProxiesInRemovedLegacyFields() throws Exception {
+    void rejectsProxiesInRemovedLegacyFields() throws Exception {
         final byte[] bytes = legacyFixture("unknownFieldProxy");
         readSecondObjectWithLegacyReader(bytes);
         assertEquals(1, MemcachedSerializationTestUtils.readObjectCalls);
@@ -517,7 +516,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsProxiesInsideLegacyHeaderArrays() throws Exception {
+    void rejectsProxiesInsideLegacyHeaderArrays() throws Exception {
         final Header proxy = (Header) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] {Header.class}, new ReadObjectProbe());
         final Throwable cause = assertRejected(serialize("new-key", new Header[] {proxy}),
@@ -527,7 +526,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsProxyDescriptorsBeforeReadingHandlers() throws Exception {
+    void rejectsProxyDescriptorsBeforeReadingHandlers() throws Exception {
         final Object proxy = Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] {Serializable.class}, new ReadObjectProbe());
         for (final byte[] bytes : new byte[][] {serialize(proxy, originalEntry), serialize("new-key", proxy)}) {
@@ -538,21 +537,21 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsReadObjectCallbacksInEitherRoot() throws Exception {
+    void rejectsReadObjectCallbacksInEitherRoot() throws Exception {
         assertRejected(serialize(new ReadObjectProbe(), originalEntry), InvalidClassException.class);
         assertRejected(serialize("new-key", new ReadObjectProbe()), InvalidClassException.class);
         assertNoCallbacks();
     }
 
     @Test
-    public void rejectsReadResolveCallbacksInEitherRoot() throws Exception {
+    void rejectsReadResolveCallbacksInEitherRoot() throws Exception {
         assertRejected(serialize(new ReadResolveResource(), originalEntry), InvalidClassException.class);
         assertRejected(serialize("new-key", new ReadResolveResource()), InvalidClassException.class);
         assertNoCallbacks();
     }
 
     @Test
-    public void rejectsUnneededJdkClasses() throws Exception {
+    void rejectsUnneededJdkClasses() throws Exception {
         for (final Object object : new Object[] {Integer.valueOf(1), new java.util.HashSet<String>(),
                 new java.util.LinkedHashMap<String, String>(), new StringBuilder("value")}) {
             assertRejected(serialize("new-key", object), InvalidClassException.class);
@@ -560,7 +559,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsUnneededPrimitiveAndMultidimensionalArrays() throws Exception {
+    void rejectsUnneededPrimitiveAndMultidimensionalArrays() throws Exception {
         for (final Object array : new Object[] {new boolean[0], new short[0], new int[0], new long[0],
                 new float[0], new double[0], new byte[0][0], new char[0][0]}) {
             assertRejected(serialize("new-key", array), InvalidClassException.class);
@@ -568,20 +567,20 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void rejectsWrongKeyBeforeReadingSecondObject() throws Exception {
+    void rejectsWrongKeyBeforeReadingSecondObject() throws Exception {
         assertRejected(serialize(new Date(), new ReadObjectProbe()), InvalidObjectException.class);
         assertNoCallbacks();
     }
 
     @Test
-    public void roundTripsAllNullRootCombinations() throws Exception {
+    void roundTripsAllNullRootCombinations() throws Exception {
         assertRoundTrip(null, null);
         assertRoundTrip("key", null);
         assertRoundTrip(null, originalEntry);
     }
 
     @Test
-    public void roundTripsEmptyUnicodeAndLongKeys() throws Exception {
+    void roundTripsEmptyUnicodeAndLongKeys() throws Exception {
         final char[] longKey = new char[70000];
         Arrays.fill(longKey, 'x');
         for (final String key : new String[] {"", "caf\u00e9-\u2603", new String(longKey)}) {
@@ -590,8 +589,8 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void roundTripsFileResourceWithoutDisposingIt() throws Exception {
-        final File file = temporaryFolder.newFile();
+    void roundTripsFileResourceWithoutDisposingIt() throws Exception {
+        final File file = File.createTempFile("cache-entry", ".tmp", temporaryFolder);
         final FileOutputStream out = new FileOutputStream(file);
         try {
             out.write(new byte[] {0, 1, -1});
@@ -603,7 +602,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void roundTripsNullEmptyAndPopulatedResources() throws Exception {
+    void roundTripsNullEmptyAndPopulatedResources() throws Exception {
         for (final Resource resource : new Resource[] {null, new HeapResource(new byte[0]),
                 new HeapResource(new byte[] {0, 1, -1})}) {
             assertRoundTrip("key", entry(resource));
@@ -611,7 +610,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void roundTripsNullVariantMap() throws Exception {
+    void roundTripsNullVariantMap() throws Exception {
         final HttpCacheEntry entry = new HttpCacheEntry(new Date(123L), new Date(456L),
                 new BasicStatusLine(HttpVersion.HTTP_1_1, 200, "OK"), new Header[0], null,
                 (Map<String, String>) null);
@@ -622,7 +621,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void roundTripsSharedReferencesAcrossRoots() throws Exception {
+    void roundTripsSharedReferencesAcrossRoots() throws Exception {
         final String key = "shared-value";
         final Header header = new BasicHeader("Shared", key);
         final HttpCacheEntry entry = new HttpCacheEntry(new Date(1L), new Date(2L),
@@ -634,7 +633,7 @@ public class TestMemcachedCacheEntryImpl {
     }
 
     @Test
-    public void roundTripsStandardHeadersVersionsDatesAndVariants() throws Exception {
+    void roundTripsStandardHeadersVersionsDatesAndVariants() throws Exception {
         final CharArrayBuffer buffer = new CharArrayBuffer(32);
         buffer.append("Buffered: value");
         final Header[] headers = {new BasicHeader("Date", "Sun, 06 Nov 1994 08:49:37 GMT"),
@@ -652,21 +651,21 @@ public class TestMemcachedCacheEntryImpl {
         }
     }
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         originalEntry = entry(new HeapResource(new byte[] {0, 1, -1}));
         impl = new MemcachedCacheEntryImpl("original-key", originalEntry);
         MemcachedSerializationTestUtils.resetCallbacks();
     }
 
     @Test
-    public void wrapsIncompatibleFieldTypesInOtherwiseAllowedGraphs() throws Exception {
+    void wrapsIncompatibleFieldTypesInOtherwiseAllowedGraphs() throws Exception {
         assertRejected(MemcachedSerializationTestUtils.serializeReplacing(
                 originalEntry.getStatusLine(), new Date(1L), "new-key", originalEntry), ClassCastException.class);
     }
 
     @Test
-    public void writesTheLegacyWireFormat() throws Exception {
+    void writesTheLegacyWireFormat() throws Exception {
         assertArrayEquals(serialize("original-key", originalEntry), impl.toByteArray());
         final ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(impl.toByteArray()));
         try {

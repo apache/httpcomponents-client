@@ -41,24 +41,24 @@ import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestSizeLimitedResponseReader {
+class TestSizeLimitedResponseReader {
 
     private static final long MAX_SIZE = 4;
 
     private HttpRequest request;
     private SizeLimitedResponseReader impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         request = new HttpGet("http://foo.example.com/bar");
     }
 
     @Test
-    public void testLargeResponseIsTooLarge() throws Exception {
+    void testLargeResponseIsTooLarge() throws Exception {
         final byte[] buf = new byte[] { 1, 2, 3, 4, 5 };
         final CloseableHttpResponse response = make200Response(buf);
 
@@ -69,12 +69,12 @@ public class TestSizeLimitedResponseReader {
         final HttpResponse result = impl.getReconstructedResponse();
         final byte[] body = EntityUtils.toByteArray(result.getEntity());
 
-        Assert.assertTrue(tooLarge);
-        Assert.assertArrayEquals(buf, body);
+        Assertions.assertTrue(tooLarge);
+        Assertions.assertArrayEquals(buf, body);
     }
 
     @Test
-    public void testExactSizeResponseIsNotTooLarge() throws Exception {
+    void testExactSizeResponseIsNotTooLarge() throws Exception {
         final byte[] buf = new byte[] { 1, 2, 3, 4 };
         final CloseableHttpResponse response = make200Response(buf);
 
@@ -85,12 +85,12 @@ public class TestSizeLimitedResponseReader {
         final HttpResponse reconstructed = impl.getReconstructedResponse();
         final byte[] result = EntityUtils.toByteArray(reconstructed.getEntity());
 
-        Assert.assertFalse(tooLarge);
-        Assert.assertArrayEquals(buf, result);
+        Assertions.assertFalse(tooLarge);
+        Assertions.assertArrayEquals(buf, result);
     }
 
     @Test
-    public void testSmallResponseIsNotTooLarge() throws Exception {
+    void testSmallResponseIsNotTooLarge() throws Exception {
         final byte[] buf = new byte[] { 1, 2, 3 };
         final CloseableHttpResponse response = make200Response(buf);
 
@@ -101,12 +101,12 @@ public class TestSizeLimitedResponseReader {
         final HttpResponse reconstructed = impl.getReconstructedResponse();
         final byte[] result = EntityUtils.toByteArray(reconstructed.getEntity());
 
-        Assert.assertFalse(tooLarge);
-        Assert.assertArrayEquals(buf, result);
+        Assertions.assertFalse(tooLarge);
+        Assertions.assertArrayEquals(buf, result);
     }
 
     @Test
-    public void testResponseWithNoEntityIsNotTooLarge() throws Exception {
+    void testResponseWithNoEntityIsNotTooLarge() throws Exception {
         final CloseableHttpResponse response = make200Response();
 
         impl = new SizeLimitedResponseReader(new HeapResourceFactory(), MAX_SIZE, request, response);
@@ -114,11 +114,11 @@ public class TestSizeLimitedResponseReader {
         impl.readResponse();
         final boolean tooLarge = impl.isLimitReached();
 
-        Assert.assertFalse(tooLarge);
+        Assertions.assertFalse(tooLarge);
     }
 
     @Test
-    public void testTooLargeEntityHasOriginalContentTypes() throws Exception {
+    void testTooLargeEntityHasOriginalContentTypes() throws Exception {
         final CloseableHttpResponse response = make200Response();
         final StringEntity entity = new StringEntity("large entity content");
         response.setEntity(entity);
@@ -129,17 +129,17 @@ public class TestSizeLimitedResponseReader {
         final boolean tooLarge = impl.isLimitReached();
         final HttpResponse result = impl.getReconstructedResponse();
         final HttpEntity reconstructedEntity = result.getEntity();
-        Assert.assertEquals(entity.getContentEncoding(), reconstructedEntity.getContentEncoding());
-        Assert.assertEquals(entity.getContentType(), reconstructedEntity.getContentType());
+        Assertions.assertEquals(entity.getContentEncoding(), reconstructedEntity.getContentEncoding());
+        Assertions.assertEquals(entity.getContentType(), reconstructedEntity.getContentType());
 
         final String content = EntityUtils.toString(reconstructedEntity);
 
-        Assert.assertTrue(tooLarge);
-        Assert.assertEquals("large entity content", content);
+        Assertions.assertTrue(tooLarge);
+        Assertions.assertEquals("large entity content", content);
     }
 
     @Test
-    public void testTooLargeResponseCombinedClosed() throws Exception {
+    void testTooLargeResponseCombinedClosed() throws Exception {
         final AtomicBoolean closed = new AtomicBoolean(false);
         final CloseableHttpResponse response = (CloseableHttpResponse) Proxy
                 .newProxyInstance(ResponseProxyHandler.class.getClassLoader(),
@@ -161,22 +161,22 @@ public class TestSizeLimitedResponseReader {
         final CloseableHttpResponse result = impl.getReconstructedResponse();
         try {
             final HttpEntity reconstructedEntity = result.getEntity();
-            Assert.assertEquals(entity.getContentEncoding(), reconstructedEntity.getContentEncoding());
-            Assert.assertEquals(entity.getContentType(), reconstructedEntity.getContentType());
+            Assertions.assertEquals(entity.getContentEncoding(), reconstructedEntity.getContentEncoding());
+            Assertions.assertEquals(entity.getContentType(), reconstructedEntity.getContentType());
 
-            Assert.assertFalse(closed.get());
+            Assertions.assertFalse(closed.get());
             final String content = EntityUtils.toString(reconstructedEntity);
 
-            Assert.assertTrue(tooLarge);
-            Assert.assertEquals("large entity content", content);
+            Assertions.assertTrue(tooLarge);
+            Assertions.assertEquals("large entity content", content);
         } finally {
             result.close();
         }
-        Assert.assertTrue(closed.get());
+        Assertions.assertTrue(closed.get());
     }
 
     @Test
-    public void testResponseCopiesAllOriginalHeaders() throws Exception {
+    void testResponseCopiesAllOriginalHeaders() throws Exception {
         final byte[] buf = new byte[] { 1, 2, 3 };
         final CloseableHttpResponse response = make200Response(buf);
         response.setHeader("Content-Encoding", "gzip");
@@ -188,9 +188,9 @@ public class TestSizeLimitedResponseReader {
         final HttpResponse reconstructed = impl.getReconstructedResponse();
         final byte[] result = EntityUtils.toByteArray(reconstructed.getEntity());
 
-        Assert.assertFalse(tooLarge);
-        Assert.assertArrayEquals(buf, result);
-        Assert.assertEquals("gzip", reconstructed.getFirstHeader("Content-Encoding").getValue());
+        Assertions.assertFalse(tooLarge);
+        Assertions.assertArrayEquals(buf, result);
+        Assertions.assertEquals("gzip", reconstructed.getFirstHeader("Content-Encoding").getValue());
     }
 
     private CloseableHttpResponse make200Response() {

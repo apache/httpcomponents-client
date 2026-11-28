@@ -87,7 +87,7 @@ class CachedResponseSuitabilityChecker {
         if (maxstale == -1) {
             return false;
         }
-        return (maxstale > validityStrategy.getStalenessSecs(entry, now));
+        return maxstale > validityStrategy.getStalenessSecs(entry, now);
     }
 
     private boolean originInsistsOnFreshness(final HttpCacheEntry entry) {
@@ -103,8 +103,8 @@ class CachedResponseSuitabilityChecker {
 
     private long getMaxStale(final HttpRequest request) {
         long maxstale = -1;
-        for(final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.CACHE_CONTROL_MAX_STALE.equals(elt.getName())) {
                     if ((elt.getValue() == null || "".equals(elt.getValue().trim()))
                             && maxstale == -1) {
@@ -275,10 +275,10 @@ class CachedResponseSuitabilityChecker {
         final boolean hasEtagValidator = hasSupportedEtagValidator(request);
         final boolean hasLastModifiedValidator = hasSupportedLastModifiedValidator(request);
 
-        final boolean etagValidatorMatches = (hasEtagValidator) && etagValidatorMatches(request, entry);
-        final boolean lastModifiedValidatorMatches = (hasLastModifiedValidator) && lastModifiedValidatorMatches(request, entry, now);
+        final boolean etagValidatorMatches = hasEtagValidator && etagValidatorMatches(request, entry);
+        final boolean lastModifiedValidatorMatches = hasLastModifiedValidator && lastModifiedValidatorMatches(request, entry, now);
 
-        if ((hasEtagValidator && hasLastModifiedValidator)
+        if (hasEtagValidator && hasLastModifiedValidator
             && !(etagValidatorMatches && lastModifiedValidatorMatches)) {
             return false;
         } else if (hasEtagValidator && !etagValidatorMatches) {
@@ -292,9 +292,9 @@ class CachedResponseSuitabilityChecker {
     }
 
     private boolean hasUnsupportedConditionalHeaders(final HttpRequest request) {
-        return (request.getFirstHeader(HeaderConstants.IF_RANGE) != null
+        return request.getFirstHeader(HeaderConstants.IF_RANGE) != null
                 || request.getFirstHeader(HeaderConstants.IF_MATCH) != null
-                || hasValidDateField(request, HeaderConstants.IF_UNMODIFIED_SINCE));
+                || hasValidDateField(request, HeaderConstants.IF_UNMODIFIED_SINCE);
     }
 
     private boolean hasSupportedEtagValidator(final HttpRequest request) {
@@ -319,7 +319,7 @@ class CachedResponseSuitabilityChecker {
             for (final Header h : ifNoneMatch) {
                 for (final HeaderElement elt : h.getElements()) {
                     final String reqEtag = elt.toString();
-                    if (("*".equals(reqEtag) && etag != null)
+                    if ("*".equals(reqEtag) && etag != null
                             || reqEtag.equals(etag)) {
                         return true;
                     }
@@ -359,7 +359,7 @@ class CachedResponseSuitabilityChecker {
     }
 
     private boolean hasValidDateField(final HttpRequest request, final String headerName) {
-        for(final Header h : request.getHeaders(headerName)) {
+        for (final Header h : request.getHeaders(headerName)) {
             final Date date = DateUtils.parseDate(h.getValue());
             return date != null;
         }

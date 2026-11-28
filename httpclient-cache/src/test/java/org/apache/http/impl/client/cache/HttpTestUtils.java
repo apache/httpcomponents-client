@@ -50,7 +50,7 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.message.BasicStatusLine;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 public class HttpTestUtils {
 
@@ -147,7 +147,7 @@ public class HttpTestUtils {
                 return false;
             }
         }
-        return (-1 == i2.read());
+        return -1 == i2.read();
     }
 
     /*
@@ -159,21 +159,21 @@ public class HttpTestUtils {
      * @see http://www.ietf.org/rfc/rfc2145.txt
      */
     public static boolean semanticallyTransparent(final StatusLine l1, final StatusLine l2) {
-        return (l1.getReasonPhrase().equals(l2.getReasonPhrase()) && l1.getStatusCode() == l2
-                .getStatusCode());
+        return l1.getReasonPhrase().equals(l2.getReasonPhrase()) && l1.getStatusCode() == l2
+                .getStatusCode();
     }
 
     /* Assert.asserts that the components of two status lines match. */
     public static boolean equivalent(final StatusLine l1, final StatusLine l2) {
-        return (l1.getProtocolVersion().equals(l2.getProtocolVersion()) && semanticallyTransparent(
-                l1, l2));
+        return l1.getProtocolVersion().equals(l2.getProtocolVersion()) && semanticallyTransparent(
+                l1, l2);
     }
 
     /* Assert.asserts that the components of two request lines match. */
     public static boolean equivalent(final RequestLine l1, final RequestLine l2) {
-        return (l1.getMethod().equals(l2.getMethod())
+        return l1.getMethod().equals(l2.getMethod())
                 && l1.getProtocolVersion().equals(l2.getProtocolVersion()) && l1.getUri().equals(
-                        l2.getUri()));
+                        l2.getUri());
     }
 
     /*
@@ -242,14 +242,14 @@ public class HttpTestUtils {
 
     /* Assert.asserts that two requests are morally equivalent. */
     public static boolean equivalent(final HttpRequest r1, final HttpRequest r2) {
-        return (equivalent(r1.getRequestLine(), r2.getRequestLine()) && isEndToEndHeaderSubset(r1,
-                r2));
+        return equivalent(r1.getRequestLine(), r2.getRequestLine()) && isEndToEndHeaderSubset(r1,
+                r2);
     }
 
     /* Assert.asserts that two requests are morally equivalent. */
     public static boolean equivalent(final HttpResponse r1, final HttpResponse r2) {
-        return (equivalent(r1.getStatusLine(), r2.getStatusLine()) && isEndToEndHeaderSubset(r1,
-                r2));
+        return equivalent(r1.getStatusLine(), r2.getStatusLine()) && isEndToEndHeaderSubset(r1,
+                r2);
     }
 
     public static byte[] getRandomBytes(final int nbytes) {
@@ -374,8 +374,8 @@ public class HttpTestUtils {
 
     public static final void assert110WarningFound(final HttpResponse response) {
         boolean found110Warning = false;
-        for(final Header h : response.getHeaders("Warning")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : response.getHeaders("Warning")) {
+            for (final HeaderElement elt : h.getElements()) {
                 final String[] parts = elt.getName().split("\\s");
                 if ("110".equals(parts[0])) {
                     found110Warning = true;
@@ -383,7 +383,7 @@ public class HttpTestUtils {
                 }
             }
         }
-        Assert.assertTrue(found110Warning);
+        Assertions.assertTrue(found110Warning);
     }
 
     public static HttpRequest makeDefaultRequest() {

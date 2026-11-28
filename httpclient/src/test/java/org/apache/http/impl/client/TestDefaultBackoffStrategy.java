@@ -26,8 +26,8 @@
  */
 package org.apache.http.impl.client;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -38,57 +38,57 @@ import org.apache.http.HttpVersion;
 import org.apache.http.client.ConnectionBackoffStrategy;
 import org.apache.http.conn.ConnectionPoolTimeoutException;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
-public class TestDefaultBackoffStrategy {
+class TestDefaultBackoffStrategy {
 
     private DefaultBackoffStrategy impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         impl = new DefaultBackoffStrategy();
     }
 
     @Test
-    public void isABackoffStrategy() {
+    void isABackoffStrategy() {
         assertTrue(impl instanceof ConnectionBackoffStrategy);
     }
 
     @Test
-    public void backsOffForSocketTimeouts() {
+    void backsOffForSocketTimeouts() {
         assertTrue(impl.shouldBackoff(new SocketTimeoutException()));
     }
 
     @Test
-    public void backsOffForConnectionTimeouts() {
+    void backsOffForConnectionTimeouts() {
         assertTrue(impl.shouldBackoff(new ConnectException()));
     }
 
     @Test
-    public void doesNotBackOffForConnectionManagerTimeout() {
+    void doesNotBackOffForConnectionManagerTimeout() {
         assertFalse(impl.shouldBackoff(new ConnectionPoolTimeoutException()));
     }
 
     @Test
-    public void backsOffForServiceUnavailable() {
+    void backsOffForServiceUnavailable() {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_SERVICE_UNAVAILABLE, "Service Unavailable");
         assertTrue(impl.shouldBackoff(resp));
     }
 
     @Test
-    public void backsOffForTooManyRequests() {
+    void backsOffForTooManyRequests() {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 429, "Too Many Requests");
         assertTrue(impl.shouldBackoff(resp));
     }
 
     @Test
-    public void doesNotBackOffForNon429And503StatusCodes() {
-        for(int i = 100; i <= 599; i++) {
-            if (i== 429|| i == HttpStatus.SC_SERVICE_UNAVAILABLE) {
+    void doesNotBackOffForNon429And503StatusCodes() {
+        for (int i = 100; i <= 599; i++) {
+            if (i == 429 || i == HttpStatus.SC_SERVICE_UNAVAILABLE) {
                 continue;
             }
             final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1,

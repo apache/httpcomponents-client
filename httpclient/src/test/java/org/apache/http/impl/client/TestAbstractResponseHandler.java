@@ -38,17 +38,17 @@ import org.apache.http.client.HttpResponseException;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.message.BasicStatusLine;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  * Unit tests for {@link BasicResponseHandler}.
  */
-public class TestAbstractResponseHandler {
+class TestAbstractResponseHandler {
 
     @Test
-    public void testSuccessfulResponse() throws Exception {
+    void testSuccessfulResponse() throws Exception {
         final StatusLine sl = new BasicStatusLine(HttpVersion.HTTP_1_1, 200, "OK");
         final HttpResponse response = Mockito.mock(HttpResponse.class);
         final HttpEntity entity = new StringEntity("42");
@@ -63,12 +63,12 @@ public class TestAbstractResponseHandler {
           }
         };
         final Integer number = handler.handleResponse(response);
-        Assert.assertEquals(42, number.intValue());
+        Assertions.assertEquals(42, number.intValue());
     }
 
     @SuppressWarnings("boxing")
     @Test
-    public void testUnsuccessfulResponse() throws Exception {
+    void testUnsuccessfulResponse() throws Exception {
         final InputStream inStream = Mockito.mock(InputStream.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         Mockito.when(entity.isStreaming()).thenReturn(true);
@@ -81,11 +81,11 @@ public class TestAbstractResponseHandler {
         final BasicResponseHandler handler = new BasicResponseHandler();
         try {
             handler.handleResponse(response);
-            Assert.fail("HttpResponseException expected");
+            Assertions.fail("HttpResponseException expected");
         } catch (final HttpResponseException ex) {
-            Assert.assertEquals(404, ex.getStatusCode());
-            Assert.assertEquals("Not Found", ex.getReasonPhrase());
-            Assert.assertEquals("status code: 404, reason phrase: Not Found", ex.getMessage());
+            Assertions.assertEquals(404, ex.getStatusCode());
+            Assertions.assertEquals("Not Found", ex.getReasonPhrase());
+            Assertions.assertEquals("status code: 404, reason phrase: Not Found", ex.getMessage());
         }
         Mockito.verify(entity).getContent();
         Mockito.verify(inStream).close();
@@ -93,7 +93,7 @@ public class TestAbstractResponseHandler {
 
     @SuppressWarnings("boxing")
     @Test
-    public void testUnsuccessfulResponseEmptyReason() throws Exception {
+    void testUnsuccessfulResponseEmptyReason() throws Exception {
         final InputStream inStream = Mockito.mock(InputStream.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         Mockito.when(entity.isStreaming()).thenReturn(true);
@@ -106,11 +106,11 @@ public class TestAbstractResponseHandler {
         final BasicResponseHandler handler = new BasicResponseHandler();
         try {
             handler.handleResponse(response);
-            Assert.fail("HttpResponseException expected");
+            Assertions.fail("HttpResponseException expected");
         } catch (final HttpResponseException ex) {
-            Assert.assertEquals(404, ex.getStatusCode());
-            Assert.assertNull(ex.getReasonPhrase());
-            Assert.assertEquals("status code: 404", ex.getMessage());
+            Assertions.assertEquals(404, ex.getStatusCode());
+            Assertions.assertNull(ex.getReasonPhrase());
+            Assertions.assertEquals("status code: 404", ex.getMessage());
         }
         Mockito.verify(entity).getContent();
         Mockito.verify(inStream).close();

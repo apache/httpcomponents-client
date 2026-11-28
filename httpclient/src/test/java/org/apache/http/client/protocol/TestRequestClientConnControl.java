@@ -35,34 +35,36 @@ import org.apache.http.conn.routing.RouteInfo.LayerType;
 import org.apache.http.conn.routing.RouteInfo.TunnelType;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.HTTP;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestClientConnControl {
+class TestRequestClientConnControl {
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testRequestParameterCheck() throws Exception {
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpRequestInterceptor interceptor = new RequestClientConnControl();
-        interceptor.process(null, context);
+    @Test
+    void testRequestParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpRequestInterceptor interceptor = new RequestClientConnControl();
+            interceptor.process(null, context);
+        });
     }
 
     @Test
-    public void testConnectionKeepAliveForConnectRequest() throws Exception {
+    void testConnectionKeepAliveForConnectRequest() throws Exception {
         final HttpRequest request = new BasicHttpRequest("CONNECT", "www.somedomain.com");
         final HttpClientContext context = HttpClientContext.create();
 
         final HttpRequestInterceptor interceptor = new RequestClientConnControl();
         interceptor.process(request, context);
         final Header header1 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
         final Header header2 = request.getFirstHeader(HTTP.CONN_DIRECTIVE);
-        Assert.assertNull(header2);
+        Assertions.assertNull(header2);
     }
 
     @Test
-    public void testConnectionKeepAliveForDirectRequests() throws Exception {
+    void testConnectionKeepAliveForDirectRequests() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         final HttpClientContext context = HttpClientContext.create();
 
@@ -75,14 +77,14 @@ public class TestRequestClientConnControl {
         interceptor.process(request, context);
 
         final Header header1 = request.getFirstHeader(HTTP.CONN_DIRECTIVE);
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
         final Header header2 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNull(header2);
+        Assertions.assertNull(header2);
     }
 
     @Test
-    public void testConnectionKeepAliveForTunneledRequests() throws Exception {
+    void testConnectionKeepAliveForTunneledRequests() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         final HttpClientContext context = HttpClientContext.create();
 
@@ -97,14 +99,14 @@ public class TestRequestClientConnControl {
         interceptor.process(request, context);
 
         final Header header1 = request.getFirstHeader(HTTP.CONN_DIRECTIVE);
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
         final Header header2 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNull(header2);
+        Assertions.assertNull(header2);
     }
 
     @Test
-    public void testProxyConnectionKeepAliveForRequestsOverProxy() throws Exception {
+    void testProxyConnectionKeepAliveForRequestsOverProxy() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         final HttpClientContext context = HttpClientContext.create();
 
@@ -119,14 +121,14 @@ public class TestRequestClientConnControl {
         interceptor.process(request, context);
 
         final Header header1 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_KEEP_ALIVE, header1.getValue());
         final Header header2 = request.getFirstHeader(HTTP.CONN_DIRECTIVE);
-        Assert.assertNull(header2);
+        Assertions.assertNull(header2);
     }
 
     @Test
-    public void testPreserveCustomConnectionHeader() throws Exception {
+    void testPreserveCustomConnectionHeader() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         request.addHeader(HTTP.CONN_DIRECTIVE, HTTP.CONN_CLOSE);
         final HttpClientContext context = HttpClientContext.create();
@@ -142,14 +144,14 @@ public class TestRequestClientConnControl {
         interceptor.process(request, context);
 
         final Header header1 = request.getFirstHeader(HTTP.CONN_DIRECTIVE);
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_CLOSE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_CLOSE, header1.getValue());
         final Header header2 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNull(header2);
+        Assertions.assertNull(header2);
     }
 
     @Test
-    public void testPreserveCustomProxyConnectionHeader() throws Exception {
+    void testPreserveCustomProxyConnectionHeader() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         request.addHeader("Proxy-Connection", HTTP.CONN_CLOSE);
         final HttpClientContext context = HttpClientContext.create();
@@ -165,8 +167,8 @@ public class TestRequestClientConnControl {
         interceptor.process(request, context);
 
         final Header header1 = request.getFirstHeader("Proxy-Connection");
-        Assert.assertNotNull(header1);
-        Assert.assertEquals(HTTP.CONN_CLOSE, header1.getValue());
+        Assertions.assertNotNull(header1);
+        Assertions.assertEquals(HTTP.CONN_CLOSE, header1.getValue());
     }
 
 }

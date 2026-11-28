@@ -26,12 +26,12 @@
  */
 package org.apache.http.impl.client.cache;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TestCachingHttpClientBuilder {
+class TestCachingHttpClientBuilder {
 
     @Test
-    public void testAsynchronousWorkersMax0() throws Exception {
+    void testAsynchronousWorkersMax0() throws Exception {
         final CacheConfig cacheConfig = CacheConfig.custom()
                 .setAsynchronousWorkersMax(0)
                 .build();
@@ -41,7 +41,7 @@ public class TestCachingHttpClientBuilder {
     }
 
     @Test
-    public void testNullCacheConfig() throws Exception {
+    void testNullCacheConfig() throws Exception {
         CachingHttpClientBuilder.create().setCacheConfig(null).build();
     }
 

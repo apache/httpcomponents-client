@@ -61,9 +61,9 @@ import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.protocol.HTTP;
 import org.easymock.Capture;
 import org.easymock.EasyMock;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * We are a conditionally-compliant HTTP/1.1 client with a cache. However, a lot
@@ -77,7 +77,7 @@ import org.junit.Test;
 public class TestProtocolRequirements extends AbstractProtocolTest {
 
     @Test
-    public void testCacheMissOnGETUsesOriginResponse() throws Exception {
+    void testCacheMissOnGETUsesOriginResponse() throws Exception {
         EasyMock.expect(
                 mockBackend.execute(
                         EasyMock.eq(route),
@@ -89,7 +89,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
+        Assertions.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
     }
 
     /*
@@ -104,7 +104,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.1
      */
     @Test
-    public void testHigherMajorProtocolVersionsOnRequestSwitchToTunnelBehavior() throws Exception {
+    void testHigherMajorProtocolVersionsOnRequestSwitchToTunnelBehavior() throws Exception {
 
         // tunnel behavior: I don't muck with request or response in
         // any way
@@ -122,11 +122,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertSame(originResponse, result);
+        Assertions.assertSame(originResponse, result);
     }
 
     @Test
-    public void testHigher1_XProtocolVersionsDowngradeTo1_1() throws Exception {
+    void testHigher1_XProtocolVersionsDowngradeTo1_1() throws Exception {
 
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/foo", new ProtocolVersion("HTTP", 1, 2)));
@@ -145,7 +145,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
+        Assertions.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
     }
 
     /*
@@ -158,7 +158,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.1
      */
     @Test
-    public void testRequestsWithLowerProtocolVersionsGetUpgradedTo1_1() throws Exception {
+    void testRequestsWithLowerProtocolVersionsGetUpgradedTo1_1() throws Exception {
 
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/foo", new ProtocolVersion("HTTP", 1, 0)));
@@ -176,7 +176,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
+        Assertions.assertTrue(HttpTestUtils.semanticallyTransparent(originResponse, result));
     }
 
     /*
@@ -188,7 +188,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.ietf.org/rfc/rfc2145.txt
      */
     @Test
-    public void testLowerOriginResponsesUpgradedToOurVersion1_1() throws Exception {
+    void testLowerOriginResponsesUpgradedToOurVersion1_1() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(new ProtocolVersion("HTTP", 1, 2), HttpStatus.SC_OK, "OK"));
         originResponse.setHeader("Date", DateUtils.formatDate(new Date()));
@@ -208,11 +208,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
     }
 
     @Test
-    public void testResponseToA1_0RequestShouldUse1_1() throws Exception {
+    void testResponseToA1_0RequestShouldUse1_1() throws Exception {
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/foo", new ProtocolVersion("HTTP", 1, 0)));
 
@@ -227,7 +227,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
     }
 
     /*
@@ -235,7 +235,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * Connection header." http://www.ietf.org/rfc/rfc2145.txt
      */
     @Test
-    public void testForwardsUnknownHeadersOnRequestsFromHigherProtocolVersions() throws Exception {
+    void testForwardsUnknownHeadersOnRequestsFromHigherProtocolVersions() throws Exception {
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/foo", new ProtocolVersion("HTTP", 1, 2)));
         request.removeHeaders("Connection");
@@ -264,7 +264,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.6
      */
     @Test
-    public void testTransferCodingsAreNotSentToAnHTTP_1_0Client() throws Exception {
+    void testTransferCodingsAreNotSentToAnHTTP_1_0Client() throws Exception {
 
         originResponse.setHeader("Transfer-Encoding", "identity");
 
@@ -283,8 +283,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertNull(result.getFirstHeader("TE"));
-        Assert.assertNull(result.getFirstHeader("Transfer-Encoding"));
+        Assertions.assertNull(result.getFirstHeader("TE"));
+        Assertions.assertNull(result.getFirstHeader("Transfer-Encoding"));
     }
 
     /*
@@ -317,45 +317,45 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest forwarded = reqCapture.getValue();
-        Assert.assertNotNull(forwarded);
+        Assertions.assertNotNull(forwarded);
         final String expected = HttpTestUtils.getCanonicalHeaderValue(request, h);
         final String actual = HttpTestUtils.getCanonicalHeaderValue(forwarded, h);
         if (!actual.contains(expected)) {
-            Assert.assertEquals(expected, actual);
+            Assertions.assertEquals(expected, actual);
         }
 
     }
 
     @Test
-    public void testOrderOfMultipleAcceptHeaderValuesIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleAcceptHeaderValuesIsPreservedOnRequests() throws Exception {
         request.addHeader("Accept", "audio/*; q=0.2, audio/basic");
         request.addHeader("Accept", "text/*, text/html, text/html;level=1, */*");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Accept", request);
     }
 
     @Test
-    public void testOrderOfMultipleAcceptCharsetHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleAcceptCharsetHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Accept-Charset", "iso-8859-5");
         request.addHeader("Accept-Charset", "unicode-1-1;q=0.8");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Accept-Charset", request);
     }
 
     @Test
-    public void testOrderOfMultipleAcceptEncodingHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleAcceptEncodingHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Accept-Encoding", "identity");
         request.addHeader("Accept-Encoding", "compress, gzip");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Accept-Encoding", request);
     }
 
     @Test
-    public void testOrderOfMultipleAcceptLanguageHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleAcceptLanguageHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Accept-Language", "da, en-gb;q=0.8, en;q=0.7");
         request.addHeader("Accept-Language", "i-cherokee");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Accept-Encoding", request);
     }
 
     @Test
-    public void testOrderOfMultipleAllowHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleAllowHeadersIsPreservedOnRequests() throws Exception {
         final BasicHttpEntityEnclosingRequest put = new BasicHttpEntityEnclosingRequest("PUT", "/",
                 HttpVersion.HTTP_1_1);
         put.setEntity(body);
@@ -366,14 +366,14 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testOrderOfMultipleCacheControlHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleCacheControlHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Cache-Control", "max-age=5");
         request.addHeader("Cache-Control", "min-fresh=10");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Cache-Control", request);
     }
 
     @Test
-    public void testOrderOfMultipleContentEncodingHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleContentEncodingHeadersIsPreservedOnRequests() throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
                 HttpVersion.HTTP_1_1);
         post.setEntity(body);
@@ -384,7 +384,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testOrderOfMultipleContentLanguageHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleContentLanguageHeadersIsPreservedOnRequests() throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
                 HttpVersion.HTTP_1_1);
         post.setEntity(body);
@@ -395,7 +395,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testOrderOfMultipleExpectHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleExpectHeadersIsPreservedOnRequests() throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
                 HttpVersion.HTTP_1_1);
         post.setEntity(body);
@@ -406,21 +406,21 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testOrderOfMultiplePragmaHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultiplePragmaHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Pragma", "no-cache");
         request.addHeader("Pragma", "x-pragma-1, x-pragma-2");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Pragma", request);
     }
 
     @Test
-    public void testOrderOfMultipleViaHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleViaHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Via", "1.0 fred, 1.1 nowhere.com (Apache/1.1)");
         request.addHeader("Via", "1.0 ricky, 1.1 mertz, 1.0 lucy");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Via", request);
     }
 
     @Test
-    public void testOrderOfMultipleWarningHeadersIsPreservedOnRequests() throws Exception {
+    void testOrderOfMultipleWarningHeadersIsPreservedOnRequests() throws Exception {
         request.addHeader("Warning", "199 fred \"bargle\"");
         request.addHeader("Warning", "199 barney \"bungle\"");
         testOrderOfMultipleHeadersIsPreservedOnRequests("Warning", request);
@@ -439,14 +439,14 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(originResponse, h), HttpTestUtils
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(originResponse, h), HttpTestUtils
                 .getCanonicalHeaderValue(result, h));
 
     }
 
     @Test
-    public void testOrderOfMultipleAllowHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleAllowHeadersIsPreservedOnResponses() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 405, "Method Not Allowed"));
         originResponse.addHeader("Allow", "HEAD");
@@ -455,42 +455,42 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testOrderOfMultipleCacheControlHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleCacheControlHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("Cache-Control", "max-age=0");
         originResponse.addHeader("Cache-Control", "no-store, must-revalidate");
         testOrderOfMultipleHeadersIsPreservedOnResponses("Cache-Control");
     }
 
     @Test
-    public void testOrderOfMultipleContentEncodingHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleContentEncodingHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("Content-Encoding", "gzip");
         originResponse.addHeader("Content-Encoding", "compress");
         testOrderOfMultipleHeadersIsPreservedOnResponses("Content-Encoding");
     }
 
     @Test
-    public void testOrderOfMultipleContentLanguageHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleContentLanguageHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("Content-Language", "mi");
         originResponse.addHeader("Content-Language", "en");
         testOrderOfMultipleHeadersIsPreservedOnResponses("Content-Language");
     }
 
     @Test
-    public void testOrderOfMultiplePragmaHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultiplePragmaHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("Pragma", "no-cache, x-pragma-2");
         originResponse.addHeader("Pragma", "x-pragma-1");
         testOrderOfMultipleHeadersIsPreservedOnResponses("Pragma");
     }
 
     @Test
-    public void testOrderOfMultipleViaHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleViaHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("Via", "1.0 fred, 1.1 nowhere.com (Apache/1.1)");
         originResponse.addHeader("Via", "1.0 ricky, 1.1 mertz, 1.0 lucy");
         testOrderOfMultipleHeadersIsPreservedOnResponses("Via");
     }
 
     @Test
-    public void testOrderOfMultipleWWWAuthenticateHeadersIsPreservedOnResponses() throws Exception {
+    void testOrderOfMultipleWWWAuthenticateHeadersIsPreservedOnResponses() throws Exception {
         originResponse.addHeader("WWW-Authenticate", "x-challenge-1");
         originResponse.addHeader("WWW-Authenticate", "x-challenge-2");
         testOrderOfMultipleHeadersIsPreservedOnResponses("WWW-Authenticate");
@@ -531,7 +531,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testUnknownResponseStatusCodesAreNotCached() throws Exception {
+    void testUnknownResponseStatusCodesAreNotCached() throws Exception {
         for (int i = 102; i <= 199; i++) {
             testUnknownResponseStatusCodeIsNotCached(i);
         }
@@ -556,7 +556,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec7.html#sec7.1
      */
     @Test
-    public void testUnknownHeadersOnRequestsAreForwarded() throws Exception {
+    void testUnknownHeadersOnRequestsAreForwarded() throws Exception {
         request.addHeader("X-Unknown-Header", "blahblah");
         final Capture<HttpRequestWrapper> reqCap = new Capture<HttpRequestWrapper>();
         EasyMock.expect(
@@ -573,12 +573,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
         final HttpRequest forwarded = reqCap.getValue();
         final Header[] hdrs = forwarded.getHeaders("X-Unknown-Header");
-        Assert.assertEquals(1, hdrs.length);
-        Assert.assertEquals("blahblah", hdrs[0].getValue());
+        Assertions.assertEquals(1, hdrs.length);
+        Assertions.assertEquals("blahblah", hdrs[0].getValue());
     }
 
     @Test
-    public void testUnknownHeadersOnResponsesAreForwarded() throws Exception {
+    void testUnknownHeadersOnResponsesAreForwarded() throws Exception {
         originResponse.addHeader("X-Unknown-Header", "blahblah");
         EasyMock.expect(
                 mockBackend.execute(
@@ -593,8 +593,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
         final Header[] hdrs = result.getHeaders("X-Unknown-Header");
-        Assert.assertEquals(1, hdrs.length);
-        Assert.assertEquals("blahblah", hdrs[0].getValue());
+        Assertions.assertEquals(1, hdrs.length);
+        Assertions.assertEquals("blahblah", hdrs[0].getValue());
     }
 
     /*
@@ -605,7 +605,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec8.html#sec8.2.3
      */
     @Test
-    public void testRequestsExpecting100ContinueBehaviorShouldSetExpectHeader() throws Exception {
+    void testRequestsExpecting100ContinueBehaviorShouldSetExpectHeader() throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest(
                 "POST", "/", HttpVersion.HTTP_1_1);
         post.setHeader(HTTP.EXPECT_DIRECTIVE, HTTP.EXPECT_CONTINUE);
@@ -637,7 +637,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertTrue(foundExpect);
+        Assertions.assertTrue(foundExpect);
     }
 
     /*
@@ -648,7 +648,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec8.html#sec8.2.3
      */
     @Test
-    public void testRequestsNotExpecting100ContinueBehaviorShouldNotSetExpectContinueHeader()
+    void testRequestsNotExpecting100ContinueBehaviorShouldNotSetExpectContinueHeader()
             throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest(
                 "POST", "/", HttpVersion.HTTP_1_1);
@@ -680,7 +680,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertFalse(foundExpect);
+        Assertions.assertFalse(foundExpect);
     }
 
     /*
@@ -691,7 +691,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec8.html#sec8.2.3
      */
     @Test
-    public void testExpect100ContinueIsNotSentIfThereIsNoRequestBody() throws Exception {
+    void testExpect100ContinueIsNotSentIfThereIsNoRequestBody() throws Exception {
         request.addHeader("Expect", "100-continue");
         final Capture<HttpRequestWrapper> reqCap = new Capture<HttpRequestWrapper>();
         EasyMock.expect(
@@ -715,7 +715,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertFalse(foundExpectContinue);
+        Assertions.assertFalse(foundExpectContinue);
     }
 
     /*
@@ -728,7 +728,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec8.html#sec8.2.3
      */
     @Test
-    public void testExpectHeadersAreForwardedOnRequests() throws Exception {
+    void testExpectHeadersAreForwardedOnRequests() throws Exception {
         // This would mostly apply to us if we were part of an
         // application that was a proxy, and would be the
         // responsibility of the greater application. Our
@@ -748,7 +748,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec8.html#sec8.2.3
      */
     @Test
-    public void test100ContinueResponsesAreNotForwardedTo1_0ClientsWhoDidNotAskForThem()
+    void test100ContinueResponsesAreNotForwardedTo1_0ClientsWhoDidNotAskForThem()
             throws Exception {
 
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
@@ -770,7 +770,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             // if a 100 response gets up to us from the HttpClient
             // backend, we can't really handle it at that point
             impl.execute(route, HttpRequestWrapper.wrap(post), context, null);
-            Assert.fail("should have thrown an exception");
+            Assertions.fail("should have thrown an exception");
         } catch (final ClientProtocolException expected) {
         }
 
@@ -783,7 +783,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void testResponsesToOPTIONSAreNotCacheable() throws Exception {
+    void testResponsesToOPTIONSAreNotCacheable() throws Exception {
         emptyMockCacheExpectsNoPuts();
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "/", HttpVersion.HTTP_1_1));
         originResponse.addHeader("Cache-Control", "max-age=3600");
@@ -809,7 +809,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void test200ResponseToOPTIONSWithNoBodyShouldIncludeContentLengthZero() throws Exception {
+    void test200ResponseToOPTIONSWithNoBodyShouldIncludeContentLengthZero() throws Exception {
 
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "/", HttpVersion.HTTP_1_1));
         originResponse.setEntity(null);
@@ -827,8 +827,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
         final Header contentLength = result.getFirstHeader("Content-Length");
-        Assert.assertNotNull(contentLength);
-        Assert.assertEquals("0", contentLength.getValue());
+        Assertions.assertNotNull(contentLength);
+        Assertions.assertEquals("0", contentLength.getValue());
     }
 
     /*
@@ -841,7 +841,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void testDoesNotForwardOPTIONSWhenMaxForwardsIsZeroOnAbsoluteURIRequest()
+    void testDoesNotForwardOPTIONSWhenMaxForwardsIsZeroOnAbsoluteURIRequest()
             throws Exception {
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "*", HttpVersion.HTTP_1_1));
         request.setHeader("Max-Forwards", "0");
@@ -858,7 +858,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void testDecrementsMaxForwardsWhenForwardingOPTIONSRequest() throws Exception {
+    void testDecrementsMaxForwardsWhenForwardingOPTIONSRequest() throws Exception {
 
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "*", HttpVersion.HTTP_1_1));
         request.setHeader("Max-Forwards", "7");
@@ -877,7 +877,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest captured = cap.getValue();
-        Assert.assertEquals("6", captured.getFirstHeader("Max-Forwards").getValue());
+        Assertions.assertEquals("6", captured.getFirstHeader("Max-Forwards").getValue());
     }
 
     /*
@@ -887,7 +887,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void testDoesNotAddAMaxForwardsHeaderToForwardedOPTIONSRequests() throws Exception {
+    void testDoesNotAddAMaxForwardsHeaderToForwardedOPTIONSRequests() throws Exception {
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "/", HttpVersion.HTTP_1_1));
         final Capture<HttpRequestWrapper> reqCap = new Capture<HttpRequestWrapper>();
         EasyMock.expect(
@@ -902,7 +902,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest forwarded = reqCap.getValue();
-        Assert.assertNull(forwarded.getFirstHeader("Max-Forwards"));
+        Assertions.assertNull(forwarded.getFirstHeader("Max-Forwards"));
     }
 
     /*
@@ -912,7 +912,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.4
      */
     @Test
-    public void testResponseToAHEADRequestMustNotHaveABody() throws Exception {
+    void testResponseToAHEADRequestMustNotHaveABody() throws Exception {
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("HEAD", "/", HttpVersion.HTTP_1_1));
         EasyMock.expect(
                 mockBackend.execute(
@@ -927,7 +927,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
+        Assertions.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
     }
 
     /*
@@ -993,26 +993,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testHEADResponseWithUpdatedContentLengthFieldMakeACacheEntryStale()
+    void testHEADResponseWithUpdatedContentLengthFieldMakeACacheEntryStale()
             throws Exception {
         testHEADResponseWithUpdatedEntityFieldsMakeACacheEntryStale("Content-Length", "128", "127");
     }
 
     @Test
-    public void testHEADResponseWithUpdatedContentMD5FieldMakeACacheEntryStale() throws Exception {
+    void testHEADResponseWithUpdatedContentMD5FieldMakeACacheEntryStale() throws Exception {
         testHEADResponseWithUpdatedEntityFieldsMakeACacheEntryStale("Content-MD5",
                 "Q2hlY2sgSW50ZWdyaXR5IQ==", "Q2hlY2sgSW50ZWdyaXR5IR==");
 
     }
 
     @Test
-    public void testHEADResponseWithUpdatedETagFieldMakeACacheEntryStale() throws Exception {
+    void testHEADResponseWithUpdatedETagFieldMakeACacheEntryStale() throws Exception {
         testHEADResponseWithUpdatedEntityFieldsMakeACacheEntryStale("ETag", "\"etag1\"",
                 "\"etag2\"");
     }
 
     @Test
-    public void testHEADResponseWithUpdatedLastModifiedFieldMakeACacheEntryStale() throws Exception {
+    void testHEADResponseWithUpdatedLastModifiedFieldMakeACacheEntryStale() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         final Date sixSecondsAgo = new Date(now.getTime() - 6 * 1000L);
@@ -1027,7 +1027,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.5
      */
     @Test
-    public void testResponsesToPOSTWithoutCacheControlOrExpiresAreNotCached() throws Exception {
+    void testResponsesToPOSTWithoutCacheControlOrExpiresAreNotCached() throws Exception {
         emptyMockCacheExpectsNoPuts();
 
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
@@ -1058,7 +1058,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.6
      */
     @Test
-    public void testResponsesToPUTsAreNotCached() throws Exception {
+    void testResponsesToPUTsAreNotCached() throws Exception {
         emptyMockCacheExpectsNoPuts();
 
         final BasicHttpEntityEnclosingRequest put = new BasicHttpEntityEnclosingRequest("PUT", "/",
@@ -1088,7 +1088,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.7
      */
     @Test
-    public void testResponsesToDELETEsAreNotCached() throws Exception {
+    void testResponsesToDELETEsAreNotCached() throws Exception {
         emptyMockCacheExpectsNoPuts();
 
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
@@ -1114,7 +1114,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.8
      */
     @Test
-    public void testForwardedTRACERequestsDoNotIncludeAnEntity() throws Exception {
+    void testForwardedTRACERequestsDoNotIncludeAnEntity() throws Exception {
         final BasicHttpEntityEnclosingRequest trace = new BasicHttpEntityEnclosingRequest("TRACE", "/",
                 HttpVersion.HTTP_1_1);
         trace.setEntity(HttpTestUtils.makeBody(entityLength));
@@ -1136,7 +1136,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpRequest forwarded = reqCap.getValue();
         if (forwarded instanceof HttpEntityEnclosingRequest) {
             final HttpEntityEnclosingRequest bodyReq = (HttpEntityEnclosingRequest) forwarded;
-            Assert.assertTrue(bodyReq.getEntity() == null
+            Assertions.assertTrue(bodyReq.getEntity() == null
                     || bodyReq.getEntity().getContentLength() == 0);
         } else {
             // request didn't enclose an entity
@@ -1149,7 +1149,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.8
      */
     @Test
-    public void testResponsesToTRACEsAreNotCached() throws Exception {
+    void testResponsesToTRACEsAreNotCached() throws Exception {
         emptyMockCacheExpectsNoPuts();
 
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("TRACE", "/", HttpVersion.HTTP_1_1));
@@ -1176,7 +1176,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.5
      */
     @Test
-    public void test204ResponsesDoNotContainMessageBodies() throws Exception {
+    void test204ResponsesDoNotContainMessageBodies() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_NO_CONTENT, "No Content"));
         originResponse.setEntity(HttpTestUtils.makeBody(entityLength));
@@ -1194,7 +1194,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
+        Assertions.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
     }
 
     /*
@@ -1203,7 +1203,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.6
      */
     @Test
-    public void test205ResponsesDoNotContainMessageBodies() throws Exception {
+    void test205ResponsesDoNotContainMessageBodies() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_RESET_CONTENT, "Reset Content"));
         originResponse.setEntity(HttpTestUtils.makeBody(entityLength));
@@ -1221,7 +1221,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
+        Assertions.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
     }
 
     /*
@@ -1244,7 +1244,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void test206ResponseGeneratedFromCacheMustHaveContentRangeOrMultipartByteRangesContentType()
+    void test206ResponseGeneratedFromCacheMustHaveContentRangeOrMultipartByteRangesContentType()
             throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1267,16 +1267,16 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         if (HttpStatus.SC_PARTIAL_CONTENT == result.getStatusLine().getStatusCode()) {
             if (result.getFirstHeader("Content-Range") == null) {
                 final HeaderElement elt = result.getFirstHeader("Content-Type").getElements()[0];
-                Assert.assertTrue("multipart/byteranges".equalsIgnoreCase(elt.getName()));
-                Assert.assertNotNull(elt.getParameterByName("boundary"));
-                Assert.assertNotNull(elt.getParameterByName("boundary").getValue());
-                Assert.assertFalse("".equals(elt.getParameterByName("boundary").getValue().trim()));
+                Assertions.assertTrue("multipart/byteranges".equalsIgnoreCase(elt.getName()));
+                Assertions.assertNotNull(elt.getParameterByName("boundary"));
+                Assertions.assertNotNull(elt.getParameterByName("boundary").getValue());
+                Assertions.assertFalse("".equals(elt.getParameterByName("boundary").getValue().trim()));
             }
         }
     }
 
     @Test
-    public void test206ResponseGeneratedFromCacheMustHaveABodyThatMatchesContentLengthHeaderIfPresent()
+    void test206ResponseGeneratedFromCacheMustHaveABodyThatMatchesContentLengthHeaderIfPresent()
             throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1306,13 +1306,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                     bytesRead++;
                 }
                 i.close();
-                Assert.assertEquals(contentLength, bytesRead);
+                Assertions.assertEquals(contentLength, bytesRead);
             }
         }
     }
 
     @Test
-    public void test206ResponseGeneratedFromCacheMustHaveDateHeader() throws Exception {
+    void test206ResponseGeneratedFromCacheMustHaveDateHeader() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1331,12 +1331,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (HttpStatus.SC_PARTIAL_CONTENT == result.getStatusLine().getStatusCode()) {
-            Assert.assertNotNull(result.getFirstHeader("Date"));
+            Assertions.assertNotNull(result.getFirstHeader("Date"));
         }
     }
 
     @Test
-    public void test206ResponseReturnedToClientMustHaveDateHeader() throws Exception {
+    void test206ResponseReturnedToClientMustHaveDateHeader() throws Exception {
         request.addHeader("Range", "bytes=0-50");
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_PARTIAL_CONTENT, "Partial Content"));
@@ -1356,14 +1356,14 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
 
         final HttpResponse result = impl.execute(route, request, context, null);
-        Assert.assertTrue(result.getStatusLine().getStatusCode() != HttpStatus.SC_PARTIAL_CONTENT
+        Assertions.assertTrue(result.getStatusLine().getStatusCode() != HttpStatus.SC_PARTIAL_CONTENT
                 || result.getFirstHeader("Date") != null);
 
         verifyMocks();
     }
 
     @Test
-    public void test206ContainsETagIfA200ResponseWouldHaveIncludedIt() throws Exception {
+    void test206ContainsETagIfA200ResponseWouldHaveIncludedIt() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
 
@@ -1384,12 +1384,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_PARTIAL_CONTENT) {
-            Assert.assertNotNull(result.getFirstHeader("ETag"));
+            Assertions.assertNotNull(result.getFirstHeader("ETag"));
         }
     }
 
     @Test
-    public void test206ContainsContentLocationIfA200ResponseWouldHaveIncludedIt() throws Exception {
+    void test206ContainsContentLocationIfA200ResponseWouldHaveIncludedIt() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
 
@@ -1410,12 +1410,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_PARTIAL_CONTENT) {
-            Assert.assertNotNull(result.getFirstHeader("Content-Location"));
+            Assertions.assertNotNull(result.getFirstHeader("Content-Location"));
         }
     }
 
     @Test
-    public void test206ResponseIncludesVariantHeadersIfValueMightDiffer() throws Exception {
+    void test206ResponseIncludesVariantHeadersIfValueMightDiffer() throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1457,9 +1457,9 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_PARTIAL_CONTENT) {
-            Assert.assertNotNull(result.getFirstHeader("Expires"));
-            Assert.assertNotNull(result.getFirstHeader("Cache-Control"));
-            Assert.assertNotNull(result.getFirstHeader("Vary"));
+            Assertions.assertNotNull(result.getFirstHeader("Expires"));
+            Assertions.assertNotNull(result.getFirstHeader("Cache-Control"));
+            Assertions.assertNotNull(result.getFirstHeader("Vary"));
         }
     }
 
@@ -1472,7 +1472,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void test206ResponseToConditionalRangeRequestDoesNotIncludeOtherEntityHeaders()
+    void test206ResponseToConditionalRangeRequestDoesNotIncludeOtherEntityHeaders()
             throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1506,11 +1506,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_PARTIAL_CONTENT) {
-            Assert.assertNull(result.getFirstHeader("Allow"));
-            Assert.assertNull(result.getFirstHeader("Content-Encoding"));
-            Assert.assertNull(result.getFirstHeader("Content-Language"));
-            Assert.assertNull(result.getFirstHeader("Content-MD5"));
-            Assert.assertNull(result.getFirstHeader("Last-Modified"));
+            Assertions.assertNull(result.getFirstHeader("Allow"));
+            Assertions.assertNull(result.getFirstHeader("Content-Encoding"));
+            Assertions.assertNull(result.getFirstHeader("Content-Language"));
+            Assertions.assertNull(result.getFirstHeader("Content-MD5"));
+            Assertions.assertNull(result.getFirstHeader("Last-Modified"));
         }
     }
 
@@ -1522,7 +1522,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void test206ResponseToIfRangeWithStrongValidatorReturnsAllEntityHeaders()
+    void test206ResponseToIfRangeWithStrongValidatorReturnsAllEntityHeaders()
             throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1555,13 +1555,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_PARTIAL_CONTENT) {
-            Assert.assertEquals("GET,HEAD", result.getFirstHeader("Allow").getValue());
-            Assert.assertEquals("max-age=3600", result.getFirstHeader("Cache-Control").getValue());
-            Assert.assertEquals("en", result.getFirstHeader("Content-Language").getValue());
-            Assert.assertEquals("x-coding", result.getFirstHeader("Content-Encoding").getValue());
-            Assert.assertEquals("Q2hlY2sgSW50ZWdyaXR5IQ==", result.getFirstHeader("Content-MD5")
+            Assertions.assertEquals("GET,HEAD", result.getFirstHeader("Allow").getValue());
+            Assertions.assertEquals("max-age=3600", result.getFirstHeader("Cache-Control").getValue());
+            Assertions.assertEquals("en", result.getFirstHeader("Content-Language").getValue());
+            Assertions.assertEquals("x-coding", result.getFirstHeader("Content-Encoding").getValue());
+            Assertions.assertEquals("Q2hlY2sgSW50ZWdyaXR5IQ==", result.getFirstHeader("Content-MD5")
                     .getValue());
-            Assert.assertEquals(originResponse.getFirstHeader("Last-Modified").getValue(), result
+            Assertions.assertEquals(originResponse.getFirstHeader("Last-Modified").getValue(), result
                     .getFirstHeader("Last-Modified").getValue());
         }
     }
@@ -1574,7 +1574,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void test206ResponseIsNotCombinedWithPreviousContentIfETagDoesNotMatch()
+    void test206ResponseIsNotCombinedWithPreviousContentIfETagDoesNotMatch()
             throws Exception {
 
         final Date now = new Date();
@@ -1657,11 +1657,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             }
         }
         i.close();
-        Assert.assertFalse(found1 && found2); // mixture of content
+        Assertions.assertFalse(found1 && found2); // mixture of content
     }
 
     @Test
-    public void test206ResponseIsNotCombinedWithPreviousContentIfLastModifiedDoesNotMatch()
+    void test206ResponseIsNotCombinedWithPreviousContentIfLastModifiedDoesNotMatch()
             throws Exception {
 
         final Date now = new Date();
@@ -1745,7 +1745,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             }
         }
         i.close();
-        Assert.assertFalse(found1 && found2); // mixture of content
+        Assertions.assertFalse(found1 && found2); // mixture of content
     }
 
     /*
@@ -1755,7 +1755,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void test206ResponsesAreNotCachedIfTheCacheDoesNotSupportRangeAndContentRangeHeaders()
+    void test206ResponsesAreNotCachedIfTheCacheDoesNotSupportRangeAndContentRangeHeaders()
             throws Exception {
 
         if (!supportsRangeAndContentRangeHeaders(impl)) {
@@ -1795,7 +1795,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.4
      */
     @Test
-    public void test303ResponsesAreNotCached() throws Exception {
+    void test303ResponsesAreNotCached() throws Exception {
         emptyMockCacheExpectsNoPuts();
 
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1828,7 +1828,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void test304ResponseDoesNotContainABody() throws Exception {
+    void test304ResponseDoesNotContainABody() throws Exception {
         request.setHeader("If-None-Match", "\"etag\"");
 
         originResponse = Proxies.enhanceResponse(
@@ -1852,7 +1852,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
+        Assertions.assertTrue(result.getEntity() == null || result.getEntity().getContentLength() == 0);
     }
 
     /*
@@ -1863,7 +1863,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void test304ResponseWithDateHeaderForwardedFromOriginIncludesDateHeader()
+    void test304ResponseWithDateHeaderForwardedFromOriginIncludesDateHeader()
             throws Exception {
 
         request.setHeader("If-None-Match", "\"etag\"");
@@ -1886,11 +1886,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
 
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Date"));
+        Assertions.assertNotNull(result.getFirstHeader("Date"));
     }
 
     @Test
-    public void test304ResponseGeneratedFromCacheIncludesDateHeader() throws Exception {
+    void test304ResponseGeneratedFromCacheIncludesDateHeader() throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1914,7 +1914,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            Assert.assertNotNull(result.getFirstHeader("Date"));
+            Assertions.assertNotNull(result.getFirstHeader("Date"));
         }
     }
 
@@ -1926,7 +1926,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void test304ResponseGeneratedFromCacheIncludesEtagIfOriginResponseDid() throws Exception {
+    void test304ResponseGeneratedFromCacheIncludesEtagIfOriginResponseDid() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         originResponse.setHeader("Cache-Control", "max-age=3600");
@@ -1949,12 +1949,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            Assert.assertNotNull(result.getFirstHeader("ETag"));
+            Assertions.assertNotNull(result.getFirstHeader("ETag"));
         }
     }
 
     @Test
-    public void test304ResponseGeneratedFromCacheIncludesContentLocationIfOriginResponseDid()
+    void test304ResponseGeneratedFromCacheIncludesContentLocationIfOriginResponseDid()
             throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1979,7 +1979,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            Assert.assertNotNull(result.getFirstHeader("Content-Location"));
+            Assertions.assertNotNull(result.getFirstHeader("Content-Location"));
         }
     }
 
@@ -1991,7 +1991,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void test304ResponseGeneratedFromCacheIncludesExpiresCacheControlAndOrVaryIfResponseMightDiffer()
+    void test304ResponseGeneratedFromCacheIncludesExpiresCacheControlAndOrVaryIfResponseMightDiffer()
             throws Exception {
 
         final Date now = new Date();
@@ -2048,9 +2048,9 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            Assert.assertNotNull(result.getFirstHeader("Expires"));
-            Assert.assertNotNull(result.getFirstHeader("Cache-Control"));
-            Assert.assertNotNull(result.getFirstHeader("Vary"));
+            Assertions.assertNotNull(result.getFirstHeader("Expires"));
+            Assertions.assertNotNull(result.getFirstHeader("Cache-Control"));
+            Assertions.assertNotNull(result.getFirstHeader("Vary"));
         }
     }
 
@@ -2062,7 +2062,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void test304GeneratedFromCacheOnWeakValidatorDoesNotIncludeOtherEntityHeaders()
+    void test304GeneratedFromCacheOnWeakValidatorDoesNotIncludeOtherEntityHeaders()
             throws Exception {
 
         final Date now = new Date();
@@ -2101,12 +2101,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (result.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            Assert.assertNull(result.getFirstHeader("Allow"));
-            Assert.assertNull(result.getFirstHeader("Content-Encoding"));
-            Assert.assertNull(result.getFirstHeader("Content-Length"));
-            Assert.assertNull(result.getFirstHeader("Content-MD5"));
-            Assert.assertNull(result.getFirstHeader("Content-Type"));
-            Assert.assertNull(result.getFirstHeader("Last-Modified"));
+            Assertions.assertNull(result.getFirstHeader("Allow"));
+            Assertions.assertNull(result.getFirstHeader("Content-Encoding"));
+            Assertions.assertNull(result.getFirstHeader("Content-Length"));
+            Assertions.assertNull(result.getFirstHeader("Content-MD5"));
+            Assertions.assertNull(result.getFirstHeader("Content-Type"));
+            Assertions.assertNull(result.getFirstHeader("Last-Modified"));
         }
     }
 
@@ -2118,7 +2118,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void testNotModifiedOfNonCachedEntityShouldRevalidateWithUnconditionalGET()
+    void testNotModifiedOfNonCachedEntityShouldRevalidateWithUnconditionalGET()
             throws Exception {
 
         final Date now = new Date();
@@ -2194,7 +2194,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.3.5
      */
     @Test
-    public void testCacheEntryIsUpdatedWithNewFieldValuesIn304Response() throws Exception {
+    void testCacheEntryIsUpdatedWithNewFieldValuesIn304Response() throws Exception {
 
         final Date now = new Date();
         final Date inFiveSeconds = new Date(now.getTime() + 5000L);
@@ -2262,13 +2262,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         verifyMocks();
 
-        Assert.assertTrue((cap1.hasCaptured() && !cap2.hasCaptured())
-                || (!cap1.hasCaptured() && cap2.hasCaptured()));
+        Assertions.assertTrue(cap1.hasCaptured() && !cap2.hasCaptured()
+                || !cap1.hasCaptured() && cap2.hasCaptured());
 
         if (cap1.hasCaptured()) {
-            Assert.assertEquals(DateUtils.formatDate(inFiveSeconds), result.getFirstHeader("Date")
+            Assertions.assertEquals(DateUtils.formatDate(inFiveSeconds), result.getFirstHeader("Date")
                     .getValue());
-            Assert.assertEquals("junk", result.getFirstHeader("X-Extra").getValue());
+            Assertions.assertEquals("junk", result.getFirstHeader("X-Extra").getValue());
         }
     }
 
@@ -2280,7 +2280,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.2
      */
     @Test
-    public void testMustIncludeWWWAuthenticateHeaderOnAnOrigin401Response() throws Exception {
+    void testMustIncludeWWWAuthenticateHeaderOnAnOrigin401Response() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 401, "Unauthorized"));
         originResponse.setHeader("WWW-Authenticate", "x-scheme x-param");
@@ -2295,7 +2295,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final HttpResponse result = impl.execute(route, request, context, null);
         if (result.getStatusLine().getStatusCode() == 401) {
-            Assert.assertNotNull(result.getFirstHeader("WWW-Authenticate"));
+            Assertions.assertNotNull(result.getFirstHeader("WWW-Authenticate"));
         }
 
         verifyMocks();
@@ -2308,7 +2308,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.2
      */
     @Test
-    public void testMustIncludeAllowHeaderFromAnOrigin405Response() throws Exception {
+    void testMustIncludeAllowHeaderFromAnOrigin405Response() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 405, "Method Not Allowed"));
         originResponse.setHeader("Allow", "GET, HEAD");
@@ -2319,7 +2319,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final HttpResponse result = impl.execute(route, request, context, null);
         if (result.getStatusLine().getStatusCode() == 405) {
-            Assert.assertNotNull(result.getFirstHeader("Allow"));
+            Assertions.assertNotNull(result.getFirstHeader("Allow"));
         }
 
         verifyMocks();
@@ -2333,7 +2333,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.8
      */
     @Test
-    public void testMustIncludeProxyAuthenticateHeaderFromAnOrigin407Response() throws Exception {
+    void testMustIncludeProxyAuthenticateHeaderFromAnOrigin407Response() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 407, "Proxy Authentication Required"));
         originResponse.setHeader("Proxy-Authenticate", "x-scheme x-param");
@@ -2348,7 +2348,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final HttpResponse result = impl.execute(route, request, context, null);
         if (result.getStatusLine().getStatusCode() == 407) {
-            Assert.assertNotNull(result.getFirstHeader("Proxy-Authenticate"));
+            Assertions.assertNotNull(result.getFirstHeader("Proxy-Authenticate"));
         }
 
         verifyMocks();
@@ -2361,7 +2361,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.17
      */
     @Test
-    public void testMustNotAddMultipartByteRangeContentTypeTo416Response() throws Exception {
+    void testMustNotAddMultipartByteRangeContentTypeTo416Response() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 416, "Requested Range Not Satisfiable"));
 
@@ -2379,14 +2379,14 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         if (result.getStatusLine().getStatusCode() == 416) {
             for (final Header h : result.getHeaders("Content-Type")) {
                 for (final HeaderElement elt : h.getElements()) {
-                    Assert.assertFalse("multipart/byteranges".equalsIgnoreCase(elt.getName()));
+                    Assertions.assertFalse("multipart/byteranges".equalsIgnoreCase(elt.getName()));
                 }
             }
         }
     }
 
     @Test
-    public void testMustNotUseMultipartByteRangeContentTypeOnCacheGenerated416Responses()
+    void testMustNotUseMultipartByteRangeContentTypeOnCacheGenerated416Responses()
             throws Exception {
 
         originResponse.setEntity(HttpTestUtils.makeBody(entityLength));
@@ -2425,7 +2425,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         if (result.getStatusLine().getStatusCode() == 416) {
             for (final Header h : result.getHeaders("Content-Type")) {
                 for (final HeaderElement elt : h.getElements()) {
-                    Assert.assertFalse("multipart/byteranges".equalsIgnoreCase(elt.getName()));
+                    Assertions.assertFalse("multipart/byteranges".equalsIgnoreCase(elt.getName()));
                 }
             }
         }
@@ -2460,7 +2460,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.1
      */
     @Test
-    public void testMustReturnACacheEntryIfItCanRevalidateIt() throws Exception {
+    void testMustReturnACacheEntryIfItCanRevalidateIt() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -2517,7 +2517,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustReturnAFreshEnoughCacheEntryIfItHasIt() throws Exception {
+    void testMustReturnAFreshEnoughCacheEntryIfItHasIt() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -2544,7 +2544,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
     }
 
     /*
@@ -2562,7 +2562,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testMustServeAppropriateErrorOrWarningIfNoOriginCommunicationPossible()
+    void testMustServeAppropriateErrorOrWarningIfNoOriginCommunicationPossible()
             throws Exception {
 
         final Date now = new Date();
@@ -2608,9 +2608,9 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                     foundWarning = true;
                 }
             }
-            Assert.assertTrue(foundWarning);
+            Assertions.assertTrue(foundWarning);
         } else {
-            Assert.assertTrue(status >= 500 && status <= 599);
+            Assertions.assertTrue(status >= 500 && status <= 599);
         }
     }
 
@@ -2622,7 +2622,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.2
      */
     @Test
-    public void testAttachesWarningHeaderWhenGeneratingStaleResponse() throws Exception {
+    void testAttachesWarningHeaderWhenGeneratingStaleResponse() throws Exception {
         // covered by previous test
     }
 
@@ -2633,7 +2633,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.2
      */
     @Test
-    public void test1xxWarningsAreDeletedAfterSuccessfulRevalidation() throws Exception {
+    void test1xxWarningsAreDeletedAfterSuccessfulRevalidation() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 25 * 1000L);
@@ -2672,7 +2672,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
 
         final HttpResponse stale = impl.execute(route, req1, context, null);
-        Assert.assertNotNull(stale.getFirstHeader("Warning"));
+        Assertions.assertNotNull(stale.getFirstHeader("Warning"));
 
         final HttpResponse result1 = impl.execute(route, req2, context, null);
         final HttpResponse result2 = impl.execute(route, req3, context, null);
@@ -2694,7 +2694,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertFalse(found1xxWarning);
+        Assertions.assertFalse(found1xxWarning);
     }
 
     /*
@@ -2705,7 +2705,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.2
      */
     @Test
-    public void test2xxWarningsAreNotDeletedAfterSuccessfulRevalidation() throws Exception {
+    void test2xxWarningsAreNotDeletedAfterSuccessfulRevalidation() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -2744,7 +2744,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
 
         final HttpResponse stale = impl.execute(route, req1, context, null);
-        Assert.assertNotNull(stale.getFirstHeader("Warning"));
+        Assertions.assertNotNull(stale.getFirstHeader("Warning"));
 
         final HttpResponse result1 = impl.execute(route, req2, context, null);
         final HttpResponse result2 = impl.execute(route, req3, context, null);
@@ -2760,7 +2760,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertTrue(found214Warning);
+        Assertions.assertTrue(found214Warning);
 
         found214Warning = false;
         for (final Header h : result2.getHeaders("Warning")) {
@@ -2771,7 +2771,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertTrue(found214Warning);
+        Assertions.assertTrue(found214Warning);
     }
 
     /*
@@ -2782,7 +2782,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.2.3
      */
     @Test
-    public void testAgeHeaderPopulatedFromCacheEntryCurrentAge() throws Exception {
+    void testAgeHeaderPopulatedFromCacheEntryCurrentAge() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -2809,8 +2809,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
-        Assert.assertEquals("11", result.getFirstHeader("Age").getValue());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals("11", result.getFirstHeader("Age").getValue());
     }
 
     /*
@@ -2830,7 +2830,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testHeuristicCacheOlderThan24HoursHasWarningAttached() throws Exception {
+    void testHeuristicCacheOlderThan24HoursHasWarningAttached() throws Exception {
 
         final Date now = new Date();
         final Date thirtySixHoursAgo = new Date(now.getTime() - 36 * 3600 * 1000L);
@@ -2890,7 +2890,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
         if (!cap.hasCaptured()) {
             // heuristic cache hit
             boolean found113Warning = false;
@@ -2903,7 +2903,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                     }
                 }
             }
-            Assert.assertTrue(found113Warning);
+            Assertions.assertTrue(found113Warning);
         }
     }
 
@@ -2915,7 +2915,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.2.5
      */
     @Test
-    public void testKeepsMostRecentDateHeaderForFreshResponse() throws Exception {
+    void testKeepsMostRecentDateHeaderForFreshResponse() throws Exception {
 
         final Date now = new Date();
         final Date inFiveSecond = new Date(now.getTime() + 5 * 1000L);
@@ -2959,7 +2959,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         impl.execute(route, req2, context, null);
         final HttpResponse result = impl.execute(route, req3, context, null);
         verifyMocks();
-        Assert.assertEquals("\"etag1\"", result.getFirstHeader("ETag").getValue());
+        Assertions.assertEquals("\"etag1\"", result.getFirstHeader("ETag").getValue());
     }
 
     /*
@@ -2995,7 +2995,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             final HttpRequest forwarded = cap.getValue();
             final Header h = forwarded.getFirstHeader(header);
             if (h != null) {
-                Assert.assertFalse(h.getValue().startsWith("W/"));
+                Assertions.assertFalse(h.getValue().startsWith("W/"));
             }
         }
         return response;
@@ -3003,17 +3003,17 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSubrangeGETWithWeakETagIsNotAllowed() throws Exception {
+    void testSubrangeGETWithWeakETagIsNotAllowed() throws Exception {
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         request.setHeader("Range", "bytes=0-500");
         request.setHeader("If-Range", "W/\"etag\"");
 
         final HttpResponse response = testRequestWithWeakETagValidatorIsNotAllowed("If-Range");
-        Assert.assertTrue(response.getStatusLine().getStatusCode() == HttpStatus.SC_BAD_REQUEST);
+        Assertions.assertTrue(response.getStatusLine().getStatusCode() == HttpStatus.SC_BAD_REQUEST);
     }
 
     @Test
-    public void testPUTWithIfMatchWeakETagIsNotAllowed() throws Exception {
+    void testPUTWithIfMatchWeakETagIsNotAllowed() throws Exception {
         final HttpEntityEnclosingRequest put = new BasicHttpEntityEnclosingRequest("PUT", "/", HttpVersion.HTTP_1_1);
         put.setEntity(HttpTestUtils.makeBody(128));
         put.setHeader("Content-Length", "128");
@@ -3024,7 +3024,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testPUTWithIfNoneMatchWeakETagIsNotAllowed() throws Exception {
+    void testPUTWithIfNoneMatchWeakETagIsNotAllowed() throws Exception {
         final HttpEntityEnclosingRequest put = new BasicHttpEntityEnclosingRequest("PUT", "/", HttpVersion.HTTP_1_1);
         put.setEntity(HttpTestUtils.makeBody(128));
         put.setHeader("Content-Length", "128");
@@ -3035,7 +3035,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDELETEWithIfMatchWeakETagIsNotAllowed() throws Exception {
+    void testDELETEWithIfMatchWeakETagIsNotAllowed() throws Exception {
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
         request.setHeader("If-Match", "W/\"etag\"");
@@ -3044,7 +3044,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDELETEWithIfNoneMatchWeakETagIsNotAllowed() throws Exception {
+    void testDELETEWithIfNoneMatchWeakETagIsNotAllowed() throws Exception {
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
         request.setHeader("If-None-Match", "W/\"etag\"");
@@ -3060,7 +3060,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.3.3
      */
     @Test
-    public void testSubrangeGETMustUseStrongComparisonForCachedResponse() throws Exception {
+    void testSubrangeGETMustUseStrongComparisonForCachedResponse() throws Exception {
         final Date now = new Date();
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -3092,7 +3092,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertFalse(HttpStatus.SC_PARTIAL_CONTENT == result.getStatusLine().getStatusCode());
+        Assertions.assertFalse(HttpStatus.SC_PARTIAL_CONTENT == result.getStatusLine().getStatusCode());
     }
 
     /*
@@ -3103,7 +3103,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.3.4
      */
     @Test
-    public void testValidationMustUseETagIfProvidedByOriginServer() throws Exception {
+    void testValidationMustUseETagIfProvidedByOriginServer() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -3170,7 +3170,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                     }
                 }
             }
-            Assert.assertTrue(foundETag);
+            Assertions.assertTrue(foundETag);
         }
     }
 
@@ -3184,7 +3184,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.3.4
      */
     @Test
-    public void testConditionalRequestWhereNotAllValidatorsMatchCannotBeServedFromCache()
+    void testConditionalRequestWhereNotAllValidatorsMatchCannotBeServedFromCache()
             throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -3217,11 +3217,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertFalse(HttpStatus.SC_NOT_MODIFIED == result.getStatusLine().getStatusCode());
+        Assertions.assertFalse(HttpStatus.SC_NOT_MODIFIED == result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testConditionalRequestWhereAllValidatorsMatchMayBeServedFromCache()
+    void testConditionalRequestWhereAllValidatorsMatchMayBeServedFromCache()
             throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -3262,7 +3262,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.4
      */
     @Test
-    public void testCacheWithoutSupportForRangeAndContentRangeHeadersDoesNotCacheA206Response()
+    void testCacheWithoutSupportForRangeAndContentRangeHeadersDoesNotCacheA206Response()
             throws Exception {
 
         if (!supportsRangeAndContentRangeHeaders(impl)) {
@@ -3301,7 +3301,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.4
      */
     @Test
-    public void test302ResponseWithoutExplicitCacheabilityIsNotReturnedFromCache() throws Exception {
+    void test302ResponseWithoutExplicitCacheabilityIsNotReturnedFromCache() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HttpVersion.HTTP_1_1, 302, "Temporary Redirect"));
         originResponse.setHeader("Location", "http://foo.example.com/other");
@@ -3331,28 +3331,28 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(value, result.getFirstHeader(header).getValue());
+        Assertions.assertEquals(value, result.getFirstHeader(header).getValue());
     }
 
     @Test
-    public void testDoesNotModifyContentLocationHeaderFromOrigin() throws Exception {
+    void testDoesNotModifyContentLocationHeaderFromOrigin() throws Exception {
 
         final String url = "http://foo.example.com/other";
         testDoesNotModifyHeaderFromOrigin("Content-Location", url);
     }
 
     @Test
-    public void testDoesNotModifyContentMD5HeaderFromOrigin() throws Exception {
+    void testDoesNotModifyContentMD5HeaderFromOrigin() throws Exception {
         testDoesNotModifyHeaderFromOrigin("Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
     }
 
     @Test
-    public void testDoesNotModifyEtagHeaderFromOrigin() throws Exception {
+    void testDoesNotModifyEtagHeaderFromOrigin() throws Exception {
         testDoesNotModifyHeaderFromOrigin("Etag", "\"the-etag\"");
     }
 
     @Test
-    public void testDoesNotModifyLastModifiedHeaderFromOrigin() throws Exception {
+    void testDoesNotModifyLastModifiedHeaderFromOrigin() throws Exception {
         final String lm = DateUtils.formatDate(new Date());
         testDoesNotModifyHeaderFromOrigin("Last-Modified", lm);
     }
@@ -3366,26 +3366,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertNull(result.getFirstHeader(header));
+        Assertions.assertNull(result.getFirstHeader(header));
     }
 
     @Test
-    public void testDoesNotAddContentLocationToOriginResponse() throws Exception {
+    void testDoesNotAddContentLocationToOriginResponse() throws Exception {
         testDoesNotAddHeaderToOriginResponse("Content-Location");
     }
 
     @Test
-    public void testDoesNotAddContentMD5ToOriginResponse() throws Exception {
+    void testDoesNotAddContentMD5ToOriginResponse() throws Exception {
         testDoesNotAddHeaderToOriginResponse("Content-MD5");
     }
 
     @Test
-    public void testDoesNotAddEtagToOriginResponse() throws Exception {
+    void testDoesNotAddEtagToOriginResponse() throws Exception {
         testDoesNotAddHeaderToOriginResponse("ETag");
     }
 
     @Test
-    public void testDoesNotAddLastModifiedToOriginResponse() throws Exception {
+    void testDoesNotAddLastModifiedToOriginResponse() throws Exception {
         testDoesNotAddHeaderToOriginResponse("Last-Modified");
     }
 
@@ -3408,27 +3408,27 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(value, result.getFirstHeader(header).getValue());
+        Assertions.assertEquals(value, result.getFirstHeader(header).getValue());
     }
 
     @Test
-    public void testDoesNotModifyContentLocationFromOriginOnCacheHit() throws Exception {
+    void testDoesNotModifyContentLocationFromOriginOnCacheHit() throws Exception {
         final String url = "http://foo.example.com/other";
         testDoesNotModifyHeaderFromOriginOnCacheHit("Content-Location", url);
     }
 
     @Test
-    public void testDoesNotModifyContentMD5FromOriginOnCacheHit() throws Exception {
+    void testDoesNotModifyContentMD5FromOriginOnCacheHit() throws Exception {
         testDoesNotModifyHeaderFromOriginOnCacheHit("Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
     }
 
     @Test
-    public void testDoesNotModifyEtagFromOriginOnCacheHit() throws Exception {
+    void testDoesNotModifyEtagFromOriginOnCacheHit() throws Exception {
         testDoesNotModifyHeaderFromOriginOnCacheHit("Etag", "\"the-etag\"");
     }
 
     @Test
-    public void testDoesNotModifyLastModifiedFromOriginOnCacheHit() throws Exception {
+    void testDoesNotModifyLastModifiedFromOriginOnCacheHit() throws Exception {
         final String lm = DateUtils.formatDate(new Date(System.currentTimeMillis() - 10 * 1000L));
         testDoesNotModifyHeaderFromOriginOnCacheHit("Last-Modified", lm);
     }
@@ -3450,26 +3450,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertNull(result.getFirstHeader(header));
+        Assertions.assertNull(result.getFirstHeader(header));
     }
 
     @Test
-    public void testDoesNotAddContentLocationHeaderOnCacheHit() throws Exception {
+    void testDoesNotAddContentLocationHeaderOnCacheHit() throws Exception {
         testDoesNotAddHeaderOnCacheHit("Content-Location");
     }
 
     @Test
-    public void testDoesNotAddContentMD5HeaderOnCacheHit() throws Exception {
+    void testDoesNotAddContentMD5HeaderOnCacheHit() throws Exception {
         testDoesNotAddHeaderOnCacheHit("Content-MD5");
     }
 
     @Test
-    public void testDoesNotAddETagHeaderOnCacheHit() throws Exception {
+    void testDoesNotAddETagHeaderOnCacheHit() throws Exception {
         testDoesNotAddHeaderOnCacheHit("ETag");
     }
 
     @Test
-    public void testDoesNotAddLastModifiedHeaderOnCacheHit() throws Exception {
+    void testDoesNotAddLastModifiedHeaderOnCacheHit() throws Exception {
         testDoesNotAddHeaderOnCacheHit("Last-Modified");
     }
 
@@ -3494,27 +3494,27 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest captured = cap.getValue();
-        Assert.assertEquals(value, captured.getFirstHeader(header).getValue());
+        Assertions.assertEquals(value, captured.getFirstHeader(header).getValue());
     }
 
     @Test
-    public void testDoesNotModifyContentLocationHeaderOnRequest() throws Exception {
+    void testDoesNotModifyContentLocationHeaderOnRequest() throws Exception {
         final String url = "http://foo.example.com/other";
         testDoesNotModifyHeaderOnRequest("Content-Location",url);
     }
 
     @Test
-    public void testDoesNotModifyContentMD5HeaderOnRequest() throws Exception {
+    void testDoesNotModifyContentMD5HeaderOnRequest() throws Exception {
         testDoesNotModifyHeaderOnRequest("Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
     }
 
     @Test
-    public void testDoesNotModifyETagHeaderOnRequest() throws Exception {
+    void testDoesNotModifyETagHeaderOnRequest() throws Exception {
         testDoesNotModifyHeaderOnRequest("ETag","\"etag\"");
     }
 
     @Test
-    public void testDoesNotModifyLastModifiedHeaderOnRequest() throws Exception {
+    void testDoesNotModifyLastModifiedHeaderOnRequest() throws Exception {
         final long tenSecondsAgo = System.currentTimeMillis() - 10 * 1000L;
         final String lm = DateUtils.formatDate(new Date(tenSecondsAgo));
         testDoesNotModifyHeaderOnRequest("Last-Modified", lm);
@@ -3541,26 +3541,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest captured = cap.getValue();
-        Assert.assertNull(captured.getFirstHeader(header));
+        Assertions.assertNull(captured.getFirstHeader(header));
     }
 
     @Test
-    public void testDoesNotAddContentLocationToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentLocationToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Location");
     }
 
     @Test
-    public void testDoesNotAddContentMD5ToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentMD5ToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-MD5");
     }
 
     @Test
-    public void testDoesNotAddETagToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddETagToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("ETag");
     }
 
     @Test
-    public void testDoesNotAddLastModifiedToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddLastModifiedToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Last-Modified");
     }
 
@@ -3571,21 +3571,21 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * identical to that of the Date header in that response.
      */
     @Test
-    public void testDoesNotModifyExpiresHeaderFromOrigin() throws Exception {
+    void testDoesNotModifyExpiresHeaderFromOrigin() throws Exception {
         final long inTenSeconds = System.currentTimeMillis() + 10 * 1000L;
         final String expires = DateUtils.formatDate(new Date(inTenSeconds));
         testDoesNotModifyHeaderFromOrigin("Expires", expires);
     }
 
     @Test
-    public void testDoesNotModifyExpiresHeaderFromOriginOnCacheHit() throws Exception {
+    void testDoesNotModifyExpiresHeaderFromOriginOnCacheHit() throws Exception {
         final long inTenSeconds = System.currentTimeMillis() + 10 * 1000L;
         final String expires = DateUtils.formatDate(new Date(inTenSeconds));
         testDoesNotModifyHeaderFromOriginOnCacheHit("Expires", expires);
     }
 
     @Test
-    public void testExpiresHeaderMatchesDateIfAddedToOriginResponse() throws Exception {
+    void testExpiresHeaderMatchesDateIfAddedToOriginResponse() throws Exception {
         originResponse.removeHeaders("Expires");
 
         backendExpectsAnyRequest().andReturn(originResponse);
@@ -3596,13 +3596,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final Header expHdr = result.getFirstHeader("Expires");
         if (expHdr != null) {
-            Assert.assertEquals(result.getFirstHeader("Date").getValue(),
+            Assertions.assertEquals(result.getFirstHeader("Date").getValue(),
                                 expHdr.getValue());
         }
     }
 
     @Test
-    public void testExpiresHeaderMatchesDateIfAddedToCacheHit() throws Exception {
+    void testExpiresHeaderMatchesDateIfAddedToCacheHit() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         final HttpRequestWrapper req2 = HttpRequestWrapper.wrap(
@@ -3620,7 +3620,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final Header expHdr = result.getFirstHeader("Expires");
         if (expHdr != null) {
-            Assert.assertEquals(result.getFirstHeader("Date").getValue(),
+            Assertions.assertEquals(result.getFirstHeader("Date").getValue(),
                                 expHdr.getValue());
         }
     }
@@ -3641,16 +3641,16 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(value, result.getFirstHeader(header).getValue());
+        Assertions.assertEquals(value, result.getFirstHeader(header).getValue());
     }
 
     @Test
-    public void testDoesNotModifyContentEncodingHeaderFromOriginResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentEncodingHeaderFromOriginResponseWithNoTransform() throws Exception {
         testDoesNotModifyHeaderFromOriginResponseWithNoTransform("Content-Encoding","gzip");
     }
 
     @Test
-    public void testDoesNotModifyContentRangeHeaderFromOriginResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentRangeHeaderFromOriginResponseWithNoTransform() throws Exception {
         request.setHeader("If-Range","\"etag\"");
         request.setHeader("Range","bytes=0-49");
 
@@ -3661,7 +3661,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentTypeHeaderFromOriginResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentTypeHeaderFromOriginResponseWithNoTransform() throws Exception {
         testDoesNotModifyHeaderFromOriginResponseWithNoTransform("Content-Type","text/html;charset=utf-8");
     }
 
@@ -3681,21 +3681,21 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(value, result.getFirstHeader(header).getValue());
+        Assertions.assertEquals(value, result.getFirstHeader(header).getValue());
     }
 
     @Test
-    public void testDoesNotModifyContentEncodingHeaderOnCachedResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentEncodingHeaderOnCachedResponseWithNoTransform() throws Exception {
         testDoesNotModifyHeaderOnCachedResponseWithNoTransform("Content-Encoding","gzip");
     }
 
     @Test
-    public void testDoesNotModifyContentTypeHeaderOnCachedResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentTypeHeaderOnCachedResponseWithNoTransform() throws Exception {
         testDoesNotModifyHeaderOnCachedResponseWithNoTransform("Content-Type","text/html;charset=utf-8");
     }
 
     @Test
-    public void testDoesNotModifyContentRangeHeaderOnCachedResponseWithNoTransform() throws Exception {
+    void testDoesNotModifyContentRangeHeaderOnCachedResponseWithNoTransform() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         req1.setHeader("If-Range","\"etag\"");
@@ -3715,75 +3715,75 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals("bytes 0-49/128",
+        Assertions.assertEquals("bytes 0-49/128",
                             result.getFirstHeader("Content-Range").getValue());
     }
 
     @Test
-    public void testDoesNotAddContentEncodingHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentEncodingHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderToOriginResponse("Content-Encoding");
     }
 
     @Test
-    public void testDoesNotAddContentRangeHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentRangeHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderToOriginResponse("Content-Range");
     }
 
     @Test
-    public void testDoesNotAddContentTypeHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentTypeHeaderToOriginResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderToOriginResponse("Content-Type");
     }
 
     /* no add on cache hit with no-transform */
     @Test
-    public void testDoesNotAddContentEncodingHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentEncodingHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderOnCacheHit("Content-Encoding");
     }
 
     @Test
-    public void testDoesNotAddContentRangeHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentRangeHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderOnCacheHit("Content-Range");
     }
 
     @Test
-    public void testDoesNotAddContentTypeHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
+    void testDoesNotAddContentTypeHeaderToCachedResponseWithNoTransformIfNotPresent() throws Exception {
         originResponse.addHeader("Cache-Control","no-transform");
         testDoesNotAddHeaderOnCacheHit("Content-Type");
     }
 
     /* no modify on request */
     @Test
-    public void testDoesNotAddContentEncodingToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentEncodingToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Encoding");
     }
 
     @Test
-    public void testDoesNotAddContentRangeToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentRangeToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Range");
     }
 
     @Test
-    public void testDoesNotAddContentTypeToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentTypeToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Type");
     }
 
     @Test
-    public void testDoesNotAddContentEncodingHeaderToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentEncodingHeaderToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Encoding");
     }
 
     @Test
-    public void testDoesNotAddContentRangeHeaderToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentRangeHeaderToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Range");
     }
 
     @Test
-    public void testDoesNotAddContentTypeHeaderToRequestIfNotPresent() throws Exception {
+    void testDoesNotAddContentTypeHeaderToRequestIfNotPresent() throws Exception {
         testDoesNotAddHeaderToRequestIfNotPresent("Content-Type");
     }
 
@@ -3821,12 +3821,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final InputStream i1 = resp1.getEntity().getContent();
         final InputStream i2 = result.getEntity().getContent();
         int b1, b2;
-        while((b1 = i1.read()) != -1) {
+        while ((b1 = i1.read()) != -1) {
             b2 = i2.read();
-            Assert.assertEquals(b1, b2);
+            Assertions.assertEquals(b1, b2);
         }
         b2 = i2.read();
-        Assert.assertEquals(-1, b2);
+        Assertions.assertEquals(-1, b2);
         i1.close();
         i2.close();
     }
@@ -3858,7 +3858,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testResponseIncludesCacheEntryEndToEndHeadersForResponseAfter304Validation() throws Exception {
+    void testResponseIncludesCacheEntryEndToEndHeadersForResponseAfter304Validation() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -3887,14 +3887,14 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             "Content-MD5", "Content-Type", "Expires", "Last-Modified",
             "Location", "Pragma", "Retry-After"
         };
-        for(final String h : endToEndHeaders) {
-            Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp1, h),
+        for (final String h : endToEndHeaders) {
+            Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp1, h),
                                 HttpTestUtils.getCanonicalHeaderValue(result, h));
         }
     }
 
     @Test
-    public void testUpdatedEndToEndHeadersFrom304ArePassedOnResponseAndUpdatedInCacheEntry() throws Exception {
+    void testUpdatedEndToEndHeadersFrom304ArePassedOnResponseAndUpdatedInCacheEntry() throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -3936,10 +3936,10 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             "Content-Location", "Content-Type", "Expires", "Location",
             "Pragma", "Retry-After"
         };
-        for(final String h : endToEndHeaders) {
-            Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
+        for (final String h : endToEndHeaders) {
+            Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
                                 HttpTestUtils.getCanonicalHeaderValue(result1, h));
-            Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
+            Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
                                 HttpTestUtils.getCanonicalHeaderValue(result2, h));
         }
     }
@@ -3949,7 +3949,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * be replaced."
      */
     @Test
-    public void testMultiHeadersAreSuccessfullyReplacedOn304Validation() throws Exception {
+    void testMultiHeadersAreSuccessfullyReplacedOn304Validation() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -3976,9 +3976,9 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final String h = "Cache-Control";
-        Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
+        Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
                             HttpTestUtils.getCanonicalHeaderValue(result1, h));
-        Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
+        Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(resp2, h),
                             HttpTestUtils.getCanonicalHeaderValue(result2, h));
     }
 
@@ -4002,7 +4002,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.5.4
      */
     @Test
-    public void testCannotCombinePartialResponseIfIncomingResponseDoesNotHaveACacheValidator()
+    void testCannotCombinePartialResponseIfIncomingResponseDoesNotHaveACacheValidator()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -4054,7 +4054,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCannotCombinePartialResponseIfCacheEntryDoesNotHaveACacheValidator()
+    void testCannotCombinePartialResponseIfCacheEntryDoesNotHaveACacheValidator()
         throws Exception {
 
         final Date now = new Date();
@@ -4106,7 +4106,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCannotCombinePartialResponseIfCacheValidatorsDoNotStronglyMatch()
+    void testCannotCombinePartialResponseIfCacheValidatorsDoNotStronglyMatch()
         throws Exception {
 
         final Date now = new Date();
@@ -4159,7 +4159,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustDiscardLeastRecentPartialResponseIfIncomingRequestDoesNotHaveCacheValidator()
+    void testMustDiscardLeastRecentPartialResponseIfIncomingRequestDoesNotHaveCacheValidator()
         throws Exception {
 
         final Date now = new Date();
@@ -4213,7 +4213,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustDiscardLeastRecentPartialResponseIfCachedResponseDoesNotHaveCacheValidator()
+    void testMustDiscardLeastRecentPartialResponseIfCachedResponseDoesNotHaveCacheValidator()
         throws Exception {
 
         final Date now = new Date();
@@ -4267,7 +4267,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustDiscardLeastRecentPartialResponseIfCacheValidatorsDoNotStronglyMatch()
+    void testMustDiscardLeastRecentPartialResponseIfCacheValidatorsDoNotStronglyMatch()
         throws Exception {
 
         final Date now = new Date();
@@ -4322,7 +4322,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustDiscardLeastRecentPartialResponseIfCacheValidatorsDoNotStronglyMatchEvenIfResponsesOutOfOrder()
+    void testMustDiscardLeastRecentPartialResponseIfCacheValidatorsDoNotStronglyMatchEvenIfResponsesOutOfOrder()
         throws Exception {
 
         final Date now = new Date();
@@ -4377,7 +4377,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMustDiscardCachedPartialResponseIfCacheValidatorsDoNotStronglyMatchAndDateHeadersAreEqual()
+    void testMustDiscardCachedPartialResponseIfCacheValidatorsDoNotStronglyMatchAndDateHeadersAreEqual()
         throws Exception {
 
         final Date now = new Date();
@@ -4440,7 +4440,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void testCannotUseVariantCacheEntryIfNotAllSelectingRequestHeadersMatch()
+    void testCannotUseVariantCacheEntryIfNotAllSelectingRequestHeadersMatch()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -4478,7 +4478,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void testCannotServeFromCacheForVaryStar() throws Exception {
+    void testCannotServeFromCacheForVaryStar() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
 
@@ -4528,7 +4528,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void testNonmatchingVariantCannotBeServedFromCacheUnlessConditionallyValidated()
+    void testNonmatchingVariantCannotBeServedFromCacheUnlessConditionallyValidated()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -4584,10 +4584,10 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (HttpStatus.SC_OK == result.getStatusLine().getStatusCode()) {
-            Assert.assertTrue(condCap.hasCaptured()
+            Assertions.assertTrue(condCap.hasCaptured()
                               || uncondCap.hasCaptured());
             if (uncondCap.hasCaptured()) {
-                Assert.assertTrue(HttpTestUtils.semanticallyTransparent(resp200, result));
+                Assertions.assertTrue(HttpTestUtils.semanticallyTransparent(resp200, result));
             }
         }
     }
@@ -4605,7 +4605,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.8
      */
     @Test
-    public void testIncompleteResponseMustNotBeReturnedToClientWithoutMarkingItAs206() throws Exception {
+    void testIncompleteResponseMustNotBeReturnedToClientWithoutMarkingItAs206() throws Exception {
         originResponse.setEntity(HttpTestUtils.makeBody(128));
         originResponse.setHeader("Content-Length","256");
 
@@ -4616,11 +4616,11 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final int status = result.getStatusLine().getStatusCode();
-        Assert.assertFalse(HttpStatus.SC_OK == status);
+        Assertions.assertFalse(HttpStatus.SC_OK == status);
         if (status > 200 && status <= 299
             && HttpTestUtils.equivalent(originResponse.getEntity(),
                                         result.getEntity())) {
-            Assert.assertTrue(HttpStatus.SC_PARTIAL_CONTENT == status);
+            Assertions.assertTrue(HttpStatus.SC_PARTIAL_CONTENT == status);
         }
     }
 
@@ -4663,19 +4663,19 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testPutToUriInvalidatesCacheForThatUri() throws Exception {
+    void testPutToUriInvalidatesCacheForThatUri() throws Exception {
         final HttpRequest req = makeRequestWithBody("PUT","/");
         testUnsafeOperationInvalidatesCacheForThatUri(HttpRequestWrapper.wrap(req));
     }
 
     @Test
-    public void testDeleteToUriInvalidatesCacheForThatUri() throws Exception {
+    void testDeleteToUriInvalidatesCacheForThatUri() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("DELETE","/"));
         testUnsafeOperationInvalidatesCacheForThatUri(req);
     }
 
     @Test
-    public void testPostToUriInvalidatesCacheForThatUri() throws Exception {
+    void testPostToUriInvalidatesCacheForThatUri() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeOperationInvalidatesCacheForThatUri(req);
     }
@@ -4727,55 +4727,55 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testPutInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
+    void testPutInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
         final HttpRequestWrapper req2 = makeRequestWithBody("PUT","/");
         testUnsafeMethodInvalidatesCacheForUriInContentLocationHeader(req2);
     }
 
     @Test
-    public void testPutInvalidatesCacheForThatUriInLocationHeader() throws Exception {
+    void testPutInvalidatesCacheForThatUriInLocationHeader() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("PUT","/");
         testUnsafeMethodInvalidatesCacheForUriInLocationHeader(req);
     }
 
     @Test
-    public void testPutInvalidatesCacheForThatUriInRelativeContentLocationHeader() throws Exception {
+    void testPutInvalidatesCacheForThatUriInRelativeContentLocationHeader() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("PUT","/");
         testUnsafeMethodInvalidatesCacheForRelativeUriInContentLocationHeader(req);
     }
 
     @Test
-    public void testDeleteInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
+    void testDeleteInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("DELETE", "/"));
         testUnsafeMethodInvalidatesCacheForUriInContentLocationHeader(req);
     }
 
     @Test
-    public void testDeleteInvalidatesCacheForThatUriInRelativeContentLocationHeader() throws Exception {
+    void testDeleteInvalidatesCacheForThatUriInRelativeContentLocationHeader() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("DELETE", "/"));
         testUnsafeMethodInvalidatesCacheForRelativeUriInContentLocationHeader(req);
     }
 
     @Test
-    public void testDeleteInvalidatesCacheForThatUriInLocationHeader() throws Exception {
+    void testDeleteInvalidatesCacheForThatUriInLocationHeader() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("DELETE", "/"));
         testUnsafeMethodInvalidatesCacheForUriInLocationHeader(req);
     }
 
     @Test
-    public void testPostInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
+    void testPostInvalidatesCacheForThatUriInContentLocationHeader() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeMethodInvalidatesCacheForUriInContentLocationHeader(req);
     }
 
     @Test
-    public void testPostInvalidatesCacheForThatUriInLocationHeader() throws Exception {
+    void testPostInvalidatesCacheForThatUriInLocationHeader() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeMethodInvalidatesCacheForUriInLocationHeader(req);
     }
 
     @Test
-    public void testPostInvalidatesCacheForRelativeUriInContentLocationHeader() throws Exception {
+    void testPostInvalidatesCacheForRelativeUriInContentLocationHeader() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeMethodInvalidatesCacheForRelativeUriInContentLocationHeader(req);
     }
@@ -4829,43 +4829,43 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             new BasicHttpEntityEnclosingRequest(method, requestUri, HttpVersion.HTTP_1_1);
         final int nbytes = 128;
         req.setEntity(HttpTestUtils.makeBody(nbytes));
-        req.setHeader("Content-Length",""+nbytes);
+        req.setHeader("Content-Length","" + nbytes);
         return HttpRequestWrapper.wrap(req);
     }
 
     @Test
-    public void testPutDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
+    void testPutDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("PUT","/");
         testUnsafeMethodDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts(req);
     }
 
     @Test
-    public void testPutDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
+    void testPutDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("PUT","/");
         testUnsafeMethodDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts(req);
     }
 
     @Test
-    public void testPostDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
+    void testPostDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeMethodDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts(req);
     }
 
     @Test
-    public void testPostDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
+    void testPostDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = makeRequestWithBody("POST","/");
         testUnsafeMethodDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts(req);
     }
 
     @Test
-    public void testDeleteDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
+    void testDeleteDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
         testUnsafeMethodDoesNotInvalidateCacheForUriInContentLocationHeadersFromOtherHosts(req);
     }
 
     @Test
-    public void testDeleteDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
+    void testDeleteDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts() throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
         testUnsafeMethodDoesNotInvalidateCacheForUriInLocationHeadersFromOtherHosts(req);
@@ -4897,8 +4897,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
     }
 
-    @Test @Ignore
-    public void testOPTIONSRequestsAreWrittenThroughToOrigin()
+    @Test @Disabled
+    void testOPTIONSRequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpRequest req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("OPTIONS","*",HttpVersion.HTTP_1_1));
@@ -4906,7 +4906,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testPOSTRequestsAreWrittenThroughToOrigin()
+    void testPOSTRequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpEntityEnclosingRequest req = new BasicHttpEntityEnclosingRequest("POST","/",HttpVersion.HTTP_1_1);
         req.setEntity(HttpTestUtils.makeBody(128));
@@ -4915,7 +4915,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testPUTRequestsAreWrittenThroughToOrigin()
+    void testPUTRequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpEntityEnclosingRequest req = new BasicHttpEntityEnclosingRequest("PUT","/",HttpVersion.HTTP_1_1);
         req.setEntity(HttpTestUtils.makeBody(128));
@@ -4924,7 +4924,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDELETERequestsAreWrittenThroughToOrigin()
+    void testDELETERequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpRequest req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1));
@@ -4932,7 +4932,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testTRACERequestsAreWrittenThroughToOrigin()
+    void testTRACERequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpRequest req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("TRACE","/",HttpVersion.HTTP_1_1));
@@ -4940,7 +4940,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCONNECTRequestsAreWrittenThroughToOrigin()
+    void testCONNECTRequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpRequest req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("CONNECT","/",HttpVersion.HTTP_1_1));
@@ -4948,7 +4948,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testUnknownMethodRequestsAreWrittenThroughToOrigin()
+    void testUnknownMethodRequestsAreWrittenThroughToOrigin()
         throws Exception {
         final HttpRequest req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("UNKNOWN","/",HttpVersion.HTTP_1_1));
@@ -4963,7 +4963,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.6
      */
     @Test
-    public void testTransmitsAgeHeaderIfIncomingAgeHeaderTooBig()
+    void testTransmitsAgeHeaderIfIncomingAgeHeaderTooBig()
         throws Exception {
         final String reallyOldAge = "1" + Long.MAX_VALUE;
         originResponse.setHeader("Age",reallyOldAge);
@@ -4974,7 +4974,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals("2147483648",
+        Assertions.assertEquals("2147483648",
                             result.getFirstHeader("Age").getValue());
     }
 
@@ -4985,7 +4985,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.7
      */
     @Test
-    public void testDoesNotModifyAllowHeaderWithUnknownMethods()
+    void testDoesNotModifyAllowHeaderWithUnknownMethods()
         throws Exception {
         final String allowHeaderValue = "GET, HEAD, FOOBAR";
         originResponse.setHeader("Allow",allowHeaderValue);
@@ -4993,7 +4993,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(originResponse,"Allow"),
+        Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(originResponse,"Allow"),
                             HttpTestUtils.getCanonicalHeaderValue(result, "Allow"));
     }
 
@@ -5052,7 +5052,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMustNotNormallyCacheAuthorizedResponses()
+    void testSharedCacheMustNotNormallyCacheAuthorizedResponses()
         throws Exception {
         final HttpResponse resp = HttpTestUtils.make200Response();
         resp.setHeader("Cache-Control","max-age=3600");
@@ -5061,7 +5061,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMayCacheAuthorizedResponsesWithSMaxAgeHeader()
+    void testSharedCacheMayCacheAuthorizedResponsesWithSMaxAgeHeader()
         throws Exception {
         final HttpResponse resp = HttpTestUtils.make200Response();
         resp.setHeader("Cache-Control","s-maxage=3600");
@@ -5070,7 +5070,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMustRevalidateAuthorizedResponsesWhenSMaxAgeIsZero()
+    void testSharedCacheMustRevalidateAuthorizedResponsesWhenSMaxAgeIsZero()
         throws Exception {
         final HttpResponse resp = HttpTestUtils.make200Response();
         resp.setHeader("Cache-Control","s-maxage=0");
@@ -5079,7 +5079,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMayCacheAuthorizedResponsesWithMustRevalidate()
+    void testSharedCacheMayCacheAuthorizedResponsesWithMustRevalidate()
         throws Exception {
         final HttpResponse resp = HttpTestUtils.make200Response();
         resp.setHeader("Cache-Control","must-revalidate");
@@ -5088,7 +5088,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMayCacheAuthorizedResponsesWithCacheControlPublic()
+    void testSharedCacheMayCacheAuthorizedResponsesWithCacheControlPublic()
         throws Exception {
         final HttpResponse resp = HttpTestUtils.make200Response();
         resp.setHeader("Cache-Control","public");
@@ -5129,13 +5129,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
             verifyMocks();
 
             final HttpRequest captured = cap.getValue();
-            Assert.assertEquals(HttpTestUtils.getCanonicalHeaderValue(req2, "Authorization"),
+            Assertions.assertEquals(HttpTestUtils.getCanonicalHeaderValue(req2, "Authorization"),
                     HttpTestUtils.getCanonicalHeaderValue(captured, "Authorization"));
         }
     }
 
     @Test
-    public void testSharedCacheMustUseNewRequestHeadersWhenRevalidatingAuthorizedResponsesWithSMaxAge()
+    void testSharedCacheMustUseNewRequestHeadersWhenRevalidatingAuthorizedResponsesWithSMaxAge()
     throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -5148,7 +5148,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testSharedCacheMustUseNewRequestHeadersWhenRevalidatingAuthorizedResponsesWithMustRevalidate()
+    void testSharedCacheMustUseNewRequestHeadersWhenRevalidatingAuthorizedResponsesWithMustRevalidate()
     throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -5174,7 +5174,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testWarning110IsAddedToStaleResponses()
+    void testWarning110IsAddedToStaleResponses()
         throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -5208,8 +5208,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         if (!cap.hasCaptured()) {
             boolean found110Warning = false;
-            for(final Header h : result.getHeaders("Warning")) {
-                for(final HeaderElement elt : h.getElements()) {
+            for (final Header h : result.getHeaders("Warning")) {
+                for (final HeaderElement elt : h.getElements()) {
                     final String[] parts = elt.getName().split("\\s");
                     if ("110".equals(parts[0])) {
                         found110Warning = true;
@@ -5217,7 +5217,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                     }
                 }
             }
-            Assert.assertTrue(found110Warning);
+            Assertions.assertTrue(found110Warning);
         }
     }
 
@@ -5227,7 +5227,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.4
      */
     @Test
-    public void testDoesNotTransmitNoCacheDirectivesWithFieldsDownstream()
+    void testDoesNotTransmitNoCacheDirectivesWithFieldsDownstream()
         throws Exception {
         request.setHeader("Cache-Control","no-cache=\"X-Field\"");
         final Capture<HttpRequestWrapper> cap = new Capture<HttpRequestWrapper>();
@@ -5240,16 +5240,16 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         try {
             impl.execute(route, request, context, null);
-        } catch (final ClientProtocolException acceptable) {
+        } catch (final ClientProtocolException expected) {
         }
         verifyMocks();
 
         if (cap.hasCaptured()) {
             final HttpRequest captured = cap.getValue();
-            for(final Header h : captured.getHeaders("Cache-Control")) {
-                for(final HeaderElement elt : h.getElements()) {
+            for (final Header h : captured.getHeaders("Cache-Control")) {
+                for (final HeaderElement elt : h.getElements()) {
                     if ("no-cache".equals(elt.getName())) {
-                        Assert.assertNull(elt.getValue());
+                        Assertions.assertNull(elt.getValue());
                     }
                 }
             }
@@ -5289,13 +5289,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req, context, null);
         verifyMocks();
 
-        Assert.assertTrue(HttpTestUtils.semanticallyTransparent(resp2, result));
+        Assertions.assertTrue(HttpTestUtils.semanticallyTransparent(resp2, result));
         final HttpRequest captured = cap.getValue();
-        Assert.assertTrue(HttpTestUtils.equivalent(req, captured));
+        Assertions.assertTrue(HttpTestUtils.equivalent(req, captured));
     }
 
     @Test
-    public void testCacheIsNotUsedWhenRespondingToRequestWithCacheControlNoCache()
+    void testCacheIsNotUsedWhenRespondingToRequestWithCacheControlNoCache()
         throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5304,7 +5304,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCacheIsNotUsedWhenRespondingToRequestWithPragmaNoCache()
+    void testCacheIsNotUsedWhenRespondingToRequestWithPragmaNoCache()
         throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5352,19 +5352,19 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         final HttpRequest reval = cap.getValue();
         boolean foundMaxAge0 = false;
-        for(final Header h : reval.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : reval.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("max-age".equalsIgnoreCase(elt.getName())
                     && "0".equals(elt.getValue())) {
                     foundMaxAge0 = true;
                 }
             }
         }
-        Assert.assertTrue(foundMaxAge0);
+        Assertions.assertTrue(foundMaxAge0);
     }
 
     @Test
-    public void testStaleEntryWithMustRevalidateIsNotUsedWithoutRevalidatingWithOrigin()
+    void testStaleEntryWithMustRevalidateIsNotUsedWithoutRevalidatingWithOrigin()
         throws Exception {
         final HttpResponse response = HttpTestUtils.make200Response();
         final Date now = new Date();
@@ -5398,12 +5398,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT,
+        Assertions.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT,
                             result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testGenerates504IfCannotRevalidateAMustRevalidateEntry()
+    void testGenerates504IfCannotRevalidateAMustRevalidateEntry()
         throws Exception {
         final HttpResponse resp1 = HttpTestUtils.make200Response();
         final Date now = new Date();
@@ -5422,7 +5422,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.4
      */
     @Test
-    public void testStaleEntryWithProxyRevalidateOnSharedCacheIsNotUsedWithoutRevalidatingWithOrigin()
+    void testStaleEntryWithProxyRevalidateOnSharedCacheIsNotUsedWithoutRevalidatingWithOrigin()
         throws Exception {
         if (config.isSharedCache()) {
             final HttpResponse response = HttpTestUtils.make200Response();
@@ -5437,7 +5437,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testGenerates504IfSharedCacheCannotRevalidateAProxyRevalidateEntry()
+    void testGenerates504IfSharedCacheCannotRevalidateAProxyRevalidateEntry()
         throws Exception {
         if (config.isSharedCache()) {
             final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -5458,7 +5458,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.1
      */
     @Test
-    public void testCacheControlPrivateIsNotCacheableBySharedCache()
+    void testCacheControlPrivateIsNotCacheableBySharedCache()
     throws Exception {
        if (config.isSharedCache()) {
                final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -5482,7 +5482,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCacheControlPrivateOnFieldIsNotReturnedBySharedCache()
+    void testCacheControlPrivateOnFieldIsNotReturnedBySharedCache()
     throws Exception {
        if (config.isSharedCache()) {
                final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -5504,7 +5504,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                impl.execute(route, req1, context, null);
                final HttpResponse result = impl.execute(route, req2, context, null);
                verifyMocks();
-               Assert.assertNull(result.getFirstHeader("X-Personal"));
+               Assertions.assertNull(result.getFirstHeader("X-Personal"));
        }
     }
 
@@ -5517,7 +5517,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.1
      */
     @Test
-    public void testNoCacheCannotSatisfyASubsequentRequestWithoutRevalidation()
+    void testNoCacheCannotSatisfyASubsequentRequestWithoutRevalidation()
     throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5541,7 +5541,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testNoCacheCannotSatisfyASubsequentRequestWithoutRevalidationEvenWithContraryIndications()
+    void testNoCacheCannotSatisfyASubsequentRequestWithoutRevalidationEvenWithContraryIndications()
     throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5572,7 +5572,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * without successful revalidation with the origin server."
      */
     @Test
-    public void testNoCacheOnFieldIsNotReturnedWithoutRevalidation()
+    void testNoCacheOnFieldIsNotReturnedWithoutRevalidation()
     throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5605,7 +5605,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         if (!cap.hasCaptured()) {
-            Assert.assertNull(result.getFirstHeader("X-Stuff"));
+            Assertions.assertNull(result.getFirstHeader("X-Stuff"));
         }
     }
 
@@ -5625,7 +5625,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.2
      */
     @Test
-    public void testNoStoreOnRequestIsNotStoredInCache()
+    void testNoStoreOnRequestIsNotStoredInCache()
     throws Exception {
         emptyMockCacheExpectsNoPuts();
         request.setHeader("Cache-Control","no-store");
@@ -5637,7 +5637,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testNoStoreOnRequestIsNotStoredInCacheEvenIfResponseMarkedCacheable()
+    void testNoStoreOnRequestIsNotStoredInCacheEvenIfResponseMarkedCacheable()
     throws Exception {
         emptyMockCacheExpectsNoPuts();
         request.setHeader("Cache-Control","no-store");
@@ -5650,7 +5650,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testNoStoreOnResponseIsNotStoredInCache()
+    void testNoStoreOnResponseIsNotStoredInCache()
     throws Exception {
         emptyMockCacheExpectsNoPuts();
         originResponse.setHeader("Cache-Control","no-store");
@@ -5662,7 +5662,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testNoStoreOnResponseIsNotStoredInCacheEvenWithContraryIndicators()
+    void testNoStoreOnResponseIsNotStoredInCacheEvenWithContraryIndicators()
     throws Exception {
         emptyMockCacheExpectsNoPuts();
         originResponse.setHeader("Cache-Control","no-store,max-age=3600");
@@ -5679,7 +5679,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.11
      */
     @Test
-    public void testOrderOfMultipleContentEncodingHeaderValuesIsPreserved()
+    void testOrderOfMultipleContentEncodingHeaderValuesIsPreserved()
         throws Exception {
         originResponse.addHeader("Content-Encoding","gzip");
         originResponse.addHeader("Content-Encoding","deflate");
@@ -5689,26 +5689,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
         int total_encodings = 0;
-        for(final Header hdr : result.getHeaders("Content-Encoding")) {
-            for(final HeaderElement elt : hdr.getElements()) {
-                switch(total_encodings) {
+        for (final Header hdr : result.getHeaders("Content-Encoding")) {
+            for (final HeaderElement elt : hdr.getElements()) {
+                switch (total_encodings) {
                 case 0:
-                    Assert.assertEquals("gzip", elt.getName());
+                    Assertions.assertEquals("gzip", elt.getName());
                     break;
                 case 1:
-                    Assert.assertEquals("deflate", elt.getName());
+                    Assertions.assertEquals("deflate", elt.getName());
                     break;
                 default:
-                    Assert.fail("too many encodings");
+                    Assertions.fail("too many encodings");
                 }
                 total_encodings++;
             }
         }
-        Assert.assertEquals(2, total_encodings);
+        Assertions.assertEquals(2, total_encodings);
     }
 
     @Test
-    public void testOrderOfMultipleParametersInContentEncodingHeaderIsPreserved()
+    void testOrderOfMultipleParametersInContentEncodingHeaderIsPreserved()
         throws Exception {
         originResponse.addHeader("Content-Encoding","gzip,deflate");
         backendExpectsAnyRequest().andReturn(originResponse);
@@ -5717,22 +5717,22 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
         int total_encodings = 0;
-        for(final Header hdr : result.getHeaders("Content-Encoding")) {
-            for(final HeaderElement elt : hdr.getElements()) {
-                switch(total_encodings) {
+        for (final Header hdr : result.getHeaders("Content-Encoding")) {
+            for (final HeaderElement elt : hdr.getElements()) {
+                switch (total_encodings) {
                 case 0:
-                    Assert.assertEquals("gzip", elt.getName());
+                    Assertions.assertEquals("gzip", elt.getName());
                     break;
                 case 1:
-                    Assert.assertEquals("deflate", elt.getName());
+                    Assertions.assertEquals("deflate", elt.getName());
                     break;
                 default:
-                    Assert.fail("too many encodings");
+                    Assertions.fail("too many encodings");
                 }
                 total_encodings++;
             }
         }
-        Assert.assertEquals(2, total_encodings);
+        Assertions.assertEquals(2, total_encodings);
     }
 
     /* "A cache cannot assume that an entity with a Content-Location
@@ -5742,7 +5742,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.14
      */
     @Test
-    public void testCacheDoesNotAssumeContentLocationHeaderIndicatesAnotherCacheableResource()
+    void testCacheDoesNotAssumeContentLocationHeaderIndicatesAnotherCacheableResource()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/foo", HttpVersion.HTTP_1_1));
@@ -5773,7 +5773,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.18
      */
     @Test
-    public void testCachedResponsesWithMissingDateHeadersShouldBeAssignedOne()
+    void testCachedResponsesWithMissingDateHeadersShouldBeAssignedOne()
         throws Exception {
         originResponse.removeHeaders("Date");
         originResponse.setHeader("Cache-Control","public");
@@ -5784,7 +5784,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Date"));
+        Assertions.assertNotNull(result.getFirstHeader("Date"));
     }
 
     /* "The Expires entity-header field gives the date/time after which the
@@ -5818,13 +5818,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMalformedExpiresHeaderIsTreatedAsStale()
+    void testMalformedExpiresHeaderIsTreatedAsStale()
         throws Exception {
         testInvalidExpiresHeaderIsTreatedAsStale("garbage");
     }
 
     @Test
-    public void testExpiresZeroHeaderIsTreatedAsStale()
+    void testExpiresZeroHeaderIsTreatedAsStale()
         throws Exception {
         testInvalidExpiresHeaderIsTreatedAsStale("0");
     }
@@ -5835,7 +5835,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.21
      */
     @Test
-    public void testExpiresHeaderEqualToDateHeaderIsTreatedAsStale()
+    void testExpiresHeaderEqualToDateHeaderIsTreatedAsStale()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -5864,7 +5864,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.38
      */
     @Test
-    public void testDoesNotModifyServerResponseHeader()
+    void testDoesNotModifyServerResponseHeader()
         throws Exception {
         final String server = "MockServer/1.0";
         originResponse.setHeader("Server", server);
@@ -5874,7 +5874,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        Assert.assertEquals(server, result.getFirstHeader("Server").getValue());
+        Assertions.assertEquals(server, result.getFirstHeader("Server").getValue());
     }
 
     /* "If multiple encodings have been applied to an entity, the transfer-
@@ -5883,7 +5883,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.41
      */
     @Test
-    public void testOrderOfMultipleTransferEncodingHeadersIsPreserved()
+    void testOrderOfMultipleTransferEncodingHeadersIsPreserved()
         throws Exception {
         originResponse.addHeader("Transfer-Encoding","chunked");
         originResponse.addHeader("Transfer-Encoding","x-transfer");
@@ -5894,26 +5894,26 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
         int transfer_encodings = 0;
-        for(final Header h : result.getHeaders("Transfer-Encoding")) {
-            for(final HeaderElement elt : h.getElements()) {
-                switch(transfer_encodings) {
+        for (final Header h : result.getHeaders("Transfer-Encoding")) {
+            for (final HeaderElement elt : h.getElements()) {
+                switch (transfer_encodings) {
                 case 0:
-                    Assert.assertEquals("chunked",elt.getName());
+                    Assertions.assertEquals("chunked",elt.getName());
                     break;
                 case 1:
-                    Assert.assertEquals("x-transfer",elt.getName());
+                    Assertions.assertEquals("x-transfer",elt.getName());
                     break;
                 default:
-                    Assert.fail("too many transfer encodings");
+                    Assertions.fail("too many transfer encodings");
                 }
                 transfer_encodings++;
             }
         }
-        Assert.assertEquals(2, transfer_encodings);
+        Assertions.assertEquals(2, transfer_encodings);
     }
 
     @Test
-    public void testOrderOfMultipleTransferEncodingsInSingleHeadersIsPreserved()
+    void testOrderOfMultipleTransferEncodingsInSingleHeadersIsPreserved()
         throws Exception {
         originResponse.addHeader("Transfer-Encoding","chunked, x-transfer");
 
@@ -5923,22 +5923,22 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
         int transfer_encodings = 0;
-        for(final Header h : result.getHeaders("Transfer-Encoding")) {
-            for(final HeaderElement elt : h.getElements()) {
-                switch(transfer_encodings) {
+        for (final Header h : result.getHeaders("Transfer-Encoding")) {
+            for (final HeaderElement elt : h.getElements()) {
+                switch (transfer_encodings) {
                 case 0:
-                    Assert.assertEquals("chunked",elt.getName());
+                    Assertions.assertEquals("chunked",elt.getName());
                     break;
                 case 1:
-                    Assert.assertEquals("x-transfer",elt.getName());
+                    Assertions.assertEquals("x-transfer",elt.getName());
                     break;
                 default:
-                    Assert.fail("too many transfer encodings");
+                    Assertions.fail("too many transfer encodings");
                 }
                 transfer_encodings++;
             }
         }
-        Assert.assertEquals(2, transfer_encodings);
+        Assertions.assertEquals(2, transfer_encodings);
     }
 
     /* "A Vary field value of '*' signals that unspecified parameters
@@ -5950,7 +5950,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.44
      */
     @Test
-    public void testVaryStarIsNotGeneratedByProxy()
+    void testVaryStarIsNotGeneratedByProxy()
         throws Exception {
         request.setHeader("User-Agent","my-agent/1.0");
         originResponse.setHeader("Cache-Control","public, max-age=3600");
@@ -5962,9 +5962,9 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        for(final Header h : result.getHeaders("Vary")) {
-            for(final HeaderElement elt : h.getElements()) {
-                Assert.assertFalse("*".equals(elt.getName()));
+        for (final Header h : result.getHeaders("Vary")) {
+            for (final HeaderElement elt : h.getElements()) {
+                Assertions.assertFalse("*".equals(elt.getName()));
             }
         }
     }
@@ -5977,7 +5977,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.45
      */
     @Test
-    public void testProperlyFormattedViaHeaderIsAddedToRequests() throws Exception {
+    void testProperlyFormattedViaHeaderIsAddedToRequests() throws Exception {
         final Capture<HttpRequestWrapper> cap = new Capture<HttpRequestWrapper>();
         request.removeHeaders("Via");
         EasyMock.expect(
@@ -5997,7 +5997,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
     }
 
     @Test
-    public void testProperlyFormattedViaHeaderIsAddedToResponses() throws Exception {
+    void testProperlyFormattedViaHeaderIsAddedToResponses() throws Exception {
         originResponse.removeHeaders("Via");
         backendExpectsAnyRequest().andReturn(originResponse);
         replayMocks();
@@ -6016,17 +6016,17 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         //        pseudonym         = token
 
         final String[] parts = via.split("\\s+");
-        Assert.assertTrue(parts.length >= 2);
+        Assertions.assertTrue(parts.length >= 2);
 
         // received protocol
         final String receivedProtocol = parts[0];
         final String[] protocolParts = receivedProtocol.split("/");
-        Assert.assertTrue(protocolParts.length >= 1);
-        Assert.assertTrue(protocolParts.length <= 2);
+        Assertions.assertTrue(protocolParts.length >= 1);
+        Assertions.assertTrue(protocolParts.length <= 2);
 
         final String tokenRegexp = "[^\\p{Cntrl}()<>@,;:\\\\\"/\\[\\]?={} \\t]+";
-        for(final String protocolPart : protocolParts) {
-            Assert.assertTrue(Pattern.matches(tokenRegexp, protocolPart));
+        for (final String protocolPart : protocolParts) {
+            Assertions.assertTrue(Pattern.matches(tokenRegexp, protocolPart));
         }
 
         // received-by
@@ -6038,10 +6038,10 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         // comment
         if (parts.length > 2) {
             final StringBuilder buf = new StringBuilder(parts[2]);
-            for(int i=3; i<parts.length; i++) {
+            for (int i = 3; i < parts.length; i++) {
                 buf.append(" "); buf.append(parts[i]);
             }
-            Assert.assertTrue(isValidComment(buf.toString()));
+            Assertions.assertTrue(isValidComment(buf.toString()));
         }
     }
 
@@ -6076,7 +6076,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.45
      */
     @Test
-    public void testViaHeaderOnRequestProperlyRecordsClientProtocol()
+    void testViaHeaderOnRequestProperlyRecordsClientProtocol()
     throws Exception {
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_0));
         request.removeHeaders("Via");
@@ -6097,13 +6097,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final String protocol = via.split("\\s+")[0];
         final String[] protoParts = protocol.split("/");
         if (protoParts.length > 1) {
-            Assert.assertTrue("http".equalsIgnoreCase(protoParts[0]));
+            Assertions.assertTrue("http".equalsIgnoreCase(protoParts[0]));
         }
-        Assert.assertEquals("1.0",protoParts[protoParts.length-1]);
+        Assertions.assertEquals("1.0",protoParts[protoParts.length - 1]);
     }
 
     @Test
-    public void testViaHeaderOnResponseProperlyRecordsOriginProtocol()
+    void testViaHeaderOnResponseProperlyRecordsOriginProtocol()
     throws Exception {
 
         originResponse = Proxies.enhanceResponse(
@@ -6118,12 +6118,12 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final String via = result.getFirstHeader("Via").getValue();
         final String protocol = via.split("\\s+")[0];
         final String[] protoParts = protocol.split("/");
-        Assert.assertTrue(protoParts.length >= 1);
-        Assert.assertTrue(protoParts.length <= 2);
+        Assertions.assertTrue(protoParts.length >= 1);
+        Assertions.assertTrue(protoParts.length <= 2);
         if (protoParts.length > 1) {
-            Assert.assertTrue("http".equalsIgnoreCase(protoParts[0]));
+            Assertions.assertTrue("http".equalsIgnoreCase(protoParts[0]));
         }
-        Assert.assertEquals("1.0", protoParts[protoParts.length - 1]);
+        Assertions.assertEquals("1.0", protoParts[protoParts.length - 1]);
     }
 
     /* "A cache MUST NOT delete any Warning header that it received with
@@ -6132,7 +6132,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testRetainsWarningHeadersReceivedFromUpstream()
+    void testRetainsWarningHeadersReceivedFromUpstream()
         throws Exception {
         originResponse.removeHeaders("Warning");
         final String warning = "199 fred \"misc\"";
@@ -6142,7 +6142,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        Assert.assertEquals(warning,
+        Assertions.assertEquals(warning,
                 result.getFirstHeader("Warning").getValue());
     }
 
@@ -6154,7 +6154,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testUpdatesWarningHeadersOnValidation()
+    void testUpdatesWarningHeadersOnValidation()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -6187,8 +6187,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
 
         boolean oldWarningFound = false;
         boolean newWarningFound = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final String warnValue : h.getValue().split("\\s*,\\s*")) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final String warnValue : h.getValue().split("\\s*,\\s*")) {
                 if (oldWarning.equals(warnValue)) {
                     oldWarningFound = true;
                 } else if (newWarning.equals(warnValue)) {
@@ -6196,8 +6196,8 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
                 }
             }
         }
-        Assert.assertFalse(oldWarningFound);
-        Assert.assertTrue(newWarningFound);
+        Assertions.assertFalse(oldWarningFound);
+        Assertions.assertTrue(newWarningFound);
     }
 
     /* "If an implementation sends a message with one or more Warning
@@ -6208,7 +6208,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testWarnDatesAreAddedToWarningsOnLowerProtocolVersions()
+    void testWarnDatesAreAddedToWarningsOnLowerProtocolVersions()
         throws Exception {
         final String dateHdr = DateUtils.formatDate(new Date());
         final String origWarning = "110 fred \"stale\"";
@@ -6224,18 +6224,18 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         // be HTTP/1.1, so we won't actually be testing anything here until
         // that changes.
         if (HttpVersion.HTTP_1_0.greaterEquals(result.getProtocolVersion())) {
-            Assert.assertEquals(dateHdr, result.getFirstHeader("Date").getValue());
+            Assertions.assertEquals(dateHdr, result.getFirstHeader("Date").getValue());
             boolean warningFound = false;
             final String targetWarning = origWarning + " \"" + dateHdr + "\"";
-            for(final Header h : result.getHeaders("Warning")) {
-                for(final String warning : h.getValue().split("\\s*,\\s*")) {
+            for (final Header h : result.getHeaders("Warning")) {
+                for (final String warning : h.getValue().split("\\s*,\\s*")) {
                     if (targetWarning.equals(warning)) {
                         warningFound = true;
                         break;
                     }
                 }
             }
-            Assert.assertTrue(warningFound);
+            Assertions.assertTrue(warningFound);
         }
     }
 
@@ -6250,7 +6250,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.46
      */
     @Test
-    public void testStripsBadlyDatedWarningsFromForwardedResponses()
+    void testStripsBadlyDatedWarningsFromForwardedResponses()
         throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -6264,13 +6264,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        for(final Header h : result.getHeaders("Warning")) {
-            Assert.assertFalse(h.getValue().contains("wilma"));
+        for (final Header h : result.getHeaders("Warning")) {
+            Assertions.assertFalse(h.getValue().contains("wilma"));
         }
     }
 
     @Test
-    public void testStripsBadlyDatedWarningsFromStoredResponses()
+    void testStripsBadlyDatedWarningsFromStoredResponses()
         throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -6284,13 +6284,13 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        for(final Header h : result.getHeaders("Warning")) {
-            Assert.assertFalse(h.getValue().contains("wilma"));
+        for (final Header h : result.getHeaders("Warning")) {
+            Assertions.assertFalse(h.getValue().contains("wilma"));
         }
     }
 
     @Test
-    public void testRemovesWarningHeaderIfAllWarnValuesAreBadlyDated()
+    void testRemovesWarningHeaderIfAllWarnValuesAreBadlyDated()
     throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -6304,7 +6304,7 @@ public class TestProtocolRequirements extends AbstractProtocolTest {
         verifyMocks();
 
         final Header[] warningHeaders = result.getHeaders("Warning");
-        Assert.assertTrue(warningHeaders == null || warningHeaders.length == 0);
+        Assertions.assertTrue(warningHeaders == null || warningHeaders.length == 0);
     }
 
 }

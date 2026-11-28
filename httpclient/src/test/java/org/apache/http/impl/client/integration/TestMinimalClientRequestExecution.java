@@ -46,13 +46,13 @@ import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Client protocol handling tests.
  */
-public class TestMinimalClientRequestExecution extends LocalServerTestBase {
+class TestMinimalClientRequestExecution extends LocalServerTestBase {
 
     private static class SimpleService implements HttpRequestHandler {
 
@@ -72,7 +72,7 @@ public class TestMinimalClientRequestExecution extends LocalServerTestBase {
     }
 
     @Test
-    public void testNonCompliantURI() throws Exception {
+    void testNonCompliantURI() throws Exception {
         this.serverBootstrap.registerHandler("*", new SimpleService());
         this.httpclient = HttpClients.createMinimal();
         final HttpHost target = start();
@@ -83,27 +83,27 @@ public class TestMinimalClientRequestExecution extends LocalServerTestBase {
             final CloseableHttpResponse response = this.httpclient.execute(target, request, context);
             try {
                 EntityUtils.consume(response.getEntity());
-                Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+                Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
             } finally {
                 response.close();
             }
             final HttpRequest reqWrapper = context.getRequest();
-            Assert.assertNotNull(reqWrapper);
+            Assertions.assertNotNull(reqWrapper);
 
             final Header[] headers = reqWrapper.getAllHeaders();
             final Set<String> headerSet = new HashSet<String>();
             for (final Header header : headers) {
                 headerSet.add(header.getName().toLowerCase(Locale.ROOT));
             }
-            Assert.assertEquals(3, headerSet.size());
-            Assert.assertTrue(headerSet.contains("connection"));
-            Assert.assertTrue(headerSet.contains("host"));
-            Assert.assertTrue(headerSet.contains("user-agent"));
+            Assertions.assertEquals(3, headerSet.size());
+            Assertions.assertTrue(headerSet.contains("connection"));
+            Assertions.assertTrue(headerSet.contains("host"));
+            Assertions.assertTrue(headerSet.contains("user-agent"));
         }
     }
 
     @Test
-    public void testNonCompliantURIWithoutContext() throws Exception {
+    void testNonCompliantURIWithoutContext() throws Exception {
         this.serverBootstrap.registerHandler("*", new SimpleService());
         this.httpclient = HttpClients.createMinimal();
         final HttpHost target = start();
@@ -113,7 +113,7 @@ public class TestMinimalClientRequestExecution extends LocalServerTestBase {
             final CloseableHttpResponse response = this.httpclient.execute(target, request);
             try {
                 EntityUtils.consume(response.getEntity());
-                Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+                Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
             } finally {
                 response.close();
             }

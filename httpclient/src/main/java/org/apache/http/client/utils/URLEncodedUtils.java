@@ -32,6 +32,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.URI;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.Charset;
@@ -72,7 +73,7 @@ public class URLEncodedUtils {
     private static final String NAME_VALUE_SEPARATOR = "=";
     private static final char PATH_SEPARATOR = '/';
 
-    private static final BitSet PATH_SEPARATORS     = new BitSet(256);
+    private static final BitSet PATH_SEPARATORS = new BitSet(256);
     static {
         PATH_SEPARATORS.set(PATH_SEPARATOR);
     }
@@ -81,7 +82,7 @@ public class URLEncodedUtils {
      * @deprecated 4.5 Use {@link #parse(URI, Charset)}
      */
     @Deprecated
-    public static List <NameValuePair> parse(final URI uri, final String charsetName) {
+    public static List<NameValuePair> parse(final URI uri, final String charsetName) {
         return parse(uri, charsetName != null ? Charset.forName(charsetName) : null);
     }
 
@@ -95,7 +96,7 @@ public class URLEncodedUtils {
      *
      * @since 4.5
      */
-    public static List <NameValuePair> parse(final URI uri, final Charset charset) {
+    public static List<NameValuePair> parse(final URI uri, final Charset charset) {
         Args.notNull(uri, "URI");
         final String query = uri.getRawQuery();
         if (query != null && !query.isEmpty()) {
@@ -116,7 +117,7 @@ public class URLEncodedUtils {
      * @throws IOException
      *             If there was an exception getting the entity's data.
      */
-    public static List <NameValuePair> parse(
+    public static List<NameValuePair> parse(
             final HttpEntity entity) throws IOException {
         Args.notNull(entity, "HTTP entity");
         final ContentType contentType = ContentType.get(entity);
@@ -136,7 +137,7 @@ public class URLEncodedUtils {
             final Reader reader = new InputStreamReader(inStream, charset);
             final char[] tmp = new char[1024];
             int l;
-            while((l = reader.read(tmp)) != -1) {
+            while ((l = reader.read(tmp)) != -1) {
                 buf.append(tmp, 0, l);
             }
 
@@ -209,7 +210,7 @@ public class URLEncodedUtils {
      */
     @Deprecated
     public static void parse(
-            final List <NameValuePair> parameters,
+            final List<NameValuePair> parameters,
             final Scanner scanner,
             final String parameterSepartorPattern,
             final String charset) {
@@ -417,7 +418,7 @@ public class URLEncodedUtils {
      * @return An {@code application/x-www-form-urlencoded} string
      */
     public static String format(
-            final List <? extends NameValuePair> parameters,
+            final List<? extends NameValuePair> parameters,
             final String charset) {
         return format(parameters, QP_SEP_A, charset);
     }
@@ -434,7 +435,7 @@ public class URLEncodedUtils {
      * @since 4.3
      */
     public static String format(
-            final List <? extends NameValuePair> parameters,
+            final List<? extends NameValuePair> parameters,
             final char parameterSeparator,
             final String charset) {
         final StringBuilder result = new StringBuilder();
@@ -507,22 +508,22 @@ public class URLEncodedUtils {
      *  This list is the same as the {@code unreserved} list in
      *  <a href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396</a>
      */
-    private static final BitSet UNRESERVED   = new BitSet(256);
+    private static final BitSet UNRESERVED = new BitSet(256);
     /**
      * Punctuation characters: , ; : $ & + =
      * <p>
      * These are the additional characters allowed by userinfo.
      */
-    private static final BitSet PUNCT        = new BitSet(256);
+    private static final BitSet PUNCT = new BitSet(256);
     /** Characters which are safe to use in userinfo,
      * i.e. {@link #UNRESERVED} plus {@link #PUNCT}uation */
-    private static final BitSet USERINFO     = new BitSet(256);
+    private static final BitSet USERINFO = new BitSet(256);
     /** Characters which are safe to use in a path,
      * i.e. {@link #UNRESERVED} plus {@link #PUNCT}uation plus / @ */
-    private static final BitSet PATHSAFE     = new BitSet(256);
+    private static final BitSet PATHSAFE = new BitSet(256);
     /** Characters which are safe to use in a query or a fragment,
      * i.e. {@link #RESERVED} plus {@link #UNRESERVED} */
-    private static final BitSet URIC     = new BitSet(256);
+    private static final BitSet URIC = new BitSet(256);
 
     /**
      * Reserved characters, i.e. {@code ;/?:@&=+$,[]}
@@ -532,14 +533,14 @@ public class URLEncodedUtils {
      *  as augmented by
      *  <a href="http://www.ietf.org/rfc/rfc2732.txt">RFC 2732</a>
      */
-    private static final BitSet RESERVED     = new BitSet(256);
+    private static final BitSet RESERVED = new BitSet(256);
 
 
     /**
      * Safe characters for x-www-form-urlencoded data, as per java.net.URLEncoder and browser behaviour,
      * i.e. alphanumeric plus {@code "-", "_", ".", "*"}
      */
-    private static final BitSet URLENCODER   = new BitSet(256);
+    private static final BitSet URLENCODER = new BitSet(256);
 
     private static final BitSet PATH_SPECIAL = new BitSet(256);
 
@@ -679,7 +680,7 @@ public class URLEncodedUtils {
                 bb.put((byte) c);
             }
         }
-        bb.flip();
+        ((Buffer) bb).flip();
         return charset.decode(bb).toString();
     }
 

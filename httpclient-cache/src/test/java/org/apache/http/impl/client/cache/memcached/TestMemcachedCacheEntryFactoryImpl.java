@@ -26,18 +26,18 @@
  */
 package org.apache.http.impl.client.cache.memcached;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.apache.http.client.cache.HttpCacheEntry;
 import org.apache.http.impl.client.cache.HttpTestUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 
-public class TestMemcachedCacheEntryFactoryImpl {
+class TestMemcachedCacheEntryFactoryImpl {
 
     @Test
-    public void createsMemcachedCacheEntryImpls() {
+    void createsMemcachedCacheEntryImpls() {
         final String key = "key";
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         final MemcachedCacheEntryFactoryImpl impl = new MemcachedCacheEntryFactoryImpl();

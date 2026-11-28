@@ -43,10 +43,10 @@ import org.apache.http.auth.MalformedChallengeException;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BufferedHeader;
 import org.apache.http.util.CharArrayBuffer;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRFC2617Scheme {
+class TestRFC2617Scheme {
 
     static class TestAuthScheme extends RFC2617Scheme {
 
@@ -85,7 +85,7 @@ public class TestRFC2617Scheme {
     }
 
     @Test
-    public void testProcessChallenge() throws Exception {
+    void testProcessChallenge() throws Exception {
         final TestAuthScheme authscheme = new TestAuthScheme();
         final Header header = new BasicHeader(
                 AUTH.WWW_AUTH,
@@ -93,18 +93,18 @@ public class TestRFC2617Scheme {
 
         authscheme.processChallenge(header);
 
-        Assert.assertEquals("test", authscheme.getSchemeName());
-        Assert.assertEquals("TEST", authscheme.toString());
-        Assert.assertEquals("realm1", authscheme.getParameter("realm"));
-        Assert.assertEquals(null, authscheme.getParameter("test"));
-        Assert.assertEquals("stuff", authscheme.getParameter("test1"));
-        Assert.assertEquals("stuff, stuff", authscheme.getParameter("test2"));
-        Assert.assertEquals("crap", authscheme.getParameter("test3"));
-        Assert.assertEquals(null, authscheme.getParameter(null));
+        Assertions.assertEquals("test", authscheme.getSchemeName());
+        Assertions.assertEquals("TEST", authscheme.toString());
+        Assertions.assertEquals("realm1", authscheme.getParameter("realm"));
+        Assertions.assertEquals(null, authscheme.getParameter("test"));
+        Assertions.assertEquals("stuff", authscheme.getParameter("test1"));
+        Assertions.assertEquals("stuff, stuff", authscheme.getParameter("test2"));
+        Assertions.assertEquals("crap", authscheme.getParameter("test3"));
+        Assertions.assertEquals(null, authscheme.getParameter(null));
     }
 
     @Test
-    public void testProcessChallengeWithLotsOfBlanks() throws Exception {
+    void testProcessChallengeWithLotsOfBlanks() throws Exception {
         final TestAuthScheme authscheme = new TestAuthScheme();
         final CharArrayBuffer buffer = new CharArrayBuffer(32);
         buffer.append(" WWW-Authenticate:    Test       realm=\"realm1\"");
@@ -113,43 +113,49 @@ public class TestRFC2617Scheme {
 
         authscheme.processChallenge(header);
 
-        Assert.assertEquals("test", authscheme.getSchemeName());
-        Assert.assertEquals("realm1", authscheme.getParameter("realm"));
+        Assertions.assertEquals("test", authscheme.getSchemeName());
+        Assertions.assertEquals("realm1", authscheme.getParameter("realm"));
     }
 
     @Test
-    public void testNullHeader() throws Exception {
+    void testNullHeader() throws Exception {
         final TestAuthScheme authscheme = new TestAuthScheme();
         try {
             authscheme.processChallenge(null);
-            Assert.fail("IllegalArgumentException should have been thrown");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException should have been thrown");
+        } catch (final IllegalArgumentException expected) {
         }
     }
 
-    @Test(expected=MalformedChallengeException.class)
-    public void testInvalidHeader() throws Exception {
-        final TestAuthScheme authscheme = new TestAuthScheme();
-        final Header header = new BasicHeader("whatever", "Test realm=\"realm1\"");
-        authscheme.processChallenge(header);
-    }
-
-    @Test(expected=MalformedChallengeException.class)
-    public void testInvalidSchemeName() throws Exception {
-        final TestAuthScheme authscheme = new TestAuthScheme();
-        final Header header = new BasicHeader(AUTH.WWW_AUTH, "Not-a-Test realm=\"realm1\"");
-        authscheme.processChallenge(header);
-    }
-
-    @Test(expected=MalformedChallengeException.class)
-    public void testInvalidHeaderValue() throws Exception {
-        final TestAuthScheme authscheme = new TestAuthScheme();
-        final Header header = new BasicHeader("whatever", "whatever");
-        authscheme.processChallenge(header);
+    @Test
+    void testInvalidHeader() throws Exception {
+        Assertions.assertThrows(MalformedChallengeException.class, () -> {
+            final TestAuthScheme authscheme = new TestAuthScheme();
+            final Header header = new BasicHeader("whatever", "Test realm=\"realm1\"");
+            authscheme.processChallenge(header);
+        });
     }
 
     @Test
-    public void testSerialization() throws Exception {
+    void testInvalidSchemeName() throws Exception {
+        Assertions.assertThrows(MalformedChallengeException.class, () -> {
+            final TestAuthScheme authscheme = new TestAuthScheme();
+            final Header header = new BasicHeader(AUTH.WWW_AUTH, "Not-a-Test realm=\"realm1\"");
+            authscheme.processChallenge(header);
+        });
+    }
+
+    @Test
+    void testInvalidHeaderValue() throws Exception {
+        Assertions.assertThrows(MalformedChallengeException.class, () -> {
+            final TestAuthScheme authscheme = new TestAuthScheme();
+            final Header header = new BasicHeader("whatever", "whatever");
+            authscheme.processChallenge(header);
+        });
+    }
+
+    @Test
+    void testSerialization() throws Exception {
         final Header challenge = new BasicHeader(AUTH.WWW_AUTH, "test realm=\"test\", blah=blah, yada=\"yada yada\"");
 
         final TestAuthScheme testScheme = new TestAuthScheme(Consts.ISO_8859_1);
@@ -163,10 +169,10 @@ public class TestRFC2617Scheme {
         final ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(raw));
         final TestAuthScheme authScheme = (TestAuthScheme) in.readObject();
 
-        Assert.assertEquals(Consts.ISO_8859_1, authScheme.getCredentialsCharset());
-        Assert.assertEquals("test", authScheme.getParameter("realm"));
-        Assert.assertEquals("blah", authScheme.getParameter("blah"));
-        Assert.assertEquals("yada yada", authScheme.getParameter("yada"));
+        Assertions.assertEquals(Consts.ISO_8859_1, authScheme.getCredentialsCharset());
+        Assertions.assertEquals("test", authScheme.getParameter("realm"));
+        Assertions.assertEquals("blah", authScheme.getParameter("blah"));
+        Assertions.assertEquals("yada yada", authScheme.getParameter("yada"));
     }
 
 }

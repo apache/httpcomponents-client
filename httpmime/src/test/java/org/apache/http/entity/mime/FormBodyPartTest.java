@@ -28,18 +28,18 @@
 package org.apache.http.entity.mime;
 
 import org.apache.http.entity.mime.content.FileBody;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 
-public class FormBodyPartTest {
+class FormBodyPartTest {
 
     @Test
-    public void testConstructorCompat() throws Exception {
-        final File tmp= File.createTempFile("test", "test");
+    void testConstructorCompat() throws Exception {
+        final File tmp = File.createTempFile("test", "test");
         tmp.deleteOnExit();
-        final FileBody obj=new FileBody(tmp, "application/octet-stream");
-        Assert.assertEquals(tmp.getName(), obj.getFilename());
+        final FileBody obj = new FileBody(tmp, "application/octet-stream");
+        Assertions.assertEquals(tmp.getName(), obj.getFilename());
     }
 }

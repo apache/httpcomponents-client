@@ -51,19 +51,19 @@ import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpCoreContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestConnectionAutoRelease extends LocalServerTestBase {
+class TestConnectionAutoRelease extends LocalServerTestBase {
 
     @Test
-    public void testReleaseOnEntityConsumeContent() throws Exception {
+    void testReleaseOnEntityConsumeContent() throws Exception {
         this.connManager.setDefaultMaxPerRoute(1);
         this.connManager.setMaxTotal(1);
 
         // Zero connections in the pool
         PoolStats stats = this.connManager.getTotalStats();
-        Assert.assertEquals(0, stats.getAvailable());
+        Assertions.assertEquals(0, stats.getAvailable());
 
         final HttpHost target = start();
         // Get some random data
@@ -73,17 +73,17 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
         ConnectionRequest connreq = this.connManager.requestConnection(new HttpRoute(target), null);
         try {
             connreq.get(250, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException expected) {
         }
 
         final HttpEntity e = response.getEntity();
-        Assert.assertNotNull(e);
+        Assertions.assertNotNull(e);
         EntityUtils.consume(e);
 
         // Expect one connection in the pool
         stats = this.connManager.getTotalStats();
-        Assert.assertEquals(1, stats.getAvailable());
+        Assertions.assertEquals(1, stats.getAvailable());
 
         // Make sure one connection is available
         connreq = this.connManager.requestConnection(new HttpRoute(target), null);
@@ -93,13 +93,13 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
     }
 
     @Test
-    public void testReleaseOnEntityWriteTo() throws Exception {
+    void testReleaseOnEntityWriteTo() throws Exception {
         this.connManager.setDefaultMaxPerRoute(1);
         this.connManager.setMaxTotal(1);
 
         // Zero connections in the pool
         PoolStats stats = this.connManager.getTotalStats();
-        Assert.assertEquals(0, stats.getAvailable());
+        Assertions.assertEquals(0, stats.getAvailable());
 
         final HttpHost target = start();
         // Get some random data
@@ -109,18 +109,18 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
         ConnectionRequest connreq = this.connManager.requestConnection(new HttpRoute(target), null);
         try {
             connreq.get(250, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException expected) {
         }
 
         final HttpEntity e = response.getEntity();
-        Assert.assertNotNull(e);
+        Assertions.assertNotNull(e);
         final ByteArrayOutputStream outstream = new ByteArrayOutputStream();
         e.writeTo(outstream);
 
         // Expect one connection in the pool
         stats = this.connManager.getTotalStats();
-        Assert.assertEquals(1, stats.getAvailable());
+        Assertions.assertEquals(1, stats.getAvailable());
 
         // Make sure one connection is available
         connreq = this.connManager.requestConnection(new HttpRoute(target), null);
@@ -130,13 +130,13 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
     }
 
     @Test
-    public void testReleaseOnAbort() throws Exception {
+    void testReleaseOnAbort() throws Exception {
         this.connManager.setDefaultMaxPerRoute(1);
         this.connManager.setMaxTotal(1);
 
         // Zero connections in the pool
         final PoolStats stats = this.connManager.getTotalStats();
-        Assert.assertEquals(0, stats.getAvailable());
+        Assertions.assertEquals(0, stats.getAvailable());
 
         final HttpHost target = start();
 
@@ -147,16 +147,16 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
         ConnectionRequest connreq = this.connManager.requestConnection(new HttpRoute(target), null);
         try {
             connreq.get(250, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException expected) {
         }
 
         final HttpEntity e = response.getEntity();
-        Assert.assertNotNull(e);
+        Assertions.assertNotNull(e);
         httpget.abort();
 
         // Expect zero connections in the pool
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
 
         // Make sure one connection is available
         connreq = this.connManager.requestConnection(new HttpRoute(target), null);
@@ -166,7 +166,7 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
     }
 
     @Test
-    public void testReleaseOnIOException() throws Exception {
+    void testReleaseOnIOException() throws Exception {
         this.serverBootstrap.registerHandler("/dropdead", new HttpRequestHandler() {
 
             @Override
@@ -204,7 +204,7 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
         this.connManager.setMaxTotal(1);
 
         // Zero connections in the pool
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
 
         final HttpHost target = start();
 
@@ -215,22 +215,22 @@ public class TestConnectionAutoRelease extends LocalServerTestBase {
         ConnectionRequest connreq = this.connManager.requestConnection(new HttpRoute(target), null);
         try {
             connreq.get(250, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException expected) {
         }
 
         final HttpEntity e = response.getEntity();
-        Assert.assertNotNull(e);
+        Assertions.assertNotNull(e);
         // Read the content
         try {
             EntityUtils.toByteArray(e);
-            Assert.fail("MalformedChunkCodingException should have been thrown");
+            Assertions.fail("MalformedChunkCodingException should have been thrown");
         } catch (final MalformedChunkCodingException expected) {
 
         }
 
         // Expect zero connections in the pool
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
 
         // Make sure one connection is available
         connreq = this.connManager.requestConnection(new HttpRoute(target), null);

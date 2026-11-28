@@ -35,8 +35,8 @@ import java.util.Arrays;
 
 import javax.net.ssl.SSLException;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for deprecated {@link X509HostnameVerifier} implementations.
@@ -44,10 +44,10 @@ import org.junit.Test;
  * @deprecated Tests deprecated code.
  */
 @Deprecated
-public class TestHostnameVerifier {
+class TestHostnameVerifier {
 
     @Test
-    public void testVerify() throws Exception {
+    void testVerify() throws Exception {
         final X509HostnameVerifier DEFAULT = new BrowserCompatHostnameVerifier();
         final X509HostnameVerifier STRICT = new StrictHostnameVerifier();
         final X509HostnameVerifier ALLOW_ALL = new AllowAllHostnameVerifier();
@@ -185,14 +185,14 @@ public class TestHostnameVerifier {
     }
 
     @Test
-    public void testSubjectAlt() throws Exception {
+    void testSubjectAlt() throws Exception {
         final CertificateFactory cf = CertificateFactory.getInstance("X.509");
         final InputStream in = new ByteArrayInputStream(CertificatesToPlayWith.X509_MULTIPLE_SUBJECT_ALT);
         final X509Certificate x509 = (X509Certificate) cf.generateCertificate(in);
 
         final X509HostnameVerifier verifier = BrowserCompatHostnameVerifier.INSTANCE;
 
-        Assert.assertEquals("CN=localhost, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=CH",
+        Assertions.assertEquals("CN=localhost, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=CH",
                 x509.getSubjectDN().getName());
 
         verifier.verify("localhost.localdomain", x509);
@@ -200,19 +200,19 @@ public class TestHostnameVerifier {
 
         try {
             verifier.verify("localhost", x509);
-            Assert.fail("SSLException should have been thrown");
+            Assertions.fail("SSLException should have been thrown");
         } catch (final SSLException ex) {
             // expected
         }
         try {
             verifier.verify("local.host", x509);
-            Assert.fail("SSLException should have been thrown");
+            Assertions.fail("SSLException should have been thrown");
         } catch (final SSLException ex) {
             // expected
         }
         try {
             verifier.verify("127.0.0.2", x509);
-            Assert.fail("SSLException should have been thrown");
+            Assertions.fail("SSLException should have been thrown");
         } catch (final SSLException ex) {
             // expected
         }
@@ -223,9 +223,9 @@ public class TestHostnameVerifier {
                                  final X509Certificate x509) {
         try {
             hv.verify(host, x509);
-            Assert.fail("HostnameVerifier shouldn't allow [" + host + "]");
+            Assertions.fail("HostnameVerifier shouldn't allow [" + host + "]");
         }
-        catch(final SSLException e) {
+        catch (final SSLException e) {
             // whew!  we're okay!
         }
     }
@@ -236,25 +236,25 @@ public class TestHostnameVerifier {
         try {
             hv.verify(host, cns, alts);
             if (shouldFail) {
-                Assert.fail("HostnameVerifier should not allow [" + host + "] to match "
-                        +Arrays.toString(cns)
-                        +" or "
-                        +Arrays.toString(alts));
+                Assertions.fail("HostnameVerifier should not allow [" + host + "] to match "
+                        + Arrays.toString(cns)
+                        + " or "
+                        + Arrays.toString(alts));
             }
         }
-        catch(final SSLException e) {
+        catch (final SSLException e) {
             if (!shouldFail) {
-                Assert.fail("HostnameVerifier should have allowed [" + host + "] to match "
-                        +Arrays.toString(cns)
-                        +" or "
-                        +Arrays.toString(alts));
+                Assertions.fail("HostnameVerifier should have allowed [" + host + "] to match "
+                        + Arrays.toString(cns)
+                        + " or "
+                        + Arrays.toString(alts));
             }
         }
     }
 
     @Test
     // Check standard wildcard matching
-    public void testMatching() {
+    void testMatching() {
         String cns[] = {};
         String alt[] = {};
         final X509HostnameVerifier bhv = new BrowserCompatHostnameVerifier();
@@ -301,7 +301,7 @@ public class TestHostnameVerifier {
 
     @Test
     // Check compressed IPv6 hostname matching
-    public void testHTTPCLIENT_1316() throws Exception{
+    void testHTTPCLIENT_1316() throws Exception {
         final String cns[] = {"2001:0db8:aaaa:bbbb:cccc:0:0:0001"};
         final String alt[] = {};
         final X509HostnameVerifier bhv = new BrowserCompatHostnameVerifier();
@@ -317,7 +317,7 @@ public class TestHostnameVerifier {
 
 
     @Test
-    public void testHTTPCLIENT_1097() {
+    void testHTTPCLIENT_1097() {
         final String cns[];
         final String alt[] = {};
         final X509HostnameVerifier bhv = new BrowserCompatHostnameVerifier();
@@ -332,7 +332,7 @@ public class TestHostnameVerifier {
     }
 
     @Test
-    public void testHTTPCLIENT_1255() {
+    void testHTTPCLIENT_1255() {
         final X509HostnameVerifier bhv = new BrowserCompatHostnameVerifier();
         final X509HostnameVerifier shv = new StrictHostnameVerifier();
 

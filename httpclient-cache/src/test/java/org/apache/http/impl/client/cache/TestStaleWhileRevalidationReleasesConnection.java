@@ -26,8 +26,8 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -54,16 +54,16 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test that after background validation that a subsequent request for non cached
  * conent can be made.  This verifies that the connection has been release back to
  * the pool by the AsynchronousValidationRequest.
  */
-public class TestStaleWhileRevalidationReleasesConnection {
+class TestStaleWhileRevalidationReleasesConnection {
 
     private static final EchoViaHeaderHandler cacheHandler = new EchoViaHeaderHandler();
 
@@ -74,8 +74,8 @@ public class TestStaleWhileRevalidationReleasesConnection {
     private final String url2 = "2";
 
 
-    @Before
-    public void start() throws Exception  {
+    @BeforeEach
+    void start() throws Exception {
         this.localServer = ServerBootstrap.bootstrap()
                 .setSocketConfig(SocketConfig.custom()
                         .setSoTimeout(5000)
@@ -112,26 +112,26 @@ public class TestStaleWhileRevalidationReleasesConnection {
         client = clientBuilder.build();
     }
 
-    @After
-    public void stop() {
+    @AfterEach
+    void stop() {
         if (this.localServer != null) {
             try {
                 this.localServer.stop();
-            } catch(final Exception e) {
+            } catch (final Exception e) {
                 e.printStackTrace();
             }
         }
 
         try {
             client.close();
-        } catch(final IOException e) {
+        } catch (final IOException e) {
             e.printStackTrace();
         }
     }
 
     @Test
-    public void testStaleWhileRevalidate() {
-        final String urlToCall = "http://localhost:"+port + url;
+    void testStaleWhileRevalidate() {
+        final String urlToCall = "http://localhost:" + port + url;
         final HttpContext localContext = new BasicHttpContext();
         Exception requestException = null;
 
@@ -144,7 +144,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
 
         try {
             Thread.sleep(1000);
-        } catch (final Exception e) {
+        } catch (final Exception ignore) {
 
         }
         // These will be cached
@@ -163,7 +163,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
         // wait, so that max-age is expired
         try {
             Thread.sleep(4000);
-        } catch (final Exception e) {
+        } catch (final Exception ignore) {
 
         }
 
@@ -176,13 +176,13 @@ public class TestStaleWhileRevalidationReleasesConnection {
 
         try {
             Thread.sleep(1000);
-        } catch (final Exception e) {
+        } catch (final Exception ignore) {
 
         }
 
         // fetch a different content This will hang due to connection leak in revalidation
-        requestException = sendRequest(client, localContext,urlToCall+url2,null);
-        if(requestException!=null) {
+        requestException = sendRequest(client, localContext,urlToCall + url2,null);
+        if (requestException != null) {
             requestException.printStackTrace();
         }
         assertNull(requestException);
@@ -192,7 +192,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
 
     static Exception sendRequest(final HttpClient cachingClient, final HttpContext localContext , final String url, final String content) {
         final HttpGet httpget = new HttpGet(url);
-        if(content!=null) {
+        if (content != null) {
             httpget.setHeader(cacheHandler.getUserContentHeader(),content);
         }
 
@@ -205,7 +205,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
         } catch (final IOException e1) {
             return e1;
         } finally {
-            if(response!=null) {
+            if (response != null) {
                 final HttpEntity entity = response.getEntity();
                 try {
                     IOUtils.consume(entity);
@@ -284,7 +284,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
 
         public byte[] getHeaderContent(final HttpRequest request) {
             final Header contentHeader = request.getFirstHeader(DEFAULT_CLIENT_CONTROLLED_CONTENT_HEADER);
-            if(contentHeader!=null) {
+            if (contentHeader != null) {
                 return contentHeader.getValue().getBytes(Consts.UTF_8);
             } else {
                 return DEFAULT_CONTENT;
@@ -293,7 +293,7 @@ public class TestStaleWhileRevalidationReleasesConnection {
 
         public String getCacheContent(final HttpRequest request) {
             final Header contentHeader = request.getFirstHeader(CACHE_CONTROL_HEADER);
-            if(contentHeader!=null) {
+            if (contentHeader != null) {
                 return contentHeader.getValue();
             } else {
                 return DEFAULT_RESPONSE_CACHE_HEADER;

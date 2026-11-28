@@ -54,20 +54,20 @@ import org.apache.http.impl.cookie.NetscapeDraftSpecProvider;
 import org.apache.http.impl.cookie.RFC2965SpecProvider;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.HttpCoreContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
-public class TestRequestAddCookies {
+class TestRequestAddCookies {
 
     private HttpHost target;
     private CookieStore cookieStore;
     private Lookup<CookieSpecProvider> cookieSpecRegistry;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         this.target = new HttpHost("localhost.local", 80);
         this.cookieStore = new BasicCookieStore();
         final BasicClientCookie2 cookie1 = new BasicClientCookie2("name1", "value1");
@@ -89,22 +89,26 @@ public class TestRequestAddCookies {
             .build();
     }
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testRequestParameterCheck() throws Exception {
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpRequestInterceptor interceptor = new RequestAddCookies();
-        interceptor.process(null, context);
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testContextParameterCheck() throws Exception {
-        final HttpRequest request = new BasicHttpRequest("GET", "/");
-        final HttpRequestInterceptor interceptor = new RequestAddCookies();
-        interceptor.process(request, null);
+    @Test
+    void testRequestParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpRequestInterceptor interceptor = new RequestAddCookies();
+            interceptor.process(null, context);
+        });
     }
 
     @Test
-    public void testAddCookies() throws Exception {
+    void testContextParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpRequest request = new BasicHttpRequest("GET", "/");
+            final HttpRequestInterceptor interceptor = new RequestAddCookies();
+            interceptor.process(request, null);
+        });
+    }
+
+    @Test
+    void testAddCookies() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -119,24 +123,24 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(2, headers1.length);
-        Assert.assertEquals("$Version=1; name1=\"value1\"", headers1[0].getValue());
-        Assert.assertEquals("$Version=1; name2=\"value2\"", headers1[1].getValue());
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(2, headers1.length);
+        Assertions.assertEquals("$Version=1; name1=\"value1\"", headers1[0].getValue());
+        Assertions.assertEquals("$Version=1; name2=\"value2\"", headers1[1].getValue());
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
 
         final CookieOrigin cookieOrigin = context.getCookieOrigin();
-        Assert.assertNotNull(cookieOrigin);
-        Assert.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
-        Assert.assertEquals(this.target.getPort(), cookieOrigin.getPort());
-        Assert.assertEquals("/", cookieOrigin.getPath());
-        Assert.assertFalse(cookieOrigin.isSecure());
+        Assertions.assertNotNull(cookieOrigin);
+        Assertions.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
+        Assertions.assertEquals(this.target.getPort(), cookieOrigin.getPort());
+        Assertions.assertEquals("/", cookieOrigin.getPath());
+        Assertions.assertFalse(cookieOrigin.isSecure());
     }
 
     @Test
-    public void testCookiesForConnectRequest() throws Exception {
+    void testCookiesForConnectRequest() throws Exception {
         final HttpRequest request = new BasicHttpRequest("CONNECT", "www.somedomain.com");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -151,15 +155,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     @Test
-    public void testNoCookieStore() throws Exception {
+    void testNoCookieStore() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -174,15 +178,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     @Test
-    public void testNoCookieSpecRegistry() throws Exception {
+    void testNoCookieSpecRegistry() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -197,15 +201,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     @Test
-    public void testNoTargetHost() throws Exception {
+    void testNoTargetHost() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -220,15 +224,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     @Test
-    public void testNoHttpConnection() throws Exception {
+    void testNoHttpConnection() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -241,15 +245,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     @Test
-    public void testAddCookiesUsingExplicitCookieSpec() throws Exception {
+    void testAddCookiesUsingExplicitCookieSpec() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         final RequestConfig config = RequestConfig.custom()
             .setCookieSpec(CookieSpecs.NETSCAPE).build();
@@ -266,16 +270,16 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final CookieSpec cookieSpec = context.getCookieSpec();
-        Assert.assertTrue(cookieSpec instanceof NetscapeDraftSpec);
+        Assertions.assertTrue(cookieSpec instanceof NetscapeDraftSpec);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(1, headers1.length);
-        Assert.assertEquals("name1=value1; name2=value2", headers1[0].getValue());
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(1, headers1.length);
+        Assertions.assertEquals("name1=value1; name2=value2", headers1[0].getValue());
     }
 
     @Test
-    public void testAuthScopeInvalidRequestURI() throws Exception {
+    void testAuthScopeInvalidRequestURI() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "crap:");
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
@@ -291,7 +295,7 @@ public class TestRequestAddCookies {
     }
 
     @Test
-    public void testAuthScopeRemotePortWhenDirect() throws Exception {
+    void testAuthScopeRemotePortWhenDirect() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/stuff");
 
         this.target = new HttpHost("localhost.local");
@@ -307,15 +311,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final CookieOrigin cookieOrigin = context.getCookieOrigin();
-        Assert.assertNotNull(cookieOrigin);
-        Assert.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
-        Assert.assertEquals(1234, cookieOrigin.getPort());
-        Assert.assertEquals("/stuff", cookieOrigin.getPath());
-        Assert.assertFalse(cookieOrigin.isSecure());
+        Assertions.assertNotNull(cookieOrigin);
+        Assertions.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
+        Assertions.assertEquals(1234, cookieOrigin.getPort());
+        Assertions.assertEquals("/stuff", cookieOrigin.getPath());
+        Assertions.assertFalse(cookieOrigin.isSecure());
     }
 
     @Test
-    public void testAuthDefaultHttpPortWhenProxy() throws Exception {
+    void testAuthDefaultHttpPortWhenProxy() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/stuff");
 
         this.target = new HttpHost("localhost.local");
@@ -332,15 +336,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final CookieOrigin cookieOrigin = context.getCookieOrigin();
-        Assert.assertNotNull(cookieOrigin);
-        Assert.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
-        Assert.assertEquals(80, cookieOrigin.getPort());
-        Assert.assertEquals("/stuff", cookieOrigin.getPath());
-        Assert.assertFalse(cookieOrigin.isSecure());
+        Assertions.assertNotNull(cookieOrigin);
+        Assertions.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
+        Assertions.assertEquals(80, cookieOrigin.getPort());
+        Assertions.assertEquals("/stuff", cookieOrigin.getPath());
+        Assertions.assertFalse(cookieOrigin.isSecure());
     }
 
     @Test
-    public void testAuthDefaultHttpsPortWhenProxy() throws Exception {
+    void testAuthDefaultHttpsPortWhenProxy() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/stuff");
 
         this.target = new HttpHost("localhost", -1, "https");
@@ -358,15 +362,15 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final CookieOrigin cookieOrigin = context.getCookieOrigin();
-        Assert.assertNotNull(cookieOrigin);
-        Assert.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
-        Assert.assertEquals(443, cookieOrigin.getPort());
-        Assert.assertEquals("/stuff", cookieOrigin.getPath());
-        Assert.assertTrue(cookieOrigin.isSecure());
+        Assertions.assertNotNull(cookieOrigin);
+        Assertions.assertEquals(this.target.getHostName(), cookieOrigin.getHost());
+        Assertions.assertEquals(443, cookieOrigin.getPort());
+        Assertions.assertEquals("/stuff", cookieOrigin.getPath());
+        Assertions.assertTrue(cookieOrigin.isSecure());
     }
 
     @Test
-    public void testExcludeExpiredCookies() throws Exception {
+    void testExcludeExpiredCookies() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final BasicClientCookie2 cookie3 = new BasicClientCookie2("name3", "value3");
@@ -376,7 +380,7 @@ public class TestRequestAddCookies {
         cookie3.setExpiryDate(new Date(System.currentTimeMillis() + 100));
         this.cookieStore.addCookie(cookie3);
 
-        Assert.assertEquals(3, this.cookieStore.getCookies().size());
+        Assertions.assertEquals(3, this.cookieStore.getCookies().size());
 
         this.cookieStore = Mockito.spy(this.cookieStore);
 
@@ -395,19 +399,19 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(2, headers1.length);
-        Assert.assertEquals("$Version=1; name1=\"value1\"", headers1[0].getValue());
-        Assert.assertEquals("$Version=1; name2=\"value2\"", headers1[1].getValue());
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(2, headers1.length);
+        Assertions.assertEquals("$Version=1; name1=\"value1\"", headers1[0].getValue());
+        Assertions.assertEquals("$Version=1; name2=\"value2\"", headers1[1].getValue());
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
 
         Mockito.verify(this.cookieStore, Mockito.times(1)).clearExpired(Matchers.<Date>any());
     }
 
     @Test
-    public void testNoMatchingCookies() throws Exception {
+    void testNoMatchingCookies() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         this.cookieStore.clear();
@@ -428,11 +432,11 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(0, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(0, headers1.length);
         final Header[] headers2 = request.getHeaders(SM.COOKIE2);
-        Assert.assertNotNull(headers2);
-        Assert.assertEquals(0, headers2.length);
+        Assertions.assertNotNull(headers2);
+        Assertions.assertEquals(0, headers2.length);
     }
 
     // Helper method
@@ -445,15 +449,15 @@ public class TestRequestAddCookies {
 
     @Test
     // Test for ordering adapted from test in Commons HC 3.1
-    public void testCookieOrder() throws Exception {
+    void testCookieOrder() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/foobar/yada/yada");
 
         this.cookieStore.clear();
 
         cookieStore.addCookie(makeCookie("nomatch", "value", "localhost.local", "/noway"));
-        cookieStore.addCookie(makeCookie("name2",   "value", "localhost.local", "/foobar/yada"));
-        cookieStore.addCookie(makeCookie("name3",   "value", "localhost.local", "/foobar"));
-        cookieStore.addCookie(makeCookie("name1",   "value", "localhost.local", "/foobar/yada/yada"));
+        cookieStore.addCookie(makeCookie("name2", "value", "localhost.local", "/foobar/yada"));
+        cookieStore.addCookie(makeCookie("name3", "value", "localhost.local", "/foobar"));
+        cookieStore.addCookie(makeCookie("name1", "value", "localhost.local", "/foobar/yada/yada"));
 
         final HttpRoute route = new HttpRoute(this.target, null, false);
 
@@ -467,10 +471,10 @@ public class TestRequestAddCookies {
         interceptor.process(request, context);
 
         final Header[] headers1 = request.getHeaders(SM.COOKIE);
-        Assert.assertNotNull(headers1);
-        Assert.assertEquals(1, headers1.length);
+        Assertions.assertNotNull(headers1);
+        Assertions.assertEquals(1, headers1.length);
 
-        Assert.assertEquals("name1=value; name2=value; name3=value", headers1[0].getValue());
+        Assertions.assertEquals("name1=value; name2=value; name3=value", headers1[0].getValue());
     }
 
 }

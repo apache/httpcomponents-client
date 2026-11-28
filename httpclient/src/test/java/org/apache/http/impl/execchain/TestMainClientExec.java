@@ -80,9 +80,9 @@ import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpProcessor;
 import org.apache.http.protocol.HttpRequestExecutor;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -91,7 +91,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestMainClientExec {
+class TestMainClientExec {
 
     @Mock
     private HttpRequestExecutor requestExecutor;
@@ -120,8 +120,8 @@ public class TestMainClientExec {
     private HttpHost target;
     private HttpHost proxy;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         mainClientExec = new MainClientExec(requestExecutor, connManager, reuseStrategy,
             keepAliveStrategy, proxyHttpProcessor, targetAuthStrategy, proxyAuthStrategy, userTokenHandler);
@@ -168,7 +168,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testExecRequestNonPersistentConnection() throws Exception {
+    void testExecRequestNonPersistentConnection() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final RequestConfig config = RequestConfig.custom()
@@ -197,16 +197,16 @@ public class TestMainClientExec {
         Mockito.verify(managedConn, Mockito.times(1)).close();
         Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
 
-        Assert.assertNotNull(context.getTargetAuthState());
-        Assert.assertNotNull(context.getProxyAuthState());
-        Assert.assertSame(managedConn, context.getConnection());
-        Assert.assertNull(context.getUserToken());
-        Assert.assertNotNull(finalResponse);
-        Assert.assertTrue(finalResponse instanceof HttpResponseProxy);
+        Assertions.assertNotNull(context.getTargetAuthState());
+        Assertions.assertNotNull(context.getProxyAuthState());
+        Assertions.assertSame(managedConn, context.getConnection());
+        Assertions.assertNull(context.getUserToken());
+        Assertions.assertNotNull(finalResponse);
+        Assertions.assertTrue(finalResponse instanceof HttpResponseProxy);
     }
 
     @Test
-    public void testExecRequestPersistentConnection() throws Exception {
+    void testExecRequestPersistentConnection() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
@@ -233,12 +233,12 @@ public class TestMainClientExec {
         Mockito.verify(connManager).releaseConnection(managedConn, null, 678L, TimeUnit.MILLISECONDS);
         Mockito.verify(managedConn, Mockito.never()).close();
 
-        Assert.assertNotNull(finalResponse);
-        Assert.assertTrue(finalResponse instanceof HttpResponseProxy);
+        Assertions.assertNotNull(finalResponse);
+        Assertions.assertTrue(finalResponse instanceof HttpResponseProxy);
     }
 
     @Test
-    public void testExecRequestPersistentStatefulConnection() throws Exception {
+    void testExecRequestPersistentStatefulConnection() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
@@ -263,11 +263,11 @@ public class TestMainClientExec {
         Mockito.verify(connManager).releaseConnection(managedConn, "this and that", 0, TimeUnit.MILLISECONDS);
         Mockito.verify(managedConn, Mockito.never()).close();
 
-        Assert.assertEquals("this and that", context.getUserToken());
+        Assertions.assertEquals("this and that", context.getUserToken());
     }
 
     @Test
-    public void testExecRequestConnectionRelease() throws Exception {
+    void testExecRequestConnectionRelease() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
@@ -299,8 +299,8 @@ public class TestMainClientExec {
                 Mockito.<TimeUnit>any());
         Mockito.verify(managedConn, Mockito.never()).close();
 
-        Assert.assertNotNull(finalResponse);
-        Assert.assertTrue(finalResponse instanceof HttpResponseProxy);
+        Assertions.assertNotNull(finalResponse);
+        Assertions.assertTrue(finalResponse instanceof HttpResponseProxy);
         finalResponse.close();
 
         Mockito.verify(connManager, Mockito.times(1)).releaseConnection(
@@ -309,7 +309,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testSocketTimeoutExistingConnection() throws Exception {
+    void testSocketTimeoutExistingConnection() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final RequestConfig config = RequestConfig.custom().setSocketTimeout(3000).build();
@@ -327,7 +327,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testSocketTimeoutReset() throws Exception {
+    void testSocketTimeoutReset() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
@@ -342,78 +342,86 @@ public class TestMainClientExec {
         Mockito.verify(managedConn, Mockito.never()).setSocketTimeout(Mockito.anyInt());
     }
 
-    @Test(expected=RequestAbortedException.class)
-    public void testExecAbortedPriorToConnectionLease() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+    @Test
+    void testExecAbortedPriorToConnectionLease() throws Exception {
+        Assertions.assertThrows(RequestAbortedException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
 
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
-        Mockito.when(execAware.isAborted()).thenReturn(Boolean.TRUE);
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(connRequest, Mockito.times(1)).cancel();
-            throw ex;
-        }
-    }
-
-    @Test(expected=RequestAbortedException.class)
-    public void testExecAbortedPriorToConnectionSetup() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
-        Mockito.when(execAware.isAborted()).thenReturn(Boolean.FALSE, Boolean.TRUE);
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(connRequest, Mockito.times(1)).get(0, TimeUnit.MILLISECONDS);
-            Mockito.verify(execAware, Mockito.times(2)).setCancellable(Mockito.<Cancellable>any());
-            Mockito.verify(connManager, Mockito.never()).connect(
-                    Mockito.same(managedConn),
-                    Mockito.<HttpRoute>any(),
-                    Mockito.anyInt(),
-                    Mockito.<HttpContext>any());
-            throw ex;
-        }
-    }
-
-    @Test(expected=RequestAbortedException.class)
-    public void testExecAbortedPriorToRequestExecution() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
-        Mockito.when(execAware.isAborted()).thenReturn(Boolean.FALSE, Boolean.FALSE, Boolean.TRUE);
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(connRequest, Mockito.times(1)).get(0, TimeUnit.MILLISECONDS);
-            Mockito.verify(connManager, Mockito.times(1)).connect(managedConn, route, 0, context);
-            Mockito.verify(requestExecutor, Mockito.never()).execute(
-                    Mockito.same(request),
-                    Mockito.<HttpClientConnection>any(),
-                    Mockito.<HttpClientContext>any());
-            throw ex;
-        }
-    }
-
-    @Test(expected=RequestAbortedException.class)
-    public void testExecConnectionRequestFailed() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(connRequest.get(Mockito.anyInt(), Mockito.<TimeUnit>any()))
-                .thenThrow(new ExecutionException("Opppsie", null));
-        mainClientExec.execute(route, request, context, execAware);
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
+            Mockito.when(execAware.isAborted()).thenReturn(Boolean.TRUE);
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(connRequest, Mockito.times(1)).cancel();
+                throw ex;
+            }
+        });
     }
 
     @Test
-    public void testExecRequestRetryOnAuthChallenge() throws Exception {
+    void testExecAbortedPriorToConnectionSetup() throws Exception {
+        Assertions.assertThrows(RequestAbortedException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
+            Mockito.when(execAware.isAborted()).thenReturn(Boolean.FALSE, Boolean.TRUE);
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(connRequest, Mockito.times(1)).get(0, TimeUnit.MILLISECONDS);
+                Mockito.verify(execAware, Mockito.times(2)).setCancellable(Mockito.<Cancellable>any());
+                Mockito.verify(connManager, Mockito.never()).connect(
+                        Mockito.same(managedConn),
+                        Mockito.<HttpRoute>any(),
+                        Mockito.anyInt(),
+                        Mockito.<HttpContext>any());
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testExecAbortedPriorToRequestExecution() throws Exception {
+        Assertions.assertThrows(RequestAbortedException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.FALSE);
+            Mockito.when(execAware.isAborted()).thenReturn(Boolean.FALSE, Boolean.FALSE, Boolean.TRUE);
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(connRequest, Mockito.times(1)).get(0, TimeUnit.MILLISECONDS);
+                Mockito.verify(connManager, Mockito.times(1)).connect(managedConn, route, 0, context);
+                Mockito.verify(requestExecutor, Mockito.never()).execute(
+                        Mockito.same(request),
+                        Mockito.<HttpClientConnection>any(),
+                        Mockito.<HttpClientContext>any());
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testExecConnectionRequestFailed() throws Exception {
+        Assertions.assertThrows(RequestAbortedException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(connRequest.get(Mockito.anyInt(), Mockito.<TimeUnit>any()))
+                    .thenThrow(new ExecutionException("Opppsie", null));
+            mainClientExec.execute(route, request, context, execAware);
+        });
+    }
+
+    @Test
+    void testExecRequestRetryOnAuthChallenge() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
@@ -448,12 +456,12 @@ public class TestMainClientExec {
         Mockito.verify(inStream1).close();
         Mockito.verify(inStream2, Mockito.never()).close();
 
-        Assert.assertNotNull(finalResponse);
-        Assert.assertEquals(200, finalResponse.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(finalResponse);
+        Assertions.assertEquals(200, finalResponse.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testExecEntityEnclosingRequestRetryOnAuthChallenge() throws Exception {
+    void testExecEntityEnclosingRequestRetryOnAuthChallenge() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
         final HttpResponse response1 = new BasicHttpResponse(HttpVersion.HTTP_1_1, 401, "Huh?");
@@ -494,132 +502,142 @@ public class TestMainClientExec {
         Mockito.verify(managedConn).close();
         Mockito.verify(inStream2, Mockito.never()).close();
 
-        Assert.assertNotNull(finalResponse);
-        Assert.assertEquals(200, finalResponse.getStatusLine().getStatusCode());
-        Assert.assertNull(proxyAuthState.getAuthScheme());
-        Assert.assertNull(proxyAuthState.getCredentials());
-    }
-
-    @Test(expected = NonRepeatableRequestException.class)
-    public void testExecEntityEnclosingRequest() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpPost post = new HttpPost("http://bar/test");
-        final InputStream inStream0 = new ByteArrayInputStream(new byte[] {1, 2, 3});
-        post.setEntity(EntityBuilder.create()
-                .setStream(inStream0)
-                .build());
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(post);
-
-        final HttpResponse response1 = new BasicHttpResponse(HttpVersion.HTTP_1_1, 401, "Huh?");
-        final InputStream inStream1 = new ByteArrayInputStream(new byte[] {1, 2, 3});
-        response1.setEntity(EntityBuilder.create()
-                .setStream(inStream1)
-                .build());
-
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
-        Mockito.when(managedConn.isStale()).thenReturn(Boolean.FALSE);
-        Mockito.when(requestExecutor.execute(
-                Mockito.same(request),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenAnswer(new Answer<HttpResponse>() {
-
-            @Override
-            public HttpResponse answer(final InvocationOnMock invocationOnMock) throws Throwable {
-                final Object[] args = invocationOnMock.getArguments();
-                final HttpEntityEnclosingRequest requestEE = (HttpEntityEnclosingRequest) args[0];
-                requestEE.getEntity().writeTo(new ByteArrayOutputStream());
-                return response1;
-            }
-
-        });
-        Mockito.when(reuseStrategy.keepAlive(
-                Mockito.<HttpResponse>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-        Mockito.when(targetAuthStrategy.isAuthenticationRequested(
-                Mockito.eq(target),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-
-        mainClientExec.execute(route, request, context, execAware);
-    }
-
-    @Test(expected=InterruptedIOException.class)
-    public void testExecConnectionShutDown() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenThrow(new ConnectionShutdownException());
-
-        mainClientExec.execute(route, request, context, execAware);
-    }
-
-    @Test(expected=RuntimeException.class)
-    public void testExecRuntimeException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenThrow(new RuntimeException("Ka-boom"));
-
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
-
-            throw ex;
-        }
-    }
-
-    @Test(expected=HttpException.class)
-    public void testExecHttpException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenThrow(new HttpException("Ka-boom"));
-
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
-
-            throw ex;
-        }
-    }
-
-    @Test(expected=IOException.class)
-    public void testExecIOException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenThrow(new IOException("Ka-boom"));
-
-        try {
-            mainClientExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
-
-            throw ex;
-        }
+        Assertions.assertNotNull(finalResponse);
+        Assertions.assertEquals(200, finalResponse.getStatusLine().getStatusCode());
+        Assertions.assertNull(proxyAuthState.getAuthScheme());
+        Assertions.assertNull(proxyAuthState.getCredentials());
     }
 
     @Test
-    public void testEstablishDirectRoute() throws Exception {
+    void testExecEntityEnclosingRequest() throws Exception {
+        Assertions.assertThrows(NonRepeatableRequestException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpPost post = new HttpPost("http://bar/test");
+            final InputStream inStream0 = new ByteArrayInputStream(new byte[] {1, 2, 3});
+            post.setEntity(EntityBuilder.create()
+                    .setStream(inStream0)
+                    .build());
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(post);
+
+            final HttpResponse response1 = new BasicHttpResponse(HttpVersion.HTTP_1_1, 401, "Huh?");
+            final InputStream inStream1 = new ByteArrayInputStream(new byte[] {1, 2, 3});
+            response1.setEntity(EntityBuilder.create()
+                    .setStream(inStream1)
+                    .build());
+
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
+            Mockito.when(managedConn.isStale()).thenReturn(Boolean.FALSE);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.same(request),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenAnswer(new Answer<HttpResponse>() {
+
+                @Override
+                public HttpResponse answer(final InvocationOnMock invocationOnMock) throws Throwable {
+                    final Object[] args = invocationOnMock.getArguments();
+                    final HttpEntityEnclosingRequest requestEE = (HttpEntityEnclosingRequest) args[0];
+                    requestEE.getEntity().writeTo(new ByteArrayOutputStream());
+                    return response1;
+                }
+
+            });
+            Mockito.when(reuseStrategy.keepAlive(
+                    Mockito.<HttpResponse>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+            Mockito.when(targetAuthStrategy.isAuthenticationRequested(
+                    Mockito.eq(target),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+
+            mainClientExec.execute(route, request, context, execAware);
+        });
+    }
+
+    @Test
+    void testExecConnectionShutDown() throws Exception {
+        Assertions.assertThrows(InterruptedIOException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenThrow(new ConnectionShutdownException());
+
+            mainClientExec.execute(route, request, context, execAware);
+        });
+    }
+
+    @Test
+    void testExecRuntimeException() throws Exception {
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenThrow(new RuntimeException("Ka-boom"));
+
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
+
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testExecHttpException() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenThrow(new HttpException("Ka-boom"));
+
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
+
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testExecIOException() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenThrow(new IOException("Ka-boom"));
+
+            try {
+                mainClientExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(connManager).releaseConnection(managedConn, null, 0, TimeUnit.MILLISECONDS);
+
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testEstablishDirectRoute() throws Exception {
         final AuthState authState = new AuthState();
         final HttpRoute route = new HttpRoute(target);
         final HttpClientContext context = new HttpClientContext();
@@ -634,7 +652,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testEstablishRouteDirectProxy() throws Exception {
+    void testEstablishRouteDirectProxy() throws Exception {
         final AuthState authState = new AuthState();
         final HttpRoute route = new HttpRoute(target, null, proxy, false);
         final HttpClientContext context = new HttpClientContext();
@@ -649,7 +667,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testEstablishRouteViaProxyTunnel() throws Exception {
+    void testEstablishRouteViaProxyTunnel() throws Exception {
         final AuthState authState = new AuthState();
         final HttpRoute route = new HttpRoute(target, null, proxy, true);
         final HttpClientContext context = new HttpClientContext();
@@ -676,58 +694,62 @@ public class TestMainClientExec {
                 Mockito.same(managedConn),
                 Mockito.same(context));
         final HttpRequest connect = reqCaptor.getValue();
-        Assert.assertNotNull(connect);
-        Assert.assertEquals("CONNECT", connect.getRequestLine().getMethod());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, connect.getRequestLine().getProtocolVersion());
-        Assert.assertEquals("foo:80", connect.getRequestLine().getUri());
-    }
-
-    @Test(expected = HttpException.class)
-    public void testEstablishRouteViaProxyTunnelUnexpectedResponse() throws Exception {
-        final AuthState authState = new AuthState();
-        final HttpRoute route = new HttpRoute(target, null, proxy, true);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 101, "Lost");
-
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(response);
-
-        mainClientExec.establishRoute(authState, managedConn, route, request, context);
-    }
-
-    @Test(expected = HttpException.class)
-    public void testEstablishRouteViaProxyTunnelFailure() throws Exception {
-        final AuthState authState = new AuthState();
-        final HttpRoute route = new HttpRoute(target, null, proxy, true);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 500, "Boom");
-        response.setEntity(new StringEntity("Ka-boom"));
-
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
-        Mockito.when(requestExecutor.execute(
-                Mockito.<HttpRequest>any(),
-                Mockito.<HttpClientConnection>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(response);
-
-        try {
-            mainClientExec.establishRoute(authState, managedConn, route, request, context);
-        } catch (final TunnelRefusedException ex) {
-            final HttpResponse r = ex.getResponse();
-            Assert.assertEquals("Ka-boom", EntityUtils.toString(r.getEntity()));
-
-            Mockito.verify(managedConn).close();
-
-            throw ex;
-        }
+        Assertions.assertNotNull(connect);
+        Assertions.assertEquals("CONNECT", connect.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, connect.getRequestLine().getProtocolVersion());
+        Assertions.assertEquals("foo:80", connect.getRequestLine().getUri());
     }
 
     @Test
-    public void testEstablishRouteViaProxyTunnelRetryOnAuthChallengePersistentConnection() throws Exception {
+    void testEstablishRouteViaProxyTunnelUnexpectedResponse() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final AuthState authState = new AuthState();
+            final HttpRoute route = new HttpRoute(target, null, proxy, true);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 101, "Lost");
+
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(response);
+
+            mainClientExec.establishRoute(authState, managedConn, route, request, context);
+        });
+    }
+
+    @Test
+    void testEstablishRouteViaProxyTunnelFailure() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final AuthState authState = new AuthState();
+            final HttpRoute route = new HttpRoute(target, null, proxy, true);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 500, "Boom");
+            response.setEntity(new StringEntity("Ka-boom"));
+
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.<HttpRequest>any(),
+                    Mockito.<HttpClientConnection>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(response);
+
+            try {
+                mainClientExec.establishRoute(authState, managedConn, route, request, context);
+            } catch (final TunnelRefusedException ex) {
+                final HttpResponse r = ex.getResponse();
+                Assertions.assertEquals("Ka-boom", EntityUtils.toString(r.getEntity()));
+
+                Mockito.verify(managedConn).close();
+
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testEstablishRouteViaProxyTunnelRetryOnAuthChallengePersistentConnection() throws Exception {
         final AuthState authState = new AuthState();
         final HttpRoute route = new HttpRoute(target, null, proxy, true);
         final HttpClientContext context = new HttpClientContext();
@@ -760,7 +782,7 @@ public class TestMainClientExec {
     }
 
     @Test
-    public void testEstablishRouteViaProxyTunnelRetryOnAuthChallengeNonPersistentConnection() throws Exception {
+    void testEstablishRouteViaProxyTunnelRetryOnAuthChallengeNonPersistentConnection() throws Exception {
         final AuthState authState = new AuthState();
         final HttpRoute route = new HttpRoute(target, null, proxy, true);
         final HttpClientContext context = new HttpClientContext();
@@ -793,19 +815,21 @@ public class TestMainClientExec {
         Mockito.verify(managedConn).close();
     }
 
-    @Test(expected = HttpException.class)
-    public void testEstablishRouteViaProxyTunnelMultipleHops() throws Exception {
-        final AuthState authState = new AuthState();
-        final HttpHost proxy1 = new HttpHost("this", 8888);
-        final HttpHost proxy2 = new HttpHost("that", 8888);
-        final HttpRoute route = new HttpRoute(target, null, new HttpHost[] {proxy1, proxy2},
-                true, RouteInfo.TunnelType.TUNNELLED, RouteInfo.LayerType.LAYERED);
-        final HttpClientContext context = new HttpClientContext();
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
+    @Test
+    void testEstablishRouteViaProxyTunnelMultipleHops() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final AuthState authState = new AuthState();
+            final HttpHost proxy1 = new HttpHost("this", 8888);
+            final HttpHost proxy2 = new HttpHost("that", 8888);
+            final HttpRoute route = new HttpRoute(target, null, new HttpHost[] {proxy1, proxy2},
+                    true, RouteInfo.TunnelType.TUNNELLED, RouteInfo.LayerType.LAYERED);
+            final HttpClientContext context = new HttpClientContext();
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("http://bar/test"));
 
-        Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
+            Mockito.when(managedConn.isOpen()).thenReturn(Boolean.TRUE);
 
-        mainClientExec.establishRoute(authState, managedConn, route, request, context);
+            mainClientExec.establishRoute(authState, managedConn, route, request, context);
+        });
     }
 
 }

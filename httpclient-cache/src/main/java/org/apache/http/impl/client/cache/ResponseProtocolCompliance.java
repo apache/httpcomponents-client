@@ -113,8 +113,8 @@ class ResponseProtocolCompliance {
 
         final List<Header> newWarningHeaders = new ArrayList<Header>();
         boolean modified = false;
-        for(final Header h : warningHeaders) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : warningHeaders) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 final Date warnDate = wv.getWarnDate();
                 if (warnDate == null || warnDate.equals(responseDate)) {
                     newWarningHeaders.add(new BasicHeader(HeaderConstants.WARNING,wv.toString()));
@@ -125,7 +125,7 @@ class ResponseProtocolCompliance {
         }
         if (modified) {
             response.removeHeaders(HeaderConstants.WARNING);
-            for(final Header h : newWarningHeaders) {
+            for (final Header h : newWarningHeaders) {
                 response.addHeader(h);
             }
         }
@@ -205,7 +205,7 @@ class ResponseProtocolCompliance {
                 "Content-Range", HTTP.CONTENT_TYPE, HeaderConstants.LAST_MODIFIED
         };
         if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_MODIFIED) {
-            for(final String hdr : disallowedEntityHeaders) {
+            for (final String hdr : disallowedEntityHeaders) {
                 response.removeHeaders(hdr);
             }
         }

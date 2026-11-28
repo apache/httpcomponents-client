@@ -27,159 +27,159 @@
 package org.apache.http.auth;
 
 import org.apache.http.HttpHost;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@link org.apache.http.auth.AuthScope}.
  */
-public class TestAuthScope {
+class TestAuthScope {
 
     @Test
-    public void testBasics() {
+    void testBasics() {
         final AuthScope authscope = new AuthScope("somehost", 80, "somerealm", "somescheme");
-        Assert.assertEquals("SOMESCHEME", authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(80, authscope.getPort());
-        Assert.assertEquals("somerealm", authscope.getRealm());
-        Assert.assertEquals("SOMESCHEME 'somerealm'@somehost:80", authscope.toString());
+        Assertions.assertEquals("SOMESCHEME", authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(80, authscope.getPort());
+        Assertions.assertEquals("somerealm", authscope.getRealm());
+        Assertions.assertEquals("SOMESCHEME 'somerealm'@somehost:80", authscope.toString());
     }
 
     @Test
-    public void testBasicsOptionalRealm() {
+    void testBasicsOptionalRealm() {
         final AuthScope authscope = new AuthScope("somehost", 80, AuthScope.ANY_REALM, "somescheme");
-        Assert.assertEquals("SOMESCHEME", authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(80, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals("SOMESCHEME <any realm>@somehost:80", authscope.toString());
+        Assertions.assertEquals("SOMESCHEME", authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(80, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals("SOMESCHEME <any realm>@somehost:80", authscope.toString());
     }
 
     @Test
-    public void testBasicsOptionalScheme() {
+    void testBasicsOptionalScheme() {
         final AuthScope authscope = new AuthScope("somehost", 80, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME);
-        Assert.assertEquals(null, authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(80, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals("<any realm>@somehost:80", authscope.toString());
+        Assertions.assertEquals(null, authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(80, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals("<any realm>@somehost:80", authscope.toString());
     }
 
     @Test
-    public void testBasicsOptionalPort() {
+    void testBasicsOptionalPort() {
         final AuthScope authscope = new AuthScope("somehost", AuthScope.ANY_PORT, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME);
-        Assert.assertEquals(null, authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(-1, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals("<any realm>@somehost", authscope.toString());
+        Assertions.assertEquals(null, authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(-1, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals("<any realm>@somehost", authscope.toString());
     }
 
     @Test
-    public void testByOrigin() {
+    void testByOrigin() {
         final HttpHost host = new HttpHost("somehost", 8080, "http");
         final AuthScope authscope = new AuthScope(host);
-        Assert.assertEquals(null, authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(8080, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals(host, authscope.getOrigin());
-        Assert.assertEquals("<any realm>@somehost:8080", authscope.toString());
+        Assertions.assertEquals(null, authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(8080, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals(host, authscope.getOrigin());
+        Assertions.assertEquals("<any realm>@somehost:8080", authscope.toString());
     }
 
     @Test
-    public void testMixedCaseHostname() {
+    void testMixedCaseHostname() {
         final AuthScope authscope = new AuthScope("SomeHost", 80);
-        Assert.assertEquals(null, authscope.getScheme());
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(80, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals("<any realm>@somehost:80", authscope.toString());
+        Assertions.assertEquals(null, authscope.getScheme());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(80, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals("<any realm>@somehost:80", authscope.toString());
     }
 
     public void testByOriginMixedCaseHostname() throws Exception {
         final HttpHost host = new HttpHost("SomeHost", 8080, "http");
         final AuthScope authscope = new AuthScope(host);
-        Assert.assertEquals("somehost", authscope.getHost());
-        Assert.assertEquals(host, authscope.getOrigin());
+        Assertions.assertEquals("somehost", authscope.getHost());
+        Assertions.assertEquals(host, authscope.getOrigin());
     }
 
     @Test
-    public void testBasicsOptionalHost() {
+    void testBasicsOptionalHost() {
         final AuthScope authscope = new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME);
-        Assert.assertEquals(null, authscope.getScheme());
-        Assert.assertEquals(null, authscope.getHost());
-        Assert.assertEquals(-1, authscope.getPort());
-        Assert.assertEquals(null, authscope.getRealm());
-        Assert.assertEquals("<any realm>", authscope.toString());
+        Assertions.assertEquals(null, authscope.getScheme());
+        Assertions.assertEquals(null, authscope.getHost());
+        Assertions.assertEquals(-1, authscope.getPort());
+        Assertions.assertEquals(null, authscope.getRealm());
+        Assertions.assertEquals("<any realm>", authscope.toString());
     }
 
     @Test
-    public void testScopeMatching() {
+    void testScopeMatching() {
         final AuthScope authscope1 = new AuthScope("somehost", 80, "somerealm", "somescheme");
         final AuthScope authscope2 = new AuthScope("someotherhost", 80, "somerealm", "somescheme");
-        Assert.assertTrue(authscope1.match(authscope2) < 0);
+        Assertions.assertTrue(authscope1.match(authscope2) < 0);
 
         int m1 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
         int m2 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", AuthScope.ANY_SCHEME));
-        Assert.assertTrue(m2 > m1);
+        Assertions.assertTrue(m2 > m1);
 
         m1 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
         m2 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", AuthScope.ANY_SCHEME));
-        Assert.assertTrue(m2 > m1);
+        Assertions.assertTrue(m2 > m1);
 
         m1 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", "somescheme"));
         m2 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, 80, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME));
-        Assert.assertTrue(m2 > m1);
+        Assertions.assertTrue(m2 > m1);
 
         m1 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, 80, "somerealm", "somescheme"));
         m2 = authscope1.match(
                 new AuthScope("somehost", AuthScope.ANY_PORT, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME));
-        Assert.assertTrue(m2 > m1);
+        Assertions.assertTrue(m2 > m1);
 
         m1 = authscope1.match(AuthScope.ANY);
         m2 = authscope1.match(
                 new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
-        Assert.assertTrue(m2 > m1);
+        Assertions.assertTrue(m2 > m1);
     }
 
     @Test
-    public void testEquals() {
+    void testEquals() {
         final AuthScope authscope1 = new AuthScope("somehost", 80, "somerealm", "somescheme");
         final AuthScope authscope2 = new AuthScope("someotherhost", 80, "somerealm", "somescheme");
         final AuthScope authscope3 = new AuthScope("somehost", 80, "somerealm", "somescheme");
         final AuthScope authscope4 = new AuthScope("somehost", 8080, "somerealm", "somescheme");
         final AuthScope authscope5 = new AuthScope("somehost", 80, "someotherrealm", "somescheme");
         final AuthScope authscope6 = new AuthScope("somehost", 80, "somerealm", "someotherscheme");
-        Assert.assertTrue(authscope1.equals(authscope1));
-        Assert.assertFalse(authscope1.equals(authscope2));
-        Assert.assertTrue(authscope1.equals(authscope3));
-        Assert.assertFalse(authscope1.equals(authscope4));
-        Assert.assertFalse(authscope1.equals(authscope5));
-        Assert.assertFalse(authscope1.equals(authscope6));
+        Assertions.assertTrue(authscope1.equals(authscope1));
+        Assertions.assertFalse(authscope1.equals(authscope2));
+        Assertions.assertTrue(authscope1.equals(authscope3));
+        Assertions.assertFalse(authscope1.equals(authscope4));
+        Assertions.assertFalse(authscope1.equals(authscope5));
+        Assertions.assertFalse(authscope1.equals(authscope6));
     }
 
     @Test
-    public void testHash() {
+    void testHash() {
         final AuthScope authscope1 = new AuthScope("somehost", 80, "somerealm", "somescheme");
         final AuthScope authscope2 = new AuthScope("someotherhost", 80, "somerealm", "somescheme");
         final AuthScope authscope3 = new AuthScope("somehost", 80, "somerealm", "somescheme");
         final AuthScope authscope4 = new AuthScope("somehost", 8080, "somerealm", "somescheme");
         final AuthScope authscope5 = new AuthScope("somehost", 80, "someotherrealm", "somescheme");
         final AuthScope authscope6 = new AuthScope("somehost", 80, "somerealm", "someotherscheme");
-        Assert.assertTrue(authscope1.hashCode() == authscope1.hashCode());
-        Assert.assertFalse(authscope1.hashCode() == authscope2.hashCode());
-        Assert.assertTrue(authscope1.hashCode() == authscope3.hashCode());
-        Assert.assertFalse(authscope1.hashCode() == authscope4.hashCode());
-        Assert.assertFalse(authscope1.hashCode() == authscope5.hashCode());
-        Assert.assertFalse(authscope1.hashCode() == authscope6.hashCode());
+        Assertions.assertTrue(authscope1.hashCode() == authscope1.hashCode());
+        Assertions.assertFalse(authscope1.hashCode() == authscope2.hashCode());
+        Assertions.assertTrue(authscope1.hashCode() == authscope3.hashCode());
+        Assertions.assertFalse(authscope1.hashCode() == authscope4.hashCode());
+        Assertions.assertFalse(authscope1.hashCode() == authscope5.hashCode());
+        Assertions.assertFalse(authscope1.hashCode() == authscope6.hashCode());
     }
 
 }

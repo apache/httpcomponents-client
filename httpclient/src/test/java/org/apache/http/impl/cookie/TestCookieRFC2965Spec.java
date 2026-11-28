@@ -37,132 +37,132 @@ import org.apache.http.cookie.CookieOrigin;
 import org.apache.http.cookie.CookieSpec;
 import org.apache.http.cookie.MalformedCookieException;
 import org.apache.http.message.BasicHeader;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test cases for RFC2965 cookie spec
  */
-public class TestCookieRFC2965Spec {
+class TestCookieRFC2965Spec {
 
     /**
      * Test parsing cookie {@code "Path"} attribute.
      */
     @Test
-    public void testParsePath() throws Exception {
+    void testParsePath() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Path=/;Version=1;Path=");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert .assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions .assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         // only the first occurrence of path attribute is considered, others ignored
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("/", cookie.getPath());
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
+        Assertions.assertEquals("/", cookie.getPath());
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
     }
 
     @Test
-    public void testParsePathDefault() throws Exception {
+    void testParsePathDefault() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/path/", false);
         // Path is OPTIONAL, defaults to the request path
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("/path", cookie.getPath());
-        Assert.assertFalse(cookie.containsAttribute(ClientCookie.PATH_ATTR));
+        Assertions.assertEquals("/path", cookie.getPath());
+        Assertions.assertFalse(cookie.containsAttribute(ClientCookie.PATH_ATTR));
     }
 
     @Test
-    public void testParseNullPath() throws Exception {
+    void testParseNullPath() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Path=;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("/", cookie.getPath());
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
+        Assertions.assertEquals("/", cookie.getPath());
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
     }
 
     @Test
-    public void testParseBlankPath() throws Exception {
+    void testParseBlankPath() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Path=\"   \";Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("/", cookie.getPath());
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
+        Assertions.assertEquals("/", cookie.getPath());
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.PATH_ATTR));
     }
 
     /**
      * Test parsing cookie {@code "Domain"} attribute.
      */
     @Test
-    public void testParseDomain() throws Exception {
+    void testParseDomain() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         Header header = new BasicHeader("Set-Cookie2", "name=value;Domain=.domain.com;Version=1;Domain=");
         List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         // only the first occurrence of domain attribute is considered, others ignored
         ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals(".domain.com", cookie.getDomain());
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.DOMAIN_ATTR));
+        Assertions.assertEquals(".domain.com", cookie.getDomain());
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.DOMAIN_ATTR));
 
         // should put a leading dot if there is no dot in front of domain
         header = new BasicHeader("Set-Cookie2", "name=value;Domain=domain.com;Version=1");
         cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals(".domain.com", cookie.getDomain());
+        Assertions.assertEquals(".domain.com", cookie.getDomain());
     }
 
     @Test
-    public void testParseDomainDefaultValue() throws Exception {
+    void testParseDomainDefaultValue() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // Domain is OPTIONAL, defaults to the request host
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("www.domain.com", cookie.getDomain());
-        Assert.assertFalse(cookie.containsAttribute(ClientCookie.DOMAIN_ATTR));
+        Assertions.assertEquals("www.domain.com", cookie.getDomain());
+        Assertions.assertFalse(cookie.containsAttribute(ClientCookie.DOMAIN_ATTR));
     }
 
     @Test
-    public void testParseNullDomain() throws Exception {
+    void testParseNullDomain() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // domain cannot be null
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Domain=;Version=1");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testParseBlankDomain() throws Exception {
+    void testParseBlankDomain() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Domain=\"   \";Version=1");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
@@ -172,92 +172,92 @@ public class TestCookieRFC2965Spec {
      * Test parsing cookie {@code "Port"} attribute.
      */
     @Test
-    public void testParsePort() throws Exception {
+    void testParsePort() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Port=\"80,800,8000\";Version=1;Port=nonsense");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         // only the first occurrence of port attribute is considered, others ignored
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
         final int[] ports = cookie.getPorts();
-        Assert.assertNotNull(ports);
-        Assert.assertEquals(3, ports.length);
-        Assert.assertEquals(80, ports[0]);
-        Assert.assertEquals(800, ports[1]);
-        Assert.assertEquals(8000, ports[2]);
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.PORT_ATTR));
+        Assertions.assertNotNull(ports);
+        Assertions.assertEquals(3, ports.length);
+        Assertions.assertEquals(80, ports[0]);
+        Assertions.assertEquals(800, ports[1]);
+        Assertions.assertEquals(8000, ports[2]);
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.PORT_ATTR));
     }
 
     @Test
-    public void testParsePortDefault() throws Exception {
+    void testParsePortDefault() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // Port is OPTIONAL, cookie can be accepted from any port
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertFalse(cookie.containsAttribute(ClientCookie.PORT_ATTR));
+        Assertions.assertFalse(cookie.containsAttribute(ClientCookie.PORT_ATTR));
     }
 
     @Test
-    public void testParseNullPort() throws Exception {
+    void testParseNullPort() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // null port defaults to request port
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Port=;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
         final int[] ports = cookie.getPorts();
-        Assert.assertNotNull(ports);
-        Assert.assertEquals(1, ports.length);
-        Assert.assertEquals(80, ports[0]);
-        Assert.assertEquals("", cookie.getAttribute(ClientCookie.PORT_ATTR));
+        Assertions.assertNotNull(ports);
+        Assertions.assertEquals(1, ports.length);
+        Assertions.assertEquals(80, ports[0]);
+        Assertions.assertEquals("", cookie.getAttribute(ClientCookie.PORT_ATTR));
     }
 
     @Test
-    public void testParseBlankPort() throws Exception {
+    void testParseBlankPort() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // blank port defaults to request port
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Port=\"  \";Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
         final int[] ports = cookie.getPorts();
-        Assert.assertNotNull(ports);
-        Assert.assertEquals(1, ports.length);
-        Assert.assertEquals(80, ports[0]);
-        Assert.assertEquals("  ", cookie.getAttribute(ClientCookie.PORT_ATTR));
+        Assertions.assertNotNull(ports);
+        Assertions.assertEquals(1, ports.length);
+        Assertions.assertEquals(80, ports[0]);
+        Assertions.assertEquals("  ", cookie.getAttribute(ClientCookie.PORT_ATTR));
     }
 
     @Test
-    public void testParseInvalidPort() throws Exception {
+    void testParseInvalidPort() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Port=nonsense;Version=1");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testParseNegativePort() throws Exception {
+    void testParseNegativePort() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Port=\"80,-800,8000\";Version=1");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
@@ -267,56 +267,56 @@ public class TestCookieRFC2965Spec {
      * test parsing cookie name/value.
      */
     @Test
-    public void testParseNameValue() throws Exception {
+    void testParseNameValue() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1;");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
     }
 
     /**
      * test parsing cookie {@code "Version"} attribute.
      */
     @Test
-    public void testParseVersion() throws Exception {
+    void testParseVersion() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1;");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals(1, cookie.getVersion());
-        Assert.assertTrue(cookie.containsAttribute(ClientCookie.VERSION_ATTR));
+        Assertions.assertEquals(1, cookie.getVersion());
+        Assertions.assertTrue(cookie.containsAttribute(ClientCookie.VERSION_ATTR));
     }
 
     @Test
-    public void testParseNullVersion() throws Exception {
+    void testParseNullVersion() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // version cannot be null
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=;");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testParseNegativeVersion() throws Exception {
+    void testParseNegativeVersion() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=-1;");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
@@ -325,52 +325,52 @@ public class TestCookieRFC2965Spec {
      * test parsing cookie {@code "Max-age"} attribute.
      */
     @Test
-    public void testParseMaxage() throws Exception {
+    void testParseMaxage() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Max-age=3600;Version=1;Max-age=nonsense");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         // only the first occurence of max-age attribute is considered, others ignored
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertFalse(cookie.isExpired(new Date()));
+        Assertions.assertFalse(cookie.isExpired(new Date()));
     }
 
     @Test
-    public void testParseMaxageDefault() throws Exception {
+    void testParseMaxageDefault() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // Max-age is OPTIONAL, defaults to session cookie
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertFalse(cookie.isPersistent());
+        Assertions.assertFalse(cookie.isPersistent());
     }
 
     @Test
-    public void testParseNullMaxage() throws Exception {
+    void testParseNullMaxage() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Max-age=;Version=1");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testParseNegativeMaxage() throws Exception {
+    void testParseNegativeMaxage() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Max-age=-3600;Version=1;");
         try {
             cookiespec.parse(header, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
@@ -380,39 +380,39 @@ public class TestCookieRFC2965Spec {
      * test parsing {@code "Secure"} attribute.
      */
     @Test
-    public void testParseSecure() throws Exception {
+    void testParseSecure() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Secure;Version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertTrue(cookie.isSecure());
+        Assertions.assertTrue(cookie.isSecure());
     }
 
     /**
      * test parsing {@code "Discard"} attribute.
      */
     @Test
-    public void testParseDiscard() throws Exception {
+    void testParseDiscard() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         Header header = new BasicHeader("Set-Cookie2", "name=value;Discard;Max-age=36000;Version=1");
         List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         ClientCookie cookie = (ClientCookie) cookies.get(0);
         // discard overrides max-age
-        Assert.assertFalse(cookie.isPersistent());
+        Assertions.assertFalse(cookie.isPersistent());
 
         // Discard is OPTIONAL, default behavior is dictated by max-age
         header = new BasicHeader("Set-Cookie2", "name=value;Max-age=36000;Version=1");
         cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         cookie = (ClientCookie) cookies.get(0);
-        Assert.assertTrue(cookie.isPersistent());
+        Assertions.assertTrue(cookie.isPersistent());
     }
 
     /**
@@ -420,43 +420,43 @@ public class TestCookieRFC2965Spec {
      * {@code "Secure"} attributes.
      */
     @Test
-    public void testParseOtherAttributes() throws Exception {
+    void testParseOtherAttributes() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         Header header = new BasicHeader("Set-Cookie2", "name=value;Comment=\"good cookie\";" +
                 "CommentURL=\"www.domain.com/goodcookie/\";Secure;Version=1");
         List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("good cookie", cookie.getComment());
-        Assert.assertEquals("www.domain.com/goodcookie/", cookie.getCommentURL());
-        Assert.assertTrue(cookie.isSecure());
+        Assertions.assertEquals("good cookie", cookie.getComment());
+        Assertions.assertEquals("www.domain.com/goodcookie/", cookie.getCommentURL());
+        Assertions.assertTrue(cookie.isSecure());
 
         // Comment, CommentURL, Secure are OPTIONAL
         header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
         cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         cookie = (ClientCookie) cookies.get(0);
-        Assert.assertFalse(cookie.isSecure());
+        Assertions.assertFalse(cookie.isSecure());
     }
 
     /**
      * Test parsing header with 2 cookies (separated by comma)
      */
     @Test
-    public void testCookiesWithComma() throws Exception {
+    void testCookiesWithComma() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "a=b,c");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(2, cookies.size());
-        Assert.assertEquals("a", cookies.get(0).getName());
-        Assert.assertEquals("b", cookies.get(0).getValue());
-        Assert.assertEquals("c", cookies.get(1).getName());
-        Assert.assertEquals(null, cookies.get(1).getValue());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(2, cookies.size());
+        Assertions.assertEquals("a", cookies.get(0).getName());
+        Assertions.assertEquals("b", cookies.get(0).getValue());
+        Assertions.assertEquals("c", cookies.get(1).getName());
+        Assertions.assertEquals(null, cookies.get(1).getValue());
     }
 
     // ------------------------------------------------------- Test Cookie Validation
@@ -466,7 +466,7 @@ public class TestCookieRFC2965Spec {
      * in {@code Set-Cookie2} header.
      */
     @Test
-    public void testValidateNoDomain() throws Exception {
+    void testValidateNoDomain() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Version=1");
@@ -474,11 +474,11 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
         // cookie domain must string match request host
-        Assert.assertEquals("www.domain.com", cookie.getDomain());
+        Assertions.assertEquals("www.domain.com", cookie.getDomain());
     }
 
     /**
@@ -486,7 +486,7 @@ public class TestCookieRFC2965Spec {
      * leading dot.
      */
     @Test
-    public void testValidateDomainLeadingDot() throws Exception {
+    void testValidateDomainLeadingDot() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value;Domain=domain.com;Version=1");
@@ -494,17 +494,17 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals(".domain.com", cookie.getDomain());
+        Assertions.assertEquals(".domain.com", cookie.getDomain());
     }
 
     /**
      * Test {@code Domain} validation. Domain must have at least one embedded dot.
      */
     @Test
-    public void testValidateDomainEmbeddedDot() throws Exception {
+    void testValidateDomainEmbeddedDot() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         CookieOrigin origin = new CookieOrigin("b.com", 80, "/", false);
         Header header = new BasicHeader("Set-Cookie2", "name=value; domain=.com; version=1");
@@ -513,8 +513,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         origin = new CookieOrigin("www.domain.com", 80, "/", false);
         header = new BasicHeader("Set-Cookie2", "name=value;Domain=domain.com;Version=1");
@@ -522,8 +522,8 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
     }
 
     /**
@@ -532,7 +532,7 @@ public class TestCookieRFC2965Spec {
      * as ".local".
      */
     @Test
-    public void testValidateDomainLocal() throws Exception {
+    void testValidateDomainLocal() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("simplehost", 80, "/", false);
         // when domain is specified as .local, simple host names are valid
@@ -541,10 +541,10 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals(".local", cookie.getDomain());
+        Assertions.assertEquals(".local", cookie.getDomain());
 
         // when domain is NOT specified as .local, simple host names are invalid
         header = new BasicHeader("Set-Cookie2", "name=value; domain=domain.com; version=1");
@@ -554,12 +554,12 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
     }
 
     @Test
-    public void testValidateDomainLocalhost() throws Exception {
+    void testValidateDomainLocalhost() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("localhost", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value; version=1");
@@ -567,10 +567,10 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("localhost.local", cookie.getDomain());
+        Assertions.assertEquals("localhost.local", cookie.getDomain());
     }
 
     /**
@@ -578,7 +578,7 @@ public class TestCookieRFC2965Spec {
      * must domain-match domain attribute.
      */
     @Test
-    public void testValidateDomainEffectiveHost() throws Exception {
+    void testValidateDomainEffectiveHost() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
 
         // cookie domain does not domain-match request host
@@ -589,8 +589,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         // cookie domain domain-matches request host
@@ -599,8 +599,8 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
     }
 
     /**
@@ -608,7 +608,7 @@ public class TestCookieRFC2965Spec {
      * Effective host name minus domain must not contain any dots.
      */
     @Test
-    public void testValidateDomainIllegal() throws Exception {
+    void testValidateDomainIllegal() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("a.b.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie2", "name=value; domain=.domain.com; version=1");
@@ -617,8 +617,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
     }
 
     /**
@@ -626,7 +626,7 @@ public class TestCookieRFC2965Spec {
      * request path.
      */
     @Test
-    public void testValidatePath() throws Exception {
+    void testValidatePath() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         Header header = new BasicHeader("Set-Cookie2", "name=value;path=/path;version=1");
         try {
@@ -635,8 +635,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException exception should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException exception should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         // path-matching is case-sensitive
         header = new BasicHeader("Set-Cookie2", "name=value;path=/Path;version=1");
@@ -646,8 +646,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException exception should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException exception should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/path/path1", false);
         header = new BasicHeader("Set-Cookie2", "name=value;path=/path;version=1");
@@ -655,16 +655,16 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
-        Assert.assertEquals("/path", cookies.get(0).getPath());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
+        Assertions.assertEquals("/path", cookies.get(0).getPath());
     }
 
     /**
      * Test cookie name validation.
      */
     @Test
-    public void testValidateCookieName() throws Exception {
+    void testValidateCookieName() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("127.0.0.1", 80, "/", false);
         // cookie name must not contain blanks
@@ -674,8 +674,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException exception should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException exception should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         // cookie name must not start with '$'.
         header = new BasicHeader("Set-Cookie2", "$invalid_name=value; version=1");
@@ -684,17 +684,17 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException exception should have been thrown");
-        } catch (final MalformedCookieException expected) {}
+            Assertions.fail("MalformedCookieException exception should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         // valid name
         header = new BasicHeader("Set-Cookie2", "name=value; version=1");
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
     }
 
     /**
@@ -702,7 +702,7 @@ public class TestCookieRFC2965Spec {
      * port attribute list.
      */
     @Test
-    public void testValidatePort() throws Exception {
+    void testValidatePort() throws Exception {
         final Header header = new BasicHeader("Set-Cookie2", "name=value; Port=\"80,800\"; version=1");
         final CookieSpec cookiespec = new RFC2965Spec();
         try {
@@ -711,8 +711,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException e) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
 
         // valid port list
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
@@ -720,21 +720,21 @@ public class TestCookieRFC2965Spec {
         for (int i = 0; i < cookies.size(); i++) {
             cookiespec.validate(cookies.get(i), origin);
         }
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final ClientCookie cookie = (ClientCookie) cookies.get(0);
         final int[] ports = cookie.getPorts();
-        Assert.assertNotNull(ports);
-        Assert.assertEquals(2, ports.length);
-        Assert.assertEquals(80, ports[0]);
-        Assert.assertEquals(800, ports[1]);
+        Assertions.assertNotNull(ports);
+        Assertions.assertEquals(2, ports.length);
+        Assertions.assertEquals(80, ports[0]);
+        Assertions.assertEquals(800, ports[1]);
     }
 
     /**
      * Test cookie {@code Version} validation.
      */
     @Test
-    public void testValidateVersion() throws Exception {
+    void testValidateVersion() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         // version attribute is REQUIRED
         final Header header = new BasicHeader("Set-Cookie2", "name=value");
@@ -744,8 +744,8 @@ public class TestCookieRFC2965Spec {
             for (int i = 0; i < cookies.size(); i++) {
                 cookiespec.validate(cookies.get(i), origin);
             }
-            Assert.fail("MalformedCookieException should have been thrown");
-        } catch (final MalformedCookieException e) {}
+            Assertions.fail("MalformedCookieException should have been thrown");
+        } catch (final MalformedCookieException expected) { }
     }
 
     // ------------------------------------------------------- Test Cookie Matching
@@ -755,23 +755,23 @@ public class TestCookieRFC2965Spec {
      * path of the request URI.
      */
     @Test
-    public void testMatchPath() throws Exception {
+    void testMatchPath() throws Exception {
         final BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
         cookie.setDomain(".domain.com");
         cookie.setPath("/path");
         cookie.setPorts(new int[] {80});
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin1 = new CookieOrigin("www.domain.com", 80, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin1));
+        Assertions.assertFalse(cookiespec.match(cookie, origin1));
         final CookieOrigin origin2 = new CookieOrigin("www.domain.com", 80, "/path/path1", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin2));
+        Assertions.assertTrue(cookiespec.match(cookie, origin2));
     }
 
     /**
      * test cookie {@code Domain} matching.
      */
     @Test
-    public void testMatchDomain() throws Exception {
+    void testMatchDomain() throws Exception {
         final BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
         cookie.setDomain(".domain.com");
         cookie.setPath("/");
@@ -779,36 +779,36 @@ public class TestCookieRFC2965Spec {
         final CookieSpec cookiespec = new RFC2965Spec();
         // effective host name minus domain must not contain any dots
         final CookieOrigin origin1 = new CookieOrigin("a.b.domain.com" /* request host */, 80, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin1));
+        Assertions.assertFalse(cookiespec.match(cookie, origin1));
         // The effective host name MUST domain-match the Domain
         // attribute of the cookie.
         final CookieOrigin origin2 = new CookieOrigin("www.domain.org" /* request host */, 80, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin2));
+        Assertions.assertFalse(cookiespec.match(cookie, origin2));
         final CookieOrigin origin3 = new CookieOrigin("www.domain.com" /* request host */, 80, "/", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin3));
+        Assertions.assertTrue(cookiespec.match(cookie, origin3));
     }
 
     /**
      * test cookie local {@code Domain} matching.
      */
     @Test
-    public void testMatchDomainLocal() throws Exception {
+    void testMatchDomainLocal() throws Exception {
         final BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
         cookie.setDomain(".local");
         cookie.setPath("/");
         cookie.setPorts(new int[] {80});
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin1 = new CookieOrigin("host" /* request host */, 80, "/", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin1));
+        Assertions.assertTrue(cookiespec.match(cookie, origin1));
         final CookieOrigin origin2 = new CookieOrigin("host.com" /* request host */, 80, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin2));
+        Assertions.assertFalse(cookiespec.match(cookie, origin2));
     }
 
     /**
      * test cookie {@code Port} matching.
      */
     @Test
-    public void testMatchPort() throws Exception {
+    void testMatchPort() throws Exception {
         // cookie can be sent to any port if port attribute not specified
         BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
         cookie.setDomain(".domain.com");
@@ -817,9 +817,9 @@ public class TestCookieRFC2965Spec {
 
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin1 = new CookieOrigin("www.domain.com", 8080 /* request port */, "/", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin1));
+        Assertions.assertTrue(cookiespec.match(cookie, origin1));
         final CookieOrigin origin2 = new CookieOrigin("www.domain.com", 323 /* request port */, "/", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin2));
+        Assertions.assertTrue(cookiespec.match(cookie, origin2));
 
         // otherwise, request port must be in cookie's port list
         cookie = new BasicClientCookie2("name", "value");
@@ -828,16 +828,16 @@ public class TestCookieRFC2965Spec {
         cookie.setPorts(new int[] {80, 8080});
         cookie.setAttribute(ClientCookie.PORT_ATTR, "80, 8080");
         final CookieOrigin origin3 = new CookieOrigin("www.domain.com", 434 /* request port */, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin3));
+        Assertions.assertFalse(cookiespec.match(cookie, origin3));
         final CookieOrigin origin4 = new CookieOrigin("www.domain.com", 8080 /* request port */, "/", false);
-        Assert.assertTrue(cookiespec.match(cookie, origin4));
+        Assertions.assertTrue(cookiespec.match(cookie, origin4));
     }
 
     /**
      * test cookie expiration.
      */
     @Test
-    public void testCookieExpiration() throws Exception {
+    void testCookieExpiration() throws Exception {
         final Date now = new Date();
 
         final Date beforeOneHour = new Date(now.getTime() - 3600 * 1000L);
@@ -847,7 +847,7 @@ public class TestCookieRFC2965Spec {
         cookie.setPorts(null);
         cookie.setExpiryDate(beforeOneHour);
 
-        Assert.assertTrue(cookie.isExpired(now));
+        Assertions.assertTrue(cookie.isExpired(now));
 
         final Date afterOneHour = new Date(now.getTime() + 3600 * 1000L);
         cookie = new BasicClientCookie2("name", "value");
@@ -856,19 +856,19 @@ public class TestCookieRFC2965Spec {
         cookie.setPorts(null);
         cookie.setExpiryDate(afterOneHour);
 
-        Assert.assertFalse(cookie.isExpired(now));
+        Assertions.assertFalse(cookie.isExpired(now));
 
         // discard attributes overrides cookie age, makes it a session cookie.
         cookie.setDiscard(true);
-        Assert.assertFalse(cookie.isPersistent());
-        Assert.assertTrue(cookie.isExpired(now));
+        Assertions.assertFalse(cookie.isPersistent());
+        Assertions.assertTrue(cookie.isExpired(now));
     }
 
     /**
      * test cookie {@code Secure} attribute.
      */
     @Test
-    public void testCookieSecure() throws Exception {
+    void testCookieSecure() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         // secure cookie can only be sent over a secure connection
         final BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
@@ -876,9 +876,9 @@ public class TestCookieRFC2965Spec {
         cookie.setPath("/");
         cookie.setSecure(true);
         final CookieOrigin origin1 = new CookieOrigin("www.domain.com", 80, "/", false);
-        Assert.assertFalse(cookiespec.match(cookie, origin1));
+        Assertions.assertFalse(cookiespec.match(cookie, origin1));
         final CookieOrigin origin2 = new CookieOrigin("www.domain.com", 80, "/", true);
-        Assert.assertTrue(cookiespec.match(cookie, origin2));
+        Assertions.assertTrue(cookiespec.match(cookie, origin2));
     }
 
     // ------------------------------------------------------- Test Cookie Formatting
@@ -887,7 +887,7 @@ public class TestCookieRFC2965Spec {
      * Tests RFC 2965 compliant cookie formatting.
      */
     @Test
-    public void testRFC2965CookieFormatting() throws Exception {
+    void testRFC2965CookieFormatting() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec(null, true);
         final BasicClientCookie2 cookie1 = new BasicClientCookie2("name1", "value");
         cookie1.setDomain(".domain.com");
@@ -902,9 +902,9 @@ public class TestCookieRFC2965Spec {
         List<Cookie> cookies = new ArrayList<Cookie>();
         cookies.add(cookie1);
         List<Header> headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
-        Assert.assertEquals("$Version=1; name1=\"value\"; $Path=\"/\"; $Domain=\".domain.com\"; $Port=\"80,8080\"",
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
+        Assertions.assertEquals("$Version=1; name1=\"value\"; $Path=\"/\"; $Domain=\".domain.com\"; $Port=\"80,8080\"",
                 headers.get(0).getValue());
 
 
@@ -920,9 +920,9 @@ public class TestCookieRFC2965Spec {
         cookies = new ArrayList<Cookie>();
         cookies.add(cookie2);
         headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
-        Assert.assertEquals("$Version=2; name2=\"value\"; $Path=\"/a/\"; $Domain=\".domain.com\"",
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
+        Assertions.assertEquals("$Version=2; name2=\"value\"; $Path=\"/a/\"; $Domain=\".domain.com\"",
                 headers.get(0).getValue());
 
         final BasicClientCookie2 cookie3 = new BasicClientCookie2("name3", "value");
@@ -937,9 +937,9 @@ public class TestCookieRFC2965Spec {
         cookies = new ArrayList<Cookie>();
         cookies.add(cookie3);
         headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
-        Assert.assertEquals("$Version=1; name3=\"value\"; $Path=\"/a/b/\"; $Port=\"\"",
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
+        Assertions.assertEquals("$Version=1; name3=\"value\"; $Path=\"/a/b/\"; $Port=\"\"",
                 headers.get(0).getValue());
 
         cookies = new ArrayList<Cookie>();
@@ -947,9 +947,9 @@ public class TestCookieRFC2965Spec {
         cookies.add(cookie2);
         cookies.add(cookie1);
         headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
-        Assert.assertEquals("$Version=1; " +
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
+        Assertions.assertEquals("$Version=1; " +
                 "name3=\"value\"; $Path=\"/a/b/\"; $Port=\"\"; " +
                 "name2=\"value\"; $Path=\"/a/\"; $Domain=\".domain.com\"; " +
                 "name1=\"value\"; $Path=\"/\"; $Domain=\".domain.com\"; $Port=\"80,8080\"",
@@ -960,7 +960,7 @@ public class TestCookieRFC2965Spec {
      * Tests RFC 2965 compliant cookies formatting.
      */
     @Test
-    public void testRFC2965CookiesFormatting() throws Exception {
+    void testRFC2965CookiesFormatting() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec(null, true);
         final BasicClientCookie2 cookie1 = new BasicClientCookie2("name1", "value1");
         cookie1.setDomain(".domain.com");
@@ -985,10 +985,10 @@ public class TestCookieRFC2965Spec {
         cookies.add(cookie1);
         cookies.add(cookie2);
         final List<Header> headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
 
-        Assert.assertEquals("$Version=1; name1=\"value1\"; $Path=\"/\"; $Domain=\".domain.com\"; $Port=\"80,8080\"; " +
+        Assertions.assertEquals("$Version=1; name1=\"value1\"; $Path=\"/\"; $Domain=\".domain.com\"; $Port=\"80,8080\"; " +
             "name2=\"\"; $Path=\"/\"; $Domain=\".domain.com\"",
             headers.get(0).getValue());
     }
@@ -999,7 +999,7 @@ public class TestCookieRFC2965Spec {
      * Test rejection of {@code Set-Cookie} header.
      */
     @Test
-    public void testRejectSetCookie() throws Exception {
+    void testRejectSetCookie() throws Exception {
         final CookieSpec cookiespec = new RFC2965Spec();
         final CookieOrigin origin = new CookieOrigin("www.domain.com", 80, "/", false);
         final Header header = new BasicHeader("Set-Cookie", "name=value; domain=.domain.com; version=1");

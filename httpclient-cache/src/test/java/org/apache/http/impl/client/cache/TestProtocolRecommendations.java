@@ -26,11 +26,11 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -56,23 +56,23 @@ import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.message.BasicHttpResponse;
 import org.easymock.Capture;
 import org.easymock.EasyMock;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /*
  * This test class captures functionality required to achieve unconditional
  * compliance with the HTTP/1.1 spec, i.e. all the SHOULD, SHOULD NOT,
  * RECOMMENDED, and NOT RECOMMENDED behaviors.
  */
-public class TestProtocolRecommendations extends AbstractProtocolTest {
+class TestProtocolRecommendations extends AbstractProtocolTest {
 
     private Date now;
     private Date tenSecondsAgo;
     private Date twoMinutesAgo;
 
     @Override
-    @Before
-    public void setUp() {
+    @BeforeEach
+    protected void setUp() {
         super.setUp();
         now = new Date();
         tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -87,7 +87,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.5
      */
     @Test
-    public void testIdentityCodingIsNotUsedInContentEncodingHeader()
+    void testIdentityCodingIsNotUsedInContentEncodingHeader()
         throws Exception {
         originResponse.setHeader("Content-Encoding", "identity");
         backendExpectsAnyRequest().andReturn(originResponse);
@@ -95,8 +95,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
         boolean foundIdentity = false;
-        for(final Header h : result.getHeaders("Content-Encoding")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : result.getHeaders("Content-Encoding")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("identity".equalsIgnoreCase(elt.getName())) {
                     foundIdentity = true;
                 }
@@ -153,70 +153,70 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainAllow()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainAllow()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Allow", "GET,HEAD");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainAllow()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainAllow()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Allow", "GET,HEAD");
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentEncoding()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentEncoding()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Content-Encoding", "gzip");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentEncoding()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentEncoding()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Content-Encoding", "gzip");
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentLanguage()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentLanguage()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Content-Language", "en");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentLanguage()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentLanguage()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Content-Language", "en");
     }
 
     @Test
-    public void cacheGenerated304ForStrongValidatorShouldNotContainContentLength()
+    void cacheGenerated304ForStrongValidatorShouldNotContainContentLength()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Content-Length", "128");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentLength()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentLength()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Content-Length", "128");
     }
 
     @Test
-    public void cacheGenerated304ForStrongValidatorShouldNotContainContentMD5()
+    void cacheGenerated304ForStrongValidatorShouldNotContainContentMD5()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentMD5()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentMD5()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
@@ -267,42 +267,42 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentRange()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentRange()
     throws Exception {
         cacheGenerated304ForStrongValidatorShouldNotContainContentRange(
                 "ETag", "\"etag\"", "If-None-Match");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentRange()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentRange()
     throws Exception {
         cacheGenerated304ForStrongValidatorShouldNotContainContentRange(
                 "Last-Modified", DateUtils.formatDate(twoMinutesAgo), "If-Modified-Since");
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentType()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainContentType()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Content-Type", "text/html");
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainContentType()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainContentType()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Content-Type", "text/html");
     }
 
     @Test
-    public void cacheGenerated304ForStrongEtagValidatorShouldNotContainLastModified()
+    void cacheGenerated304ForStrongEtagValidatorShouldNotContainLastModified()
             throws Exception {
         cacheGenerated304ForStrongETagValidatorShouldNotContainEntityHeader(
                 "Last-Modified", DateUtils.formatDate(tenSecondsAgo));
     }
 
     @Test
-    public void cacheGenerated304ForStrongDateValidatorShouldNotContainLastModified()
+    void cacheGenerated304ForStrongDateValidatorShouldNotContainLastModified()
             throws Exception {
         cacheGenerated304ForStrongDateValidatorShouldNotContainEntityHeader(
                 "Last-Modified", DateUtils.formatDate(twoMinutesAgo));
@@ -329,49 +329,49 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void shouldStripAllowFromOrigin304ResponseToStrongValidation()
+    void shouldStripAllowFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Allow", "GET,HEAD");
     }
 
     @Test
-    public void shouldStripContentEncodingFromOrigin304ResponseToStrongValidation()
+    void shouldStripContentEncodingFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Content-Encoding", "gzip");
     }
 
     @Test
-    public void shouldStripContentLanguageFromOrigin304ResponseToStrongValidation()
+    void shouldStripContentLanguageFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Content-Language", "en");
     }
 
     @Test
-    public void shouldStripContentLengthFromOrigin304ResponseToStrongValidation()
+    void shouldStripContentLengthFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Content-Length", "128");
     }
 
     @Test
-    public void shouldStripContentMD5FromOrigin304ResponseToStrongValidation()
+    void shouldStripContentMD5FromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Content-MD5", "Q2hlY2sgSW50ZWdyaXR5IQ==");
     }
 
     @Test
-    public void shouldStripContentTypeFromOrigin304ResponseToStrongValidation()
+    void shouldStripContentTypeFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Content-Type", "text/html;charset=utf-8");
     }
 
     @Test
-    public void shouldStripContentRangeFromOrigin304ResponseToStringValidation()
+    void shouldStripContentRangeFromOrigin304ResponseToStringValidation()
             throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         req.setHeader("If-Range","\"etag\"");
@@ -392,7 +392,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void shouldStripLastModifiedFromOrigin304ResponseToStrongValidation()
+    void shouldStripLastModifiedFromOrigin304ResponseToStrongValidation()
     throws Exception {
         shouldStripEntityHeaderFromOrigin304ResponseToStrongValidation(
                 "Last-Modified", DateUtils.formatDate(twoMinutesAgo));
@@ -426,7 +426,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         HttpResponse result = null;
         try {
             result = impl.execute(route, req2, context, null);
-        } catch (final IOException acceptable) {
+        } catch (final IOException expected) {
         }
         verifyMocks();
 
@@ -436,7 +436,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFirstHandOneWithCacheControl()
+    void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFirstHandOneWithCacheControl()
             throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -445,7 +445,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFirstHandOneWithPragma()
+    void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFirstHandOneWithPragma()
             throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -454,7 +454,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMaxAge()
+    void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMaxAge()
             throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -463,7 +463,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlySpecifiesLargerMaxAge()
+    void testDoesNotReturnStaleResponseIfClientExplicitlySpecifiesLargerMaxAge()
             throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -473,7 +473,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
 
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMinFresh()
+    void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMinFresh()
     throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -483,7 +483,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMaxStale()
+    void testDoesNotReturnStaleResponseIfClientExplicitlyRequestsFreshWithMaxStale()
     throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -493,7 +493,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testMayReturnStaleResponseIfClientExplicitlySpecifiesAcceptableMaxStale()
+    void testMayReturnStaleResponseIfClientExplicitlySpecifiesAcceptableMaxStale()
             throws Exception {
         final HttpRequestWrapper req1 = requestToPopulateStaleCacheEntry();
         final HttpRequestWrapper req2 = HttpRequestWrapper.wrap(
@@ -545,7 +545,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.1
      */
     @Test
-    public void testReturnsCachedResponsesAppropriatelyWhenNoOriginCommunication()
+    void testReturnsCachedResponsesAppropriatelyWhenNoOriginCommunication()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -568,8 +568,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
         boolean warning111Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 111) {
                     warning111Found = true;
                     break;
@@ -592,7 +592,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.1.1
      */
     @Test
-    public void testDoesNotAddNewWarningHeaderIfResponseArrivesStale()
+    void testDoesNotAddNewWarningHeaderIfResponseArrivesStale()
         throws Exception {
         originResponse.setHeader("Date", DateUtils.formatDate(tenSecondsAgo));
         originResponse.setHeader("Cache-Control","public, max-age=5");
@@ -608,7 +608,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testForwardsExistingWarningHeadersOnResponseThatArrivesStale()
+    void testForwardsExistingWarningHeadersOnResponseThatArrivesStale()
         throws Exception {
         originResponse.setHeader("Date", DateUtils.formatDate(tenSecondsAgo));
         originResponse.setHeader("Cache-Control","public, max-age=5");
@@ -663,7 +663,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyAcceptRangesOnResponses()
+    void testDoesNotModifyAcceptRangesOnResponses()
     throws Exception {
         final String headerName = "Accept-Ranges";
         originResponse.setHeader(headerName,"bytes");
@@ -671,14 +671,14 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyAuthorizationOnRequests()
+    void testDoesNotModifyAuthorizationOnRequests()
             throws Exception {
         request.setHeader("Authorization", "Basic dXNlcjpwYXNzd2Q=");
         testDoesNotModifyHeaderOnRequests("Authorization");
     }
 
     @Test
-    public void testDoesNotModifyContentLengthOnRequests()
+    void testDoesNotModifyContentLengthOnRequests()
             throws Exception {
         final HttpEntityEnclosingRequest post =
             new BasicHttpEntityEnclosingRequest("POST", "/", HttpVersion.HTTP_1_1);
@@ -689,7 +689,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentLengthOnResponses()
+    void testDoesNotModifyContentLengthOnResponses()
             throws Exception {
         originResponse.setEntity(HttpTestUtils.makeBody(128));
         originResponse.setHeader("Content-Length","128");
@@ -697,7 +697,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentMD5OnRequests()
+    void testDoesNotModifyContentMD5OnRequests()
             throws Exception {
         final HttpEntityEnclosingRequest post =
             new BasicHttpEntityEnclosingRequest("POST", "/", HttpVersion.HTTP_1_1);
@@ -709,7 +709,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentMD5OnResponses()
+    void testDoesNotModifyContentMD5OnResponses()
             throws Exception {
         originResponse.setEntity(HttpTestUtils.makeBody(128));
         originResponse.setHeader("Content-MD5","Q2hlY2sgSW50ZWdyaXR5IQ==");
@@ -717,7 +717,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentRangeOnRequests()
+    void testDoesNotModifyContentRangeOnRequests()
             throws Exception {
         final HttpEntityEnclosingRequest put =
             new BasicHttpEntityEnclosingRequest("PUT", "/", HttpVersion.HTTP_1_1);
@@ -729,7 +729,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentRangeOnResponses()
+    void testDoesNotModifyContentRangeOnResponses()
             throws Exception {
         request.setHeader("Range","bytes=0-128");
         originResponse.setStatusCode(HttpStatus.SC_PARTIAL_CONTENT);
@@ -740,7 +740,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentTypeOnRequests()
+    void testDoesNotModifyContentTypeOnRequests()
             throws Exception {
         final HttpEntityEnclosingRequest post =
             new BasicHttpEntityEnclosingRequest("POST", "/", HttpVersion.HTTP_1_1);
@@ -752,49 +752,49 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyContentTypeOnResponses()
+    void testDoesNotModifyContentTypeOnResponses()
             throws Exception {
         originResponse.setHeader("Content-Type","application/octet-stream");
         testDoesNotModifyHeaderOnResponses("Content-Type");
     }
 
     @Test
-    public void testDoesNotModifyDateOnRequests()
+    void testDoesNotModifyDateOnRequests()
         throws Exception {
         request.setHeader("Date", DateUtils.formatDate(new Date()));
         testDoesNotModifyHeaderOnRequests("Date");
     }
 
     @Test
-    public void testDoesNotModifyDateOnResponses()
+    void testDoesNotModifyDateOnResponses()
         throws Exception {
         originResponse.setHeader("Date", DateUtils.formatDate(new Date()));
         testDoesNotModifyHeaderOnResponses("Date");
     }
 
     @Test
-    public void testDoesNotModifyETagOnResponses()
+    void testDoesNotModifyETagOnResponses()
         throws Exception {
         originResponse.setHeader("ETag", "\"random-etag\"");
         testDoesNotModifyHeaderOnResponses("ETag");
     }
 
     @Test
-    public void testDoesNotModifyExpiresOnResponses()
+    void testDoesNotModifyExpiresOnResponses()
         throws Exception {
         originResponse.setHeader("Expires", DateUtils.formatDate(new Date()));
         testDoesNotModifyHeaderOnResponses("Expires");
     }
 
     @Test
-    public void testDoesNotModifyFromOnRequests()
+    void testDoesNotModifyFromOnRequests()
         throws Exception {
         request.setHeader("From", "foo@example.com");
         testDoesNotModifyHeaderOnRequests("From");
     }
 
     @Test
-    public void testDoesNotModifyIfMatchOnRequests()
+    void testDoesNotModifyIfMatchOnRequests()
         throws Exception {
         request = HttpRequestWrapper.wrap(HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1)));
@@ -803,21 +803,21 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyIfModifiedSinceOnRequests()
+    void testDoesNotModifyIfModifiedSinceOnRequests()
         throws Exception {
         request.setHeader("If-Modified-Since", DateUtils.formatDate(new Date()));
         testDoesNotModifyHeaderOnRequests("If-Modified-Since");
     }
 
     @Test
-    public void testDoesNotModifyIfNoneMatchOnRequests()
+    void testDoesNotModifyIfNoneMatchOnRequests()
         throws Exception {
         request.setHeader("If-None-Match", "\"etag\"");
         testDoesNotModifyHeaderOnRequests("If-None-Match");
     }
 
     @Test
-    public void testDoesNotModifyIfRangeOnRequests()
+    void testDoesNotModifyIfRangeOnRequests()
         throws Exception {
         request.setHeader("Range","bytes=0-128");
         request.setHeader("If-Range", "\"etag\"");
@@ -825,7 +825,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyIfUnmodifiedSinceOnRequests()
+    void testDoesNotModifyIfUnmodifiedSinceOnRequests()
         throws Exception {
         request = HttpRequestWrapper.wrap(HttpRequestWrapper.wrap(
                 new BasicHttpRequest("DELETE", "/", HttpVersion.HTTP_1_1)));
@@ -834,14 +834,14 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyLastModifiedOnResponses()
+    void testDoesNotModifyLastModifiedOnResponses()
         throws Exception {
         originResponse.setHeader("Last-Modified", DateUtils.formatDate(new Date()));
         testDoesNotModifyHeaderOnResponses("Last-Modified");
     }
 
     @Test
-    public void testDoesNotModifyLocationOnResponses()
+    void testDoesNotModifyLocationOnResponses()
         throws Exception {
         originResponse.setStatusCode(HttpStatus.SC_TEMPORARY_REDIRECT);
         originResponse.setReasonPhrase("Temporary Redirect");
@@ -850,21 +850,21 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyRangeOnRequests()
+    void testDoesNotModifyRangeOnRequests()
         throws Exception {
         request.setHeader("Range", "bytes=0-128");
         testDoesNotModifyHeaderOnRequests("Range");
     }
 
     @Test
-    public void testDoesNotModifyRefererOnRequests()
+    void testDoesNotModifyRefererOnRequests()
         throws Exception {
         request.setHeader("Referer", "http://foo.example.com/bar");
         testDoesNotModifyHeaderOnRequests("Referer");
     }
 
     @Test
-    public void testDoesNotModifyRetryAfterOnResponses()
+    void testDoesNotModifyRetryAfterOnResponses()
         throws Exception {
         originResponse.setStatusCode(HttpStatus.SC_SERVICE_UNAVAILABLE);
         originResponse.setReasonPhrase("Service Unavailable");
@@ -873,21 +873,21 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyServerOnResponses()
+    void testDoesNotModifyServerOnResponses()
         throws Exception {
         originResponse.setHeader("Server", "SomeServer/1.0");
         testDoesNotModifyHeaderOnResponses("Server");
     }
 
     @Test
-    public void testDoesNotModifyUserAgentOnRequests()
+    void testDoesNotModifyUserAgentOnRequests()
         throws Exception {
         request.setHeader("User-Agent", "MyClient/1.0");
         testDoesNotModifyHeaderOnRequests("User-Agent");
     }
 
     @Test
-    public void testDoesNotModifyVaryOnResponses()
+    void testDoesNotModifyVaryOnResponses()
         throws Exception {
         request.setHeader("Accept-Encoding","identity");
         originResponse.setHeader("Vary", "Accept-Encoding");
@@ -895,14 +895,14 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testDoesNotModifyExtensionHeaderOnRequests()
+    void testDoesNotModifyExtensionHeaderOnRequests()
         throws Exception {
         request.setHeader("X-Extension","x-value");
         testDoesNotModifyHeaderOnRequests("X-Extension");
     }
 
     @Test
-    public void testDoesNotModifyExtensionHeaderOnResponses()
+    void testDoesNotModifyExtensionHeaderOnResponses()
         throws Exception {
         originResponse.setHeader("X-Extension", "x-value");
         testDoesNotModifyHeaderOnResponses("X-Extension");
@@ -917,7 +917,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.3.4
      */
     @Test
-    public void testUsesLastModifiedDateForCacheConditionalRequests()
+    void testUsesLastModifiedDateForCacheConditionalRequests()
             throws Exception {
         final Date twentySecondsAgo = new Date(now.getTime() - 20 * 1000L);
         final String lmDate = DateUtils.formatDate(twentySecondsAgo);
@@ -964,7 +964,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.3.4
      */
     @Test
-    public void testUsesBothLastModifiedAndETagForConditionalRequestsIfAvailable()
+    void testUsesBothLastModifiedAndETagForConditionalRequestsIfAvailable()
             throws Exception {
         final Date twentySecondsAgo = new Date(now.getTime() - 20 * 1000L);
         final String lmDate = DateUtils.formatDate(twentySecondsAgo);
@@ -1016,7 +1016,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.2.1
      */
     @Test
-    public void testRevalidatesCachedResponseWithExpirationInThePast()
+    void testRevalidatesCachedResponseWithExpirationInThePast()
             throws Exception {
         final Date oneSecondAgo = new Date(now.getTime() - 1 * 1000L);
         final Date oneSecondFromNow = new Date(now.getTime() + 1 * 1000L);
@@ -1074,7 +1074,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.2.6
      */
     @Test
-    public void testRetriesValidationThatResultsInAnOlderDated304Response()
+    void testRetriesValidationThatResultsInAnOlderDated304Response()
         throws Exception {
         final Date elevenSecondsAgo = new Date(now.getTime() - 11 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1117,8 +1117,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         final HttpRequest captured = cap.getValue();
         boolean hasMaxAge0 = false;
         boolean hasNoCache = false;
-        for(final Header h : captured.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : captured.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("max-age".equals(elt.getName())) {
                     try {
                         final int maxage = Integer.parseInt(elt.getValue());
@@ -1149,7 +1149,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void testSendsAllVariantEtagsInConditionalRequest()
+    void testSendsAllVariantEtagsInConditionalRequest()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET","/",HttpVersion.HTTP_1_1));
@@ -1194,8 +1194,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         final HttpRequest captured = cap.getValue();
         boolean foundEtag1 = false;
         boolean foundEtag2 = false;
-        for(final Header h : captured.getHeaders("If-None-Match")) {
-            for(final String etag : h.getValue().split(",")) {
+        for (final Header h : captured.getHeaders("If-None-Match")) {
+            for (final String etag : h.getValue().split(",")) {
                 if ("\"etag1\"".equals(etag.trim())) {
                     foundEtag1 = true;
                 }
@@ -1215,7 +1215,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void testResponseToExistingVariantsUpdatesEntry()
+    void testResponseToExistingVariantsUpdatesEntry()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1271,7 +1271,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void testResponseToExistingVariantsIsCachedForFutureResponses()
+    void testResponseToExistingVariantsIsCachedForFutureResponses()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
@@ -1315,7 +1315,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void variantNegotiationsDoNotIncludeEtagsForPartialResponses()
+    void variantNegotiationsDoNotIncludeEtagsForPartialResponses()
             throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         req1.setHeader("User-Agent", "agent1");
@@ -1365,8 +1365,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         verifyMocks();
 
         final HttpRequest captured = cap.getValue();
-        for(final Header h : captured.getHeaders("If-None-Match")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : captured.getHeaders("If-None-Match")) {
+            for (final HeaderElement elt : h.getElements()) {
                 assertFalse("\"etag2\"".equals(elt.toString()));
             }
         }
@@ -1382,7 +1382,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.6
      */
     @Test
-    public void cachedEntryShouldNotBeUsedIfMoreRecentMentionInContentLocation()
+    void cachedEntryShouldNotBeUsedIfMoreRecentMentionInContentLocation()
             throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new HttpGet("http://foo.example.com/"));
@@ -1423,7 +1423,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.9
      */
     @Test
-    public void responseToGetWithQueryFrom1_0OriginAndNoExpiresIsNotCached()
+    void responseToGetWithQueryFrom1_0OriginAndNoExpiresIsNotCached()
         throws Exception {
         final HttpRequestWrapper req2 = HttpRequestWrapper.wrap(
                 new HttpGet("http://foo.example.com/bar?baz=quux"));
@@ -1440,7 +1440,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void responseToGetWithQueryFrom1_0OriginVia1_1ProxyAndNoExpiresIsNotCached()
+    void responseToGetWithQueryFrom1_0OriginVia1_1ProxyAndNoExpiresIsNotCached()
         throws Exception {
         final HttpRequestWrapper req2 = HttpRequestWrapper.wrap(
                 new HttpGet("http://foo.example.com/bar?baz=quux"));
@@ -1465,7 +1465,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.10
      */
     @Test
-    public void shouldInvalidateNonvariantCacheEntryForUnknownMethod()
+    void shouldInvalidateNonvariantCacheEntryForUnknownMethod()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1498,7 +1498,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void shouldInvalidateAllVariantsForUnknownMethod()
+    void shouldInvalidateAllVariantsForUnknownMethod()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -1562,7 +1562,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html#sec13.12
      */
     @Test
-    public void cacheShouldUpdateWithNewCacheableResponse()
+    void cacheShouldUpdateWithNewCacheableResponse()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1604,7 +1604,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.3
      */
     @Test
-    public void expiresEqualToDateWithNoCacheControlIsNotCacheable()
+    void expiresEqualToDateWithNoCacheControlIsNotCacheable()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1630,7 +1630,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void expiresPriorToDateWithNoCacheControlIsNotCacheable()
+    void expiresPriorToDateWithNoCacheControlIsNotCacheable()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1662,7 +1662,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.4
      */
     @Test
-    public void otherFreshnessRequestDirectivesNotAllowedWithNoCache()
+    void otherFreshnessRequestDirectivesNotAllowedWithNoCache()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         req1.setHeader("Cache-Control", "min-fresh=10, no-cache");
@@ -1687,8 +1687,8 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
         boolean foundDisallowedDirective = false;
         final List<String> disallowed =
             Arrays.asList("min-fresh", "max-stale", "max-age");
-        for(final Header h : captured.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : captured.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (disallowed.contains(elt.getName())) {
                     foundDisallowedDirective = true;
                 }
@@ -1711,7 +1711,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9.4
      */
     @Test
-    public void cacheMissResultsIn504WithOnlyIfCached()
+    void cacheMissResultsIn504WithOnlyIfCached()
         throws Exception {
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         req.setHeader("Cache-Control", "only-if-cached");
@@ -1725,7 +1725,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void cacheHitOkWithOnlyIfCached()
+    void cacheHitOkWithOnlyIfCached()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1745,7 +1745,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void returns504ForStaleEntryWithOnlyIfCached()
+    void returns504ForStaleEntryWithOnlyIfCached()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
@@ -1767,7 +1767,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void returnsStaleCacheEntryWithOnlyIfCachedAndMaxStale()
+    void returnsStaleCacheEntryWithOnlyIfCachedAndMaxStale()
         throws Exception {
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -1789,7 +1789,7 @@ public class TestProtocolRecommendations extends AbstractProtocolTest {
     }
 
     @Test
-    public void issues304EvenWithWeakETag() throws Exception {
+    void issues304EvenWithWeakETag() throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response();
         resp1.setHeader("Date", DateUtils.formatDate(tenSecondsAgo));

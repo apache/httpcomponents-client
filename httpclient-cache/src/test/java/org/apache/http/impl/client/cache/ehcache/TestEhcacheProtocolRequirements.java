@@ -38,19 +38,19 @@ import org.apache.http.impl.client.cache.HeapResourceFactory;
 import org.apache.http.impl.client.cache.TestProtocolRequirements;
 import org.apache.http.impl.execchain.ClientExecChain;
 import org.easymock.EasyMock;
-import org.junit.After;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 
-public class TestEhcacheProtocolRequirements extends TestProtocolRequirements{
+class TestEhcacheProtocolRequirements extends TestProtocolRequirements {
 
     protected final String TEST_EHCACHE_NAME = "TestEhcacheProtocolRequirements-cache";
 
     protected static CacheManager CACHE_MANAGER;
 
-    @BeforeClass
-    public static void setUpGlobal() {
+    @BeforeAll
+    static void setUpGlobal() {
         final Configuration config = new Configuration();
         config.addDefaultCache(
                 new CacheConfiguration("default", Integer.MAX_VALUE)
@@ -60,12 +60,12 @@ public class TestEhcacheProtocolRequirements extends TestProtocolRequirements{
     }
 
     @Override
-    @Before
-    public void setUp() {
+    @BeforeEach
+    protected void setUp() {
         super.setUp();
         config = CacheConfig.custom().setMaxObjectSize(MAX_BYTES).build();
 
-        if (CACHE_MANAGER.cacheExists(TEST_EHCACHE_NAME)){
+        if (CACHE_MANAGER.cacheExists(TEST_EHCACHE_NAME)) {
             CACHE_MANAGER.removeCache(TEST_EHCACHE_NAME);
         }
         CACHE_MANAGER.addCache(TEST_EHCACHE_NAME);
@@ -75,13 +75,13 @@ public class TestEhcacheProtocolRequirements extends TestProtocolRequirements{
         impl = new CachingExec(mockBackend, new HeapResourceFactory(), storage, config);
     }
 
-    @After
-    public void tearDown(){
+    @AfterEach
+    void tearDown() {
         CACHE_MANAGER.removeCache(TEST_EHCACHE_NAME);
     }
 
-    @AfterClass
-    public static void tearDownGlobal(){
+    @AfterAll
+    static void tearDownGlobal() {
         CACHE_MANAGER.shutdown();
     }
 

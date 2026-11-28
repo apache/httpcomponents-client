@@ -36,13 +36,13 @@ import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HTTP;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestExpectContinue {
+class TestRequestExpectContinue {
 
     @Test
-    public void testRequestExpectContinueGenerated() throws Exception {
+    void testRequestExpectContinueGenerated() throws Exception {
         final HttpClientContext context = HttpClientContext.create();
         final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(true).build();
         context.setAttribute(HttpClientContext.REQUEST_CONFIG, config);
@@ -53,12 +53,12 @@ public class TestRequestExpectContinue {
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader(HTTP.EXPECT_DIRECTIVE);
-        Assert.assertNotNull(header);
-        Assert.assertEquals(HTTP.EXPECT_CONTINUE, header.getValue());
+        Assertions.assertNotNull(header);
+        Assertions.assertEquals(HTTP.EXPECT_CONTINUE, header.getValue());
     }
 
     @Test
-    public void testRequestExpectContinueNotGenerated() throws Exception {
+    void testRequestExpectContinueNotGenerated() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(false).build();
         context.setAttribute(HttpClientContext.REQUEST_CONFIG, config);
@@ -69,11 +69,11 @@ public class TestRequestExpectContinue {
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader(HTTP.EXPECT_DIRECTIVE);
-        Assert.assertNull(header);
+        Assertions.assertNull(header);
     }
 
     @Test
-    public void testRequestExpectContinueHTTP10() throws Exception {
+    void testRequestExpectContinueHTTP10() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(true).build();
         context.setAttribute(HttpClientContext.REQUEST_CONFIG, config);
@@ -85,11 +85,11 @@ public class TestRequestExpectContinue {
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader(HTTP.EXPECT_DIRECTIVE);
-        Assert.assertNull(header);
+        Assertions.assertNull(header);
     }
 
     @Test
-    public void testRequestExpectContinueZeroContent() throws Exception {
+    void testRequestExpectContinueZeroContent() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(true).build();
         context.setAttribute(HttpClientContext.REQUEST_CONFIG, config);
@@ -100,27 +100,27 @@ public class TestRequestExpectContinue {
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader(HTTP.EXPECT_DIRECTIVE);
-        Assert.assertNull(header);
+        Assertions.assertNull(header);
     }
 
     @Test
-    public void testRequestExpectContinueInvalidInput() throws Exception {
+    void testRequestExpectContinueInvalidInput() throws Exception {
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         try {
             interceptor.process(null, null);
-            Assert.fail("IllegalArgumentException should have been thrown");
+            Assertions.fail("IllegalArgumentException should have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRequestExpectContinueIgnoreNonenclosingRequests() throws Exception {
+    void testRequestExpectContinueIgnoreNonenclosingRequests() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final BasicHttpRequest request = new BasicHttpRequest("POST", "/");
         final RequestExpectContinue interceptor = new RequestExpectContinue();
         interceptor.process(request, context);
-        Assert.assertEquals(0, request.getAllHeaders().length);
+        Assertions.assertEquals(0, request.getAllHeaders().length);
     }
 
 }

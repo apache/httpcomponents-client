@@ -50,105 +50,105 @@ import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpCoreContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestDefaultRedirectStrategy {
+class TestDefaultRedirectStrategy {
 
     @Test
-    public void testIsRedirectable() {
+    void testIsRedirectable() {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpGet.METHOD_NAME));
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpHead.METHOD_NAME));
-        Assert.assertFalse(redirectStrategy.isRedirectable(HttpPut.METHOD_NAME));
-        Assert.assertFalse(redirectStrategy.isRedirectable(HttpPost.METHOD_NAME));
-        Assert.assertFalse(redirectStrategy.isRedirectable(HttpDelete.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpGet.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpHead.METHOD_NAME));
+        Assertions.assertFalse(redirectStrategy.isRedirectable(HttpPut.METHOD_NAME));
+        Assertions.assertFalse(redirectStrategy.isRedirectable(HttpPost.METHOD_NAME));
+        Assertions.assertFalse(redirectStrategy.isRedirectable(HttpDelete.METHOD_NAME));
     }
 
     @Test
-    public void testIsRedirectedMovedTemporary() throws Exception {
+    void testIsRedirectedMovedTemporary() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "http://localhost/stuff");
-        Assert.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedMovedTemporaryNoLocation() throws Exception {
+    void testIsRedirectedMovedTemporaryNoLocation() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        Assert.assertFalse(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httpget, response, context));
     }
 
     @Test
-    public void testIsRedirectedMovedPermanently() throws Exception {
+    void testIsRedirectedMovedPermanently() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_MOVED_PERMANENTLY, "Redirect");
-        Assert.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedTemporaryRedirect() throws Exception {
+    void testIsRedirectedTemporaryRedirect() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_TEMPORARY_REDIRECT, "Redirect");
-        Assert.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedPermanentRedirect() throws Exception {
+    void testIsRedirectedPermanentRedirect() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 DefaultRedirectStrategy.SC_PERMANENT_REDIRECT, "Redirect");
-        Assert.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedSeeOther() throws Exception {
+    void testIsRedirectedSeeOther() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_SEE_OTHER, "Redirect");
-        Assert.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertTrue(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertTrue(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedUnknownStatus() throws Exception {
+    void testIsRedirectedUnknownStatus() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 333, "Redirect");
-        Assert.assertFalse(redirectStrategy.isRedirected(httpget, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httpget, response, context));
         final HttpPost httppost = new HttpPost("http://localhost/");
-        Assert.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
+        Assertions.assertFalse(redirectStrategy.isRedirected(httppost, response, context));
     }
 
     @Test
-    public void testIsRedirectedInvalidInput() throws Exception {
+    void testIsRedirectedInvalidInput() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
@@ -156,18 +156,18 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_SEE_OTHER, "Redirect");
         try {
             redirectStrategy.isRedirected(null, response, context);
-            Assert.fail("IllegalArgumentException expected");
+            Assertions.fail("IllegalArgumentException expected");
         } catch (final IllegalArgumentException expected) {
         }
         try {
             redirectStrategy.isRedirected(httpget, null, context);
-            Assert.fail("IllegalArgumentException expected");
+            Assertions.fail("IllegalArgumentException expected");
         } catch (final IllegalArgumentException expected) {
         }
     }
 
     @Test
-    public void testGetLocationUri() throws Exception {
+    void testGetLocationUri() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
@@ -175,32 +175,36 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "http://localhost/stuff");
         final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/stuff"), uri);
-    }
-
-    @Test(expected=ProtocolException.class)
-    public void testGetLocationUriMissingHeader() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpGet httpget = new HttpGet("http://localhost/");
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
-                HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        redirectStrategy.getLocationURI(httpget, response, context);
-    }
-
-    @Test(expected=ProtocolException.class)
-    public void testGetLocationUriInvalidLocation() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpGet httpget = new HttpGet("http://localhost/");
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
-                HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        response.addHeader("Location", "http://localhost/not valid");
-        redirectStrategy.getLocationURI(httpget, response, context);
+        Assertions.assertEquals(URI.create("http://localhost/stuff"), uri);
     }
 
     @Test
-    public void testGetLocationUriRelative() throws Exception {
+    void testGetLocationUriMissingHeader() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpGet httpget = new HttpGet("http://localhost/");
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
+                    HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
+            redirectStrategy.getLocationURI(httpget, response, context);
+        });
+    }
+
+    @Test
+    void testGetLocationUriInvalidLocation() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpGet httpget = new HttpGet("http://localhost/");
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
+                    HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
+            response.addHeader("Location", "http://localhost/not valid");
+            redirectStrategy.getLocationURI(httpget, response, context);
+        });
+    }
+
+    @Test
+    void testGetLocationUriRelative() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
@@ -209,23 +213,25 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "/stuff");
         final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/stuff"), uri);
-    }
-
-    @Test(expected=IllegalStateException.class)
-    public void testGetLocationUriRelativeMissingTargetHost() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpGet httpget = new HttpGet("http://localhost/");
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
-                HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        response.addHeader("Location", "/stuff");
-        final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/stuff"), uri);
+        Assertions.assertEquals(URI.create("http://localhost/stuff"), uri);
     }
 
     @Test
-    public void testGetLocationUriRelativeWithFragment() throws Exception {
+    void testGetLocationUriRelativeMissingTargetHost() throws Exception {
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpGet httpget = new HttpGet("http://localhost/");
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
+                    HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
+            response.addHeader("Location", "/stuff");
+            final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
+            Assertions.assertEquals(URI.create("http://localhost/stuff"), uri);
+        });
+    }
+
+    @Test
+    void testGetLocationUriRelativeWithFragment() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
@@ -234,11 +240,11 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "/stuff#fragment");
         final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/stuff#fragment"), uri);
+        Assertions.assertEquals(URI.create("http://localhost/stuff#fragment"), uri);
     }
 
     @Test
-    public void testGetLocationUriAbsoluteWithFragment() throws Exception {
+    void testGetLocationUriAbsoluteWithFragment() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
@@ -247,11 +253,11 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "http://localhost/stuff#fragment");
         final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/stuff#fragment"), uri);
+        Assertions.assertEquals(URI.create("http://localhost/stuff#fragment"), uri);
     }
 
     @Test
-    public void testGetLocationUriNormalized() throws Exception {
+    void testGetLocationUriNormalized() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
@@ -260,26 +266,28 @@ public class TestDefaultRedirectStrategy {
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response.addHeader("Location", "http://localhost/././stuff/../morestuff");
         final URI uri = redirectStrategy.getLocationURI(httpget, response, context);
-        Assert.assertEquals(URI.create("http://localhost/morestuff"), uri);
-    }
-
-    @Test(expected=ProtocolException.class)
-    public void testGetLocationUriRelativeLocationNotAllowed() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        final HttpClientContext context = HttpClientContext.create();
-        context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
-        final RequestConfig config = RequestConfig.custom().setRelativeRedirectsAllowed(false).build();
-        context.setRequestConfig(config);
-
-        final HttpGet httpget = new HttpGet("http://localhost/");
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
-                HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        response.addHeader("Location", "/stuff");
-        redirectStrategy.getLocationURI(httpget, response, context);
+        Assertions.assertEquals(URI.create("http://localhost/morestuff"), uri);
     }
 
     @Test
-    public void testGetLocationUriAllowCircularRedirects() throws Exception {
+    void testGetLocationUriRelativeLocationNotAllowed() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            final HttpClientContext context = HttpClientContext.create();
+            context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
+            final RequestConfig config = RequestConfig.custom().setRelativeRedirectsAllowed(false).build();
+            context.setRequestConfig(config);
+
+            final HttpGet httpget = new HttpGet("http://localhost/");
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
+                    HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
+            response.addHeader("Location", "/stuff");
+            redirectStrategy.getLocationURI(httpget, response, context);
+        });
+    }
+
+    @Test
+    void testGetLocationUriAllowCircularRedirects() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
@@ -300,39 +308,41 @@ public class TestDefaultRedirectStrategy {
         final HttpResponse response3 = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
         response3.addHeader("Location", uri3.toASCIIString());
-        Assert.assertEquals(uri1, redirectStrategy.getLocationURI(httpget1, response1, context));
-        Assert.assertEquals(uri2, redirectStrategy.getLocationURI(httpget2, response2, context));
-        Assert.assertEquals(uri3, redirectStrategy.getLocationURI(httpget3, response3, context));
+        Assertions.assertEquals(uri1, redirectStrategy.getLocationURI(httpget1, response1, context));
+        Assertions.assertEquals(uri2, redirectStrategy.getLocationURI(httpget2, response2, context));
+        Assertions.assertEquals(uri3, redirectStrategy.getLocationURI(httpget3, response3, context));
 
         final List<URI> uris = context.getRedirectLocations();
-        Assert.assertNotNull(uris);
-        Assert.assertTrue(uris.contains(uri1));
-        Assert.assertTrue(uris.contains(uri2));
-        Assert.assertTrue(uris.contains(uri3));
-        Assert.assertEquals(3, uris.size());
-        Assert.assertEquals(uri1, uris.get(0));
-        Assert.assertEquals(uri2, uris.get(1));
-        Assert.assertEquals(uri3, uris.get(2));
-    }
-
-    @Test(expected=ProtocolException.class)
-    public void testGetLocationUriDisallowCircularRedirects() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        final HttpClientContext context = HttpClientContext.create();
-        context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
-        final HttpGet httpget = new HttpGet("http://localhost/stuff");
-        final RequestConfig config = RequestConfig.custom().setCircularRedirectsAllowed(false).build();
-        context.setRequestConfig(config);
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
-                HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
-        response.addHeader("Location", "http://localhost/stuff");
-        final URI uri = URI.create("http://localhost/stuff");
-        Assert.assertEquals(uri, redirectStrategy.getLocationURI(httpget, response, context));
-        redirectStrategy.getLocationURI(httpget, response, context);
+        Assertions.assertNotNull(uris);
+        Assertions.assertTrue(uris.contains(uri1));
+        Assertions.assertTrue(uris.contains(uri2));
+        Assertions.assertTrue(uris.contains(uri3));
+        Assertions.assertEquals(3, uris.size());
+        Assertions.assertEquals(uri1, uris.get(0));
+        Assertions.assertEquals(uri2, uris.get(1));
+        Assertions.assertEquals(uri3, uris.get(2));
     }
 
     @Test
-    public void testGetLocationUriInvalidInput() throws Exception {
+    void testGetLocationUriDisallowCircularRedirects() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            final HttpClientContext context = HttpClientContext.create();
+            context.setAttribute(HttpCoreContext.HTTP_TARGET_HOST, new HttpHost("localhost"));
+            final HttpGet httpget = new HttpGet("http://localhost/stuff");
+            final RequestConfig config = RequestConfig.custom().setCircularRedirectsAllowed(false).build();
+            context.setRequestConfig(config);
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
+                    HttpStatus.SC_MOVED_TEMPORARILY, "Redirect");
+            response.addHeader("Location", "http://localhost/stuff");
+            final URI uri = URI.create("http://localhost/stuff");
+            Assertions.assertEquals(uri, redirectStrategy.getLocationURI(httpget, response, context));
+            redirectStrategy.getLocationURI(httpget, response, context);
+        });
+    }
+
+    @Test
+    void testGetLocationUriInvalidInput() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpGet httpget = new HttpGet("http://localhost/");
@@ -341,23 +351,23 @@ public class TestDefaultRedirectStrategy {
         response.addHeader("Location", "http://localhost/stuff");
         try {
             redirectStrategy.getLocationURI(null, response, context);
-            Assert.fail("IllegalArgumentException expected");
+            Assertions.fail("IllegalArgumentException expected");
         } catch (final IllegalArgumentException expected) {
         }
         try {
             redirectStrategy.getLocationURI(httpget, null, context);
-            Assert.fail("IllegalArgumentException expected");
+            Assertions.fail("IllegalArgumentException expected");
         } catch (final IllegalArgumentException expected) {
         }
         try {
             redirectStrategy.getLocationURI(httpget, response, null);
-            Assert.fail("IllegalArgumentException expected");
+            Assertions.fail("IllegalArgumentException expected");
         } catch (final IllegalArgumentException expected) {
         }
     }
 
     @Test
-    public void testGetRedirectRequest() throws Exception {
+    void testGetRedirectRequest() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_SEE_OTHER, "Redirect");
@@ -365,19 +375,19 @@ public class TestDefaultRedirectStrategy {
         final HttpContext context1 = new BasicHttpContext();
         final HttpUriRequest redirect1 = redirectStrategy.getRedirect(
                 new HttpGet("http://localhost/"), response, context1);
-        Assert.assertEquals("GET", redirect1.getMethod());
+        Assertions.assertEquals("GET", redirect1.getMethod());
         final HttpContext context2 = new BasicHttpContext();
         final HttpUriRequest redirect2 = redirectStrategy.getRedirect(
                 new HttpPost("http://localhost/"), response, context2);
-        Assert.assertEquals("GET", redirect2.getMethod());
+        Assertions.assertEquals("GET", redirect2.getMethod());
         final HttpContext context3 = new BasicHttpContext();
         final HttpUriRequest redirect3 = redirectStrategy.getRedirect(
                 new HttpHead("http://localhost/"), response, context3);
-        Assert.assertEquals("HEAD", redirect3.getMethod());
+        Assertions.assertEquals("HEAD", redirect3.getMethod());
     }
 
     @Test
-    public void testGetRedirectRequestForTemporaryRedirect() throws Exception {
+    void testGetRedirectRequestForTemporaryRedirect() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_TEMPORARY_REDIRECT, "Temporary Redirect");
@@ -385,20 +395,20 @@ public class TestDefaultRedirectStrategy {
         final HttpContext context1 = new BasicHttpContext();
         final HttpUriRequest redirect1 = redirectStrategy.getRedirect(
                 new HttpTrace("http://localhost/"), response, context1);
-        Assert.assertEquals("TRACE", redirect1.getMethod());
+        Assertions.assertEquals("TRACE", redirect1.getMethod());
         final HttpContext context2 = new BasicHttpContext();
         final HttpPost httppost = new HttpPost("http://localhost/");
         final HttpEntity entity = new BasicHttpEntity();
         httppost.setEntity(entity);
         final HttpUriRequest redirect2 = redirectStrategy.getRedirect(
                 httppost, response, context2);
-        Assert.assertEquals("POST", redirect2.getMethod());
-        Assert.assertTrue(redirect2 instanceof HttpEntityEnclosingRequest);
-        Assert.assertSame(entity, ((HttpEntityEnclosingRequest) redirect2).getEntity());
+        Assertions.assertEquals("POST", redirect2.getMethod());
+        Assertions.assertTrue(redirect2 instanceof HttpEntityEnclosingRequest);
+        Assertions.assertSame(entity, ((HttpEntityEnclosingRequest) redirect2).getEntity());
     }
 
     @Test
-    public void testGetRedirectRequestForPermanentRedirect() throws Exception {
+    void testGetRedirectRequestForPermanentRedirect() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 DefaultRedirectStrategy.SC_PERMANENT_REDIRECT, "Permanent Redirect");
@@ -406,33 +416,35 @@ public class TestDefaultRedirectStrategy {
         final HttpContext context1 = new BasicHttpContext();
         final HttpUriRequest redirect1 = redirectStrategy.getRedirect(
                 new HttpTrace("http://localhost/"), response, context1);
-        Assert.assertEquals("TRACE", redirect1.getMethod());
+        Assertions.assertEquals("TRACE", redirect1.getMethod());
         final HttpContext context2 = new BasicHttpContext();
         final HttpPost httppost = new HttpPost("http://localhost/");
         final HttpEntity entity = new BasicHttpEntity();
         httppost.setEntity(entity);
         final HttpUriRequest redirect2 = redirectStrategy.getRedirect(
                 httppost, response, context2);
-        Assert.assertEquals("POST", redirect2.getMethod());
-        Assert.assertTrue(redirect2 instanceof HttpEntityEnclosingRequest);
-        Assert.assertSame(entity, ((HttpEntityEnclosingRequest) redirect2).getEntity());
-    }
-
-    @Test(expected=ProtocolException.class)
-    public void testCreateLocationURIInvalid() throws Exception {
-        final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
-        redirectStrategy.createLocationURI(":::::::");
+        Assertions.assertEquals("POST", redirect2.getMethod());
+        Assertions.assertTrue(redirect2 instanceof HttpEntityEnclosingRequest);
+        Assertions.assertSame(entity, ((HttpEntityEnclosingRequest) redirect2).getEntity());
     }
 
     @Test
-    public void testWithoutNormalize() throws Exception {
+    void testCreateLocationURIInvalid() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
+            redirectStrategy.createLocationURI(":::::::");
+        });
+    }
+
+    @Test
+    void testWithoutNormalize() throws Exception {
         final DefaultRedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
             HttpStatus.SC_TEMPORARY_REDIRECT, "Temporary Redirect");
         response.addHeader("Location", "http://somewhere.com//foo");
         final HttpClientContext context1 = new HttpClientContext(new BasicHttpContext());
         context1.setRequestConfig(RequestConfig.custom().setNormalizeUri(false).build());
-        Assert.assertEquals("http://somewhere.com//foo", redirectStrategy.getRedirect(
+        Assertions.assertEquals("http://somewhere.com//foo", redirectStrategy.getRedirect(
             new HttpGet("http://localhost/stuff"), response, context1).getURI().toASCIIString());
     }
 }

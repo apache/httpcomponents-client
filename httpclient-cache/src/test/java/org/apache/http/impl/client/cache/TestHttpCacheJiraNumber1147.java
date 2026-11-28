@@ -49,13 +49,13 @@ import org.apache.http.client.utils.DateUtils;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.impl.execchain.ClientExecChain;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 
-public class TestHttpCacheJiraNumber1147 {
+class TestHttpCacheJiraNumber1147 {
 
     private File cacheDir;
 
@@ -70,8 +70,8 @@ public class TestHttpCacheJiraNumber1147 {
         }
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         cacheDir = File.createTempFile("cachedir", "");
         if (cacheDir.exists()) {
             cacheDir.delete();
@@ -79,13 +79,13 @@ public class TestHttpCacheJiraNumber1147 {
         cacheDir.mkdir();
     }
 
-    @After
-    public void cleanUp() {
+    @AfterEach
+    void cleanUp() {
         removeCache();
     }
 
     @Test
-    public void testIssue1147() throws Exception {
+    void testIssue1147() throws Exception {
         final CacheConfig cacheConfig = CacheConfig.custom()
             .setSharedCache(true)
             .setMaxObjectSize(262144) //256kb
@@ -122,7 +122,7 @@ public class TestHttpCacheJiraNumber1147 {
         final ClientExecChain t = createCachingExecChain(backend, cache, cacheConfig);
 
         final HttpResponse response1 = t.execute(route, get, context, null);
-        Assert.assertEquals(200, response1.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, response1.getStatusLine().getStatusCode());
         IOUtils.consume(response1.getEntity());
 
         verify(backend).execute(
@@ -141,7 +141,7 @@ public class TestHttpCacheJiraNumber1147 {
                 (HttpExecutionAware) Matchers.isNull())).thenReturn(Proxies.enhanceResponse(response));
 
         final HttpResponse response2 = t.execute(route, get, context, null);
-        Assert.assertEquals(200, response2.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, response2.getStatusLine().getStatusCode());
         IOUtils.consume(response2.getEntity());
 
         verify(backend).execute(

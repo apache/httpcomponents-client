@@ -36,32 +36,32 @@ import java.util.List;
 
 import org.apache.http.cookie.Cookie;
 import org.apache.http.impl.cookie.BasicClientCookie;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link BasicCookieStore}.
  */
-public class TestBasicCookieStore {
+class TestBasicCookieStore {
 
     @Test
-    public void testBasics() throws Exception {
+    void testBasics() throws Exception {
         final BasicCookieStore store = new BasicCookieStore();
         store.addCookie(new BasicClientCookie("name1", "value1"));
         store.addCookies(new BasicClientCookie[] {new BasicClientCookie("name2", "value2")});
         List<Cookie> list = store.getCookies();
-        Assert.assertNotNull(list);
-        Assert.assertEquals(2, list.size());
-        Assert.assertEquals("name1", list.get(0).getName());
-        Assert.assertEquals("name2", list.get(1).getName());
+        Assertions.assertNotNull(list);
+        Assertions.assertEquals(2, list.size());
+        Assertions.assertEquals("name1", list.get(0).getName());
+        Assertions.assertEquals("name2", list.get(1).getName());
         store.clear();
         list = store.getCookies();
-        Assert.assertNotNull(list);
-        Assert.assertEquals(0, list.size());
+        Assertions.assertNotNull(list);
+        Assertions.assertEquals(0, list.size());
     }
 
     @Test
-    public void testExpiredCookie() throws Exception {
+    void testExpiredCookie() throws Exception {
         final BasicCookieStore store = new BasicCookieStore();
         final BasicClientCookie cookie = new BasicClientCookie("name1", "value1");
 
@@ -70,12 +70,12 @@ public class TestBasicCookieStore {
         cookie.setExpiryDate(c.getTime());
         store.addCookie(cookie);
         final List<Cookie> l = store.getCookies();
-        Assert.assertNotNull(l);
-        Assert.assertEquals(0, l.size());
+        Assertions.assertNotNull(l);
+        Assertions.assertEquals(0, l.size());
     }
 
     @Test
-    public void testSerialization() throws Exception {
+    void testSerialization() throws Exception {
         final BasicCookieStore orig = new BasicCookieStore();
         orig.addCookie(new BasicClientCookie("name1", "value1"));
         orig.addCookie(new BasicClientCookie("name2", "value2"));
@@ -89,12 +89,12 @@ public class TestBasicCookieStore {
         final BasicCookieStore clone = (BasicCookieStore) inStream.readObject();
         final List<Cookie> expected = orig.getCookies();
         final List<Cookie> clones = clone.getCookies();
-        Assert.assertNotNull(expected);
-        Assert.assertNotNull(clones);
-        Assert.assertEquals(expected.size(), clones.size());
+        Assertions.assertNotNull(expected);
+        Assertions.assertNotNull(clones);
+        Assertions.assertEquals(expected.size(), clones.size());
         for (int i = 0; i < expected.size(); i++) {
-            Assert.assertEquals(expected.get(i).getName(), clones.get(i).getName());
-            Assert.assertEquals(expected.get(i).getValue(), clones.get(i).getValue());
+            Assertions.assertEquals(expected.get(i).getName(), clones.get(i).getName());
+            Assertions.assertEquals(expected.get(i).getValue(), clones.get(i).getValue());
         }
     }
 

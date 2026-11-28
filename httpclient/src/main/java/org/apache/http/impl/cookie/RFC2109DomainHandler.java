@@ -119,7 +119,7 @@ public class RFC2109DomainHandler implements CommonCookieAttributeHandler {
         if (domain == null) {
             return false;
         }
-        return host.equals(domain) || (domain.startsWith(".") && host.endsWith(domain));
+        return host.equals(domain) || domain.startsWith(".") && host.endsWith(domain);
     }
 
     @Override

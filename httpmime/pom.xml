@@ -46,8 +46,8 @@
       <scope>compile</scope>
     </dependency>
     <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -112,7 +112,7 @@
         <configuration>
           <!-- reduce console output. Can override with -Dquiet=false -->
           <quiet>true</quiet>
-          <source>${maven.compiler.source}</source>
+          <release>8</release>
           <links>
             <link>http://docs.oracle.com/javase/6/docs/api/</link>
             <link>https://hc.apache.org/httpcomponents-core-4.4.x/current/httpcore/apidocs/</link>

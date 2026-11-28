@@ -147,7 +147,7 @@ public class DefaultHttpRequestRetryHandler implements HttpRequestRetryHandler {
         final HttpClientContext clientContext = HttpClientContext.adapt(context);
         final HttpRequest request = clientContext.getRequest();
 
-        if(requestIsAborted(request)){
+        if (requestIsAborted(request)) {
             return false;
         }
 
@@ -198,7 +198,7 @@ public class DefaultHttpRequestRetryHandler implements HttpRequestRetryHandler {
         if (request instanceof RequestWrapper) { // does not forward request to original
             req = ((RequestWrapper) request).getOriginal();
         }
-        return (req instanceof HttpUriRequest && ((HttpUriRequest)req).isAborted());
+        return req instanceof HttpUriRequest && ((HttpUriRequest)req).isAborted();
     }
 
 }

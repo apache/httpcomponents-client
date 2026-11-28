@@ -57,20 +57,19 @@ import org.apache.http.localserver.SSLTestContexts;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.ssl.SSLContexts;
-import org.hamcrest.CoreMatchers;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link SSLConnectionSocketFactory}.
  */
-public class TestSSLSocketFactory {
+class TestSSLSocketFactory {
 
     private HttpServer server;
 
-    @After
-    public void shutDown() throws Exception {
+    @AfterEach
+    void shutDown() throws Exception {
         if (this.server != null) {
             this.server.shutdown(10, TimeUnit.SECONDS);
         }
@@ -93,7 +92,7 @@ public class TestSSLSocketFactory {
     }
 
     @Test
-    public void testBasicSSL() throws Exception {
+    void testBasicSSL() throws Exception {
         // @formatter:off
         this.server = ServerBootstrap.bootstrap()
                 .setServerInfo(LocalServerTestBase.ORIGIN)
@@ -114,15 +113,15 @@ public class TestSSLSocketFactory {
         try {
             final SSLSession sslsession = sslSocket.getSession();
 
-            Assert.assertNotNull(sslsession);
-            Assert.assertTrue(hostVerifier.isFired());
+            Assertions.assertNotNull(sslsession);
+            Assertions.assertTrue(hostVerifier.isFired());
         } finally {
             sslSocket.close();
         }
     }
 
     @Test
-    public void testBasicDefaultHostnameVerifier() throws Exception {
+    void testBasicDefaultHostnameVerifier() throws Exception {
         // @formatter:off
         this.server = ServerBootstrap.bootstrap()
                 .setServerInfo(LocalServerTestBase.ORIGIN)
@@ -142,14 +141,14 @@ public class TestSSLSocketFactory {
         try {
             final SSLSession sslsession = sslSocket.getSession();
 
-            Assert.assertNotNull(sslsession);
+            Assertions.assertNotNull(sslsession);
         } finally {
             sslSocket.close();
         }
     }
 
     @Test
-    public void testClientAuthSSL() throws Exception {
+    void testClientAuthSSL() throws Exception {
         // @formatter:off
         this.server = ServerBootstrap.bootstrap()
                 .setServerInfo(LocalServerTestBase.ORIGIN)
@@ -170,79 +169,83 @@ public class TestSSLSocketFactory {
         try {
             final SSLSession sslsession = sslSocket.getSession();
 
-            Assert.assertNotNull(sslsession);
-            Assert.assertTrue(hostVerifier.isFired());
+            Assertions.assertNotNull(sslsession);
+            Assertions.assertTrue(hostVerifier.isFired());
         } finally {
             sslSocket.close();
         }
-    }
-
-    @Test(expected = IOException.class)
-    public void testClientAuthSSLFailure() throws Exception {
-        // @formatter:off
-        this.server = ServerBootstrap.bootstrap()
-                .setServerInfo(LocalServerTestBase.ORIGIN)
-                .setSslContext(SSLTestContexts.createServerSSLContext())
-                .setSslSetupHandler(new SSLServerSetupHandler() {
-
-                    @Override
-                    public void initialize(final SSLServerSocket socket) throws SSLException {
-                        socket.setNeedClientAuth(true);
-                    }
-
-                })
-                .create();
-        // @formatter:on
-        this.server.start();
-
-        final HttpContext context = new BasicHttpContext();
-        final TestX509HostnameVerifier hostVerifier = new TestX509HostnameVerifier();
-        final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(
-                SSLTestContexts.createClientSSLContext(), hostVerifier);
-        final Socket socket = socketFactory.createSocket(context);
-        final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
-        final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
-        final SSLSocket sslSocket = (SSLSocket) socketFactory.connectSocket(0, socket, target, remoteAddress, null,
-                context);
-        try {
-            final InputStream inputStream = sslSocket.getInputStream();
-            Assert.assertEquals(-1, inputStream.read());
-
-            final SSLSession sslsession = sslSocket.getSession();
-            Assert.assertNotNull(sslsession);
-            Assert.assertTrue(hostVerifier.isFired());
-        } finally {
-            sslSocket.close();
-        }
-    }
-
-    @Test(expected = SSLException.class)
-    public void testSSLTrustVerification() throws Exception {
-        // @formatter:off
-        this.server = ServerBootstrap.bootstrap()
-                .setServerInfo(LocalServerTestBase.ORIGIN)
-                .setSslContext(SSLTestContexts.createServerSSLContext())
-                .create();
-        // @formatter:on
-        this.server.start();
-
-        final HttpContext context = new BasicHttpContext();
-        // Use default SSL context
-        final SSLContext defaultsslcontext = SSLContexts.createDefault();
-
-        final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(defaultsslcontext,
-                NoopHostnameVerifier.INSTANCE);
-
-        final Socket socket = socketFactory.createSocket(context);
-        final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
-        final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
-        final SSLSocket sslSocket = (SSLSocket) socketFactory.connectSocket(0, socket, target, remoteAddress, null,
-                context);
-        sslSocket.close();
     }
 
     @Test
-    public void testSSLTrustVerificationOverrideWithCustsom() throws Exception {
+    void testClientAuthSSLFailure() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            // @formatter:off
+            this.server = ServerBootstrap.bootstrap()
+                    .setServerInfo(LocalServerTestBase.ORIGIN)
+                    .setSslContext(SSLTestContexts.createServerSSLContext())
+                    .setSslSetupHandler(new SSLServerSetupHandler() {
+
+                        @Override
+                        public void initialize(final SSLServerSocket socket) throws SSLException {
+                            socket.setNeedClientAuth(true);
+                        }
+
+                    })
+                    .create();
+            // @formatter:on
+            this.server.start();
+
+            final HttpContext context = new BasicHttpContext();
+            final TestX509HostnameVerifier hostVerifier = new TestX509HostnameVerifier();
+            final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(
+                    SSLTestContexts.createClientSSLContext(), hostVerifier);
+            final Socket socket = socketFactory.createSocket(context);
+            final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
+            final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
+            final SSLSocket sslSocket = (SSLSocket) socketFactory.connectSocket(0, socket, target, remoteAddress, null,
+                    context);
+            try {
+                final InputStream inputStream = sslSocket.getInputStream();
+                Assertions.assertEquals(-1, inputStream.read());
+
+                final SSLSession sslsession = sslSocket.getSession();
+                Assertions.assertNotNull(sslsession);
+                Assertions.assertTrue(hostVerifier.isFired());
+            } finally {
+                sslSocket.close();
+            }
+        });
+    }
+
+    @Test
+    void testSSLTrustVerification() throws Exception {
+        Assertions.assertThrows(SSLException.class, () -> {
+            // @formatter:off
+            this.server = ServerBootstrap.bootstrap()
+                    .setServerInfo(LocalServerTestBase.ORIGIN)
+                    .setSslContext(SSLTestContexts.createServerSSLContext())
+                    .create();
+            // @formatter:on
+            this.server.start();
+
+            final HttpContext context = new BasicHttpContext();
+            // Use default SSL context
+            final SSLContext defaultsslcontext = SSLContexts.createDefault();
+
+            final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(defaultsslcontext,
+                    NoopHostnameVerifier.INSTANCE);
+
+            final Socket socket = socketFactory.createSocket(context);
+            final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
+            final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
+            final SSLSocket sslSocket = (SSLSocket) socketFactory.connectSocket(0, socket, target, remoteAddress, null,
+                    context);
+            sslSocket.close();
+        });
+    }
+
+    @Test
+    void testSSLTrustVerificationOverrideWithCustsom() throws Exception {
         final TrustStrategy trustStrategy = new TrustStrategy() {
 
             @Override
@@ -255,12 +258,12 @@ public class TestSSLSocketFactory {
     }
 
     @Test
-    public void testSSLTrustVerificationOverrideWithTrustSelfSignedStrategy() throws Exception {
+    void testSSLTrustVerificationOverrideWithTrustSelfSignedStrategy() throws Exception {
         testSSLTrustVerificationOverride(TrustSelfSignedStrategy.INSTANCE);
     }
 
     @Test
-    public void testSSLTrustVerificationOverrideWithTrustAllStrategy() throws Exception {
+    void testSSLTrustVerificationOverrideWithTrustAllStrategy() throws Exception {
         testSSLTrustVerificationOverride(TrustAllStrategy.INSTANCE);
     }
 
@@ -293,7 +296,7 @@ public class TestSSLSocketFactory {
     }
 
     @Test
-    public void testTLSOnly() throws Exception {
+    void testTLSOnly() throws Exception {
         // @formatter:off
         this.server = ServerBootstrap.bootstrap()
                 .setServerInfo(LocalServerTestBase.ORIGIN)
@@ -327,42 +330,44 @@ public class TestSSLSocketFactory {
                 context);
         try {
             final SSLSession sslsession = sslSocket.getSession();
-            Assert.assertNotNull(sslsession);
-            Assert.assertTrue(sslsession.getProtocol().startsWith("TLS"));
+            Assertions.assertNotNull(sslsession);
+            Assertions.assertTrue(sslsession.getProtocol().startsWith("TLS"));
         } finally {
             sslSocket.close();
         }
     }
 
-    @Test(expected = IOException.class)
-    public void testSSLDisabledByDefault() throws Exception {
-        // @formatter:off
-        this.server = ServerBootstrap.bootstrap()
-                .setServerInfo(LocalServerTestBase.ORIGIN)
-                .setSslContext(SSLTestContexts.createServerSSLContext())
-                .setSslSetupHandler(new SSLServerSetupHandler() {
+    @Test
+    void testSSLDisabledByDefault() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            // @formatter:off
+            this.server = ServerBootstrap.bootstrap()
+                    .setServerInfo(LocalServerTestBase.ORIGIN)
+                    .setSslContext(SSLTestContexts.createServerSSLContext())
+                    .setSslSetupHandler(new SSLServerSetupHandler() {
 
-                    @Override
-                    public void initialize(final SSLServerSocket socket) throws SSLException {
-                        socket.setEnabledProtocols(new String[] {"SSLv3"});
-                    }
+                        @Override
+                        public void initialize(final SSLServerSocket socket) throws SSLException {
+                            socket.setEnabledProtocols(new String[] {"SSLv3"});
+                        }
 
-                })
-                .create();
-        // @formatter:on
-        this.server.start();
+                    })
+                    .create();
+            // @formatter:on
+            this.server.start();
 
-        final HttpContext context = new BasicHttpContext();
-        final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(
-                SSLTestContexts.createClientSSLContext());
-        final Socket socket = socketFactory.createSocket(context);
-        final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
-        final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
-        socketFactory.connectSocket(0, socket, target, remoteAddress, null, context);
+            final HttpContext context = new BasicHttpContext();
+            final SSLConnectionSocketFactory socketFactory = new SSLConnectionSocketFactory(
+                    SSLTestContexts.createClientSSLContext());
+            final Socket socket = socketFactory.createSocket(context);
+            final InetSocketAddress remoteAddress = new InetSocketAddress("localhost", this.server.getLocalPort());
+            final HttpHost target = new HttpHost("localhost", this.server.getLocalPort(), "https");
+            socketFactory.connectSocket(0, socket, target, remoteAddress, null, context);
+        });
     }
 
     @Test
-    public void testSSLTimeout() throws Exception {
+    void testSSLTimeout() throws Exception {
         // @formatter:off
         this.server = ServerBootstrap.bootstrap()
                 .setServerInfo(LocalServerTestBase.ORIGIN)
@@ -382,17 +387,17 @@ public class TestSSLSocketFactory {
         try {
             sslSocket.setSoTimeout(1);
             inputStream.read();
-            Assert.fail("SocketTimeoutException expected");
-        } catch (final SocketTimeoutException ex){
-            Assert.assertThat(sslSocket.isClosed(), CoreMatchers.equalTo(false));
-            Assert.assertThat(socket.isClosed(), CoreMatchers.equalTo(false));
+            Assertions.fail("SocketTimeoutException expected");
+        } catch (final SocketTimeoutException ex) {
+            Assertions.assertFalse(sslSocket.isClosed());
+            Assertions.assertFalse(socket.isClosed());
         } finally {
             inputStream.close();
         }
     }
 
     @Test
-    public void testStrongCipherSuites() {
+    void testStrongCipherSuites() {
         final String[] strongCipherSuites = {
                 "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
                 "TLS_RSA_WITH_AES_256_CBC_SHA256",
@@ -402,12 +407,12 @@ public class TestSSLSocketFactory {
                 "TLS_RSA_WITH_AES_256_GCM_SHA384"
         };
         for (final String cipherSuite : strongCipherSuites) {
-            Assert.assertFalse(SSLConnectionSocketFactory.isWeakCipherSuite(cipherSuite));
+            Assertions.assertFalse(SSLConnectionSocketFactory.isWeakCipherSuite(cipherSuite));
         }
     }
 
     @Test
-    public void testWeakCiphersDisabledByDefault() {
+    void testWeakCiphersDisabledByDefault() {
         final String[] weakCiphersSuites = {
                 "SSL_RSA_WITH_RC4_128_SHA",
                 "SSL_RSA_WITH_3DES_EDE_CBC_SHA",
@@ -426,12 +431,12 @@ public class TestSSLSocketFactory {
                 "SSL_RSA_EXPORT_WITH_RC2_CBC_40_MD5"
         };
         for (final String cipherSuite : weakCiphersSuites) {
-            Assert.assertTrue(SSLConnectionSocketFactory.isWeakCipherSuite(cipherSuite));
+            Assertions.assertTrue(SSLConnectionSocketFactory.isWeakCipherSuite(cipherSuite));
             try {
                 testWeakCipherDisabledByDefault(cipherSuite);
-                Assert.fail("IOException expected");
+                Assertions.fail("IOException expected");
             } catch (final Exception e) {
-                Assert.assertTrue(e instanceof IOException || e instanceof IllegalArgumentException);
+                Assertions.assertTrue(e instanceof IOException || e instanceof IllegalArgumentException);
             }
         }
     }

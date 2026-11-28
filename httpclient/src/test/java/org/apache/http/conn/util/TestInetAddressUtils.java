@@ -27,74 +27,74 @@
 
 package org.apache.http.conn.util;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for InetAddressUtils.
  */
-public class TestInetAddressUtils {
+class TestInetAddressUtils {
 
     @Test
-    public void testValidIPv4Address() {
-        Assert.assertTrue(InetAddressUtils.isIPv4Address("127.0.0.1"));
-        Assert.assertTrue(InetAddressUtils.isIPv4Address("192.168.0.0"));
-        Assert.assertTrue(InetAddressUtils.isIPv4Address("255.255.255.255"));
+    void testValidIPv4Address() {
+        Assertions.assertTrue(InetAddressUtils.isIPv4Address("127.0.0.1"));
+        Assertions.assertTrue(InetAddressUtils.isIPv4Address("192.168.0.0"));
+        Assertions.assertTrue(InetAddressUtils.isIPv4Address("255.255.255.255"));
     }
 
     @Test
-    public void testInvalidIPv4Address() {
-        Assert.assertFalse(InetAddressUtils.isIPv4Address(" 127.0.0.1 "));  // Blanks not allowed
-        Assert.assertFalse(InetAddressUtils.isIPv4Address("g.ar.ba.ge"));
-        Assert.assertFalse(InetAddressUtils.isIPv4Address("192.168.0"));
-        Assert.assertFalse(InetAddressUtils.isIPv4Address("256.255.255.255"));
-        Assert.assertFalse(InetAddressUtils.isIPv4Address("0.168.0.0"));    //IP address that starts with zero not allowed
+    void testInvalidIPv4Address() {
+        Assertions.assertFalse(InetAddressUtils.isIPv4Address(" 127.0.0.1 "));  // Blanks not allowed
+        Assertions.assertFalse(InetAddressUtils.isIPv4Address("g.ar.ba.ge"));
+        Assertions.assertFalse(InetAddressUtils.isIPv4Address("192.168.0"));
+        Assertions.assertFalse(InetAddressUtils.isIPv4Address("256.255.255.255"));
+        Assertions.assertFalse(InetAddressUtils.isIPv4Address("0.168.0.0"));    //IP address that starts with zero not allowed
     }
 
     @Test
-    public void testValidIPv6Address() {
-        Assert.assertTrue(InetAddressUtils.isIPv6StdAddress("2001:0db8:0000:0000:0000:0000:1428:57ab"));
-        Assert.assertTrue(InetAddressUtils.isIPv6StdAddress("2001:db8:0:0:0:0:1428:57ab"));
-        Assert.assertTrue(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:0"));
-        Assert.assertTrue(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:1"));
-        Assert.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:0db8:0:0::1428:57ab"));
-        Assert.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:0db8::1428:57ab"));
-        Assert.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:db8::1428:57ab"));
-        Assert.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("::1"));
-        Assert.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("::")); // http://tools.ietf.org/html/rfc4291#section-2.2
+    void testValidIPv6Address() {
+        Assertions.assertTrue(InetAddressUtils.isIPv6StdAddress("2001:0db8:0000:0000:0000:0000:1428:57ab"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6StdAddress("2001:db8:0:0:0:0:1428:57ab"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:0"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:1"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:0db8:0:0::1428:57ab"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:0db8::1428:57ab"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("2001:db8::1428:57ab"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("::1"));
+        Assertions.assertTrue(InetAddressUtils.isIPv6HexCompressedAddress("::")); // http://tools.ietf.org/html/rfc4291#section-2.2
     }
 
     @Test
-    public void testInvalidIPv6Address() {
-        Assert.assertFalse(InetAddressUtils.isIPv6Address("2001:0db8:0000:garb:age0:0000:1428:57ab"));
-        Assert.assertFalse(InetAddressUtils.isIPv6Address("2001:0gb8:0000:0000:0000:0000:1428:57ab"));
-        Assert.assertFalse(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:0:0")); // Too many
-        Assert.assertFalse(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0")); // Too few
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress(":1"));
-        Assert.assertFalse(InetAddressUtils.isIPv6Address("2001:0db8::0000::57ab")); // Cannot have two contractions
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2:3:4:5:6:7::9")); // too many fields before ::
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1::3:4:5:6:7:8:9")); // too many fields after ::
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("::3:4:5:6:7:8:9")); // too many fields after ::
-        Assert.assertFalse(InetAddressUtils.isIPv6Address("")); // empty
+    void testInvalidIPv6Address() {
+        Assertions.assertFalse(InetAddressUtils.isIPv6Address("2001:0db8:0000:garb:age0:0000:1428:57ab"));
+        Assertions.assertFalse(InetAddressUtils.isIPv6Address("2001:0gb8:0000:0000:0000:0000:1428:57ab"));
+        Assertions.assertFalse(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0:0:0")); // Too many
+        Assertions.assertFalse(InetAddressUtils.isIPv6StdAddress("0:0:0:0:0:0:0")); // Too few
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress(":1"));
+        Assertions.assertFalse(InetAddressUtils.isIPv6Address("2001:0db8::0000::57ab")); // Cannot have two contractions
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2:3:4:5:6:7::9")); // too many fields before ::
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1::3:4:5:6:7:8:9")); // too many fields after ::
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("::3:4:5:6:7:8:9")); // too many fields after ::
+        Assertions.assertFalse(InetAddressUtils.isIPv6Address("")); // empty
     }
 
     @Test
     // Test HTTPCLIENT-1319
-    public void testInvalidIPv6AddressIncorrectGroupCount() {
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2::4:5:6:7:8:9")); // too many fields in total
-        Assert.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2:3:4:5:6::8:9")); // too many fields in total
+    void testInvalidIPv6AddressIncorrectGroupCount() {
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2::4:5:6:7:8:9")); // too many fields in total
+        Assertions.assertFalse(InetAddressUtils.isIPv6HexCompressedAddress("1:2:3:4:5:6::8:9")); // too many fields in total
     }
 
     @Test
-    public void testValidIPv4MappedIPv6Address() {
-        Assert.assertTrue(InetAddressUtils.isIPv4MappedIPv64Address("::FFFF:1.2.3.4"));
-        Assert.assertTrue(InetAddressUtils.isIPv4MappedIPv64Address("::ffff:255.255.255.255"));
+    void testValidIPv4MappedIPv6Address() {
+        Assertions.assertTrue(InetAddressUtils.isIPv4MappedIPv64Address("::FFFF:1.2.3.4"));
+        Assertions.assertTrue(InetAddressUtils.isIPv4MappedIPv64Address("::ffff:255.255.255.255"));
     }
 
     @Test
-    public void testInValidIPv4MappedIPv6Address() {
-        Assert.assertFalse(InetAddressUtils.isIPv4MappedIPv64Address("2001:0db8:0000:0000:0000:0000:1428:57ab"));
-        Assert.assertFalse(InetAddressUtils.isIPv4MappedIPv64Address("::ffff:1:2:3:4"));
+    void testInValidIPv4MappedIPv6Address() {
+        Assertions.assertFalse(InetAddressUtils.isIPv4MappedIPv64Address("2001:0db8:0000:0000:0000:0000:1428:57ab"));
+        Assertions.assertFalse(InetAddressUtils.isIPv4MappedIPv64Address("::ffff:1:2:3:4"));
     }
 
 }

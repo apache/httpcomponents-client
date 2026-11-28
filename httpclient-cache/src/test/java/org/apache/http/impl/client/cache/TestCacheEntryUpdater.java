@@ -26,9 +26,9 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.util.Date;
@@ -41,10 +41,10 @@ import org.apache.http.client.cache.HttpCacheEntry;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestCacheEntryUpdater {
+class TestCacheEntryUpdater {
 
     private Date requestDate;
     private Date responseDate;
@@ -58,8 +58,8 @@ public class TestCacheEntryUpdater {
     private Date tenSecondsAgo;
     private HttpResponse response;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         requestDate = new Date(System.currentTimeMillis() - 1000);
         responseDate = new Date();
 
@@ -76,7 +76,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testUpdateCacheEntryReturnsDifferentEntryInstance()
+    void testUpdateCacheEntryReturnsDifferentEntryInstance()
             throws IOException {
         entry = HttpTestUtils.makeCacheEntry();
         final HttpCacheEntry newEntry = impl.updateCacheEntry(null, entry,
@@ -85,7 +85,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testHeadersAreMergedCorrectly() throws IOException {
+    void testHeadersAreMergedCorrectly() throws IOException {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(responseDate)),
                 new BasicHeader("ETag", "\"etag\"")};
@@ -103,7 +103,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testNewerHeadersReplaceExistingHeaders() throws IOException {
+    void testNewerHeadersReplaceExistingHeaders() throws IOException {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(requestDate)),
                 new BasicHeader("Cache-Control", "private"),
@@ -129,7 +129,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testNewHeadersAreAddedByMerge() throws IOException {
+    void testNewHeadersAreAddedByMerge() throws IOException {
 
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(requestDate)),
@@ -153,7 +153,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void oldHeadersRetainedIfResponseOlderThanEntry()
+    void oldHeadersRetainedIfResponseOlderThanEntry()
             throws Exception {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(oneSecondAgo)),
@@ -170,7 +170,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testUpdatedEntryHasLatestRequestAndResponseDates()
+    void testUpdatedEntryHasLatestRequestAndResponseDates()
             throws IOException {
         entry = HttpTestUtils.makeCacheEntry(tenSecondsAgo, eightSecondsAgo);
         final HttpCacheEntry updated = impl.updateCacheEntry(null, entry,
@@ -181,7 +181,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void entry1xxWarningsAreRemovedOnUpdate() throws Exception {
+    void entry1xxWarningsAreRemovedOnUpdate() throws Exception {
         final Header[] headers = {
                 new BasicHeader("Warning", "110 fred \"Response is stale\""),
                 new BasicHeader("ETag", "\"old\""),
@@ -197,7 +197,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void entryWithMalformedDateIsStillUpdated() throws Exception {
+    void entryWithMalformedDateIsStillUpdated() throws Exception {
         final Header[] headers = {
                 new BasicHeader("ETag", "\"old\""),
                 new BasicHeader("Date", "bad-date")
@@ -212,7 +212,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void entryIsStillUpdatedByResponseWithMalformedDate() throws Exception {
+    void entryIsStillUpdatedByResponseWithMalformedDate() throws Exception {
         final Header[] headers = {
                 new BasicHeader("ETag", "\"old\""),
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo))
@@ -227,7 +227,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void cannotUpdateFromANon304OriginResponse() throws Exception {
+    void cannotUpdateFromANon304OriginResponse() throws Exception {
         entry = HttpTestUtils.makeCacheEntry();
         response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_OK, "OK");
@@ -240,7 +240,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testContentEncodingHeaderIsNotUpdatedByMerge() throws IOException {
+    void testContentEncodingHeaderIsNotUpdatedByMerge() throws IOException {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(requestDate)),
                 new BasicHeader("ETag", "\"etag\""),
@@ -261,7 +261,7 @@ public class TestCacheEntryUpdater {
     }
 
     @Test
-    public void testContentLengthIsNotAddedWhenTransferEncodingIsPresent() throws IOException {
+    void testContentLengthIsNotAddedWhenTransferEncodingIsPresent() throws IOException {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(requestDate)),
                 new BasicHeader("ETag", "\"etag\""),

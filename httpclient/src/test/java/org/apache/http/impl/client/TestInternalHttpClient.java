@@ -46,9 +46,9 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.conn.routing.HttpRoutePlanner;
 import org.apache.http.cookie.CookieSpecProvider;
 import org.apache.http.impl.execchain.ClientExecChain;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
@@ -56,7 +56,7 @@ import org.mockito.Mockito;
  *  Simple tests for {@link InternalHttpClient}.
  */
 @SuppressWarnings({"static-access"}) // test code
-public class TestInternalHttpClient {
+class TestInternalHttpClient {
 
     private ClientExecChain execChain;
     private HttpClientConnectionManager connManager;
@@ -72,8 +72,8 @@ public class TestInternalHttpClient {
     private InternalHttpClient client;
 
     @SuppressWarnings("unchecked")
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         execChain = Mockito.mock(ClientExecChain.class);
         connManager = Mockito.mock(HttpClientConnectionManager.class);
         routePlanner = Mockito.mock(HttpRoutePlanner.class);
@@ -92,7 +92,7 @@ public class TestInternalHttpClient {
     }
 
     @Test
-    public void testExecute() throws Exception {
+    void testExecute() throws Exception {
         final HttpGet httpget = new HttpGet("http://somehost/stuff");
         final HttpRoute route = new HttpRoute(new HttpHost("somehost", 80));
 
@@ -104,8 +104,8 @@ public class TestInternalHttpClient {
 
         client.execute(httpget);
 
-        Assert.assertNotNull(argcap.getValue());
-        Assert.assertSame(httpget, argcap.getValue().getOriginal());
+        Assertions.assertNotNull(argcap.getValue());
+        Assertions.assertSame(httpget, argcap.getValue().getOriginal());
 
         Mockito.verify(execChain).execute(
                 Mockito.same(route),
@@ -114,39 +114,41 @@ public class TestInternalHttpClient {
                 Mockito.same(httpget));
     }
 
-    @Test(expected=ClientProtocolException.class)
-    public void testExecuteHttpException() throws Exception {
-        final HttpGet httpget = new HttpGet("http://somehost/stuff");
-        final HttpRoute route = new HttpRoute(new HttpHost("somehost", 80));
+    @Test
+    void testExecuteHttpException() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            final HttpGet httpget = new HttpGet("http://somehost/stuff");
+            final HttpRoute route = new HttpRoute(new HttpHost("somehost", 80));
 
-        Mockito.when(routePlanner.determineRoute(
-                Mockito.eq(new HttpHost("somehost")),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(route);
-        Mockito.when(execChain.execute(
-                Mockito.same(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.same(httpget))).thenThrow(new HttpException());
+            Mockito.when(routePlanner.determineRoute(
+                    Mockito.eq(new HttpHost("somehost")),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(route);
+            Mockito.when(execChain.execute(
+                    Mockito.same(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.same(httpget))).thenThrow(new HttpException());
 
-        client.execute(httpget);
+            client.execute(httpget);
+        });
     }
 
     @Test
-    public void testExecuteDefaultContext() throws Exception {
+    void testExecuteDefaultContext() throws Exception {
         final HttpGet httpget = new HttpGet("http://somehost/stuff");
         final HttpClientContext context = HttpClientContext.create();
         client.execute(httpget, context);
 
-        Assert.assertSame(cookieSpecRegistry, context.getCookieSpecRegistry());
-        Assert.assertSame(authSchemeRegistry, context.getAuthSchemeRegistry());
-        Assert.assertSame(cookieStore, context.getCookieStore());
-        Assert.assertSame(credentialsProvider, context.getCredentialsProvider());
-        Assert.assertSame(defaultConfig, context.getRequestConfig());
+        Assertions.assertSame(cookieSpecRegistry, context.getCookieSpecRegistry());
+        Assertions.assertSame(authSchemeRegistry, context.getAuthSchemeRegistry());
+        Assertions.assertSame(cookieStore, context.getCookieStore());
+        Assertions.assertSame(credentialsProvider, context.getCredentialsProvider());
+        Assertions.assertSame(defaultConfig, context.getRequestConfig());
     }
 
     @Test
-    public void testExecuteRequestConfig() throws Exception {
+    void testExecuteRequestConfig() throws Exception {
         final HttpGet httpget = new HttpGet("http://somehost/stuff");
 
         final RequestConfig config = RequestConfig.custom().build();
@@ -154,12 +156,12 @@ public class TestInternalHttpClient {
         final HttpClientContext context = HttpClientContext.create();
         client.execute(httpget, context);
 
-        Assert.assertSame(config, context.getRequestConfig());
+        Assertions.assertSame(config, context.getRequestConfig());
     }
 
     @SuppressWarnings("unchecked")
     @Test
-    public void testExecuteLocalContext() throws Exception {
+    void testExecuteLocalContext() throws Exception {
         final HttpGet httpget = new HttpGet("http://somehost/stuff");
         final HttpClientContext context = HttpClientContext.create();
 
@@ -177,15 +179,15 @@ public class TestInternalHttpClient {
 
         client.execute(httpget, context);
 
-        Assert.assertSame(localCookieSpecRegistry, context.getCookieSpecRegistry());
-        Assert.assertSame(localAuthSchemeRegistry, context.getAuthSchemeRegistry());
-        Assert.assertSame(localCookieStore, context.getCookieStore());
-        Assert.assertSame(localCredentialsProvider, context.getCredentialsProvider());
-        Assert.assertSame(localConfig, context.getRequestConfig());
+        Assertions.assertSame(localCookieSpecRegistry, context.getCookieSpecRegistry());
+        Assertions.assertSame(localAuthSchemeRegistry, context.getAuthSchemeRegistry());
+        Assertions.assertSame(localCookieStore, context.getCookieStore());
+        Assertions.assertSame(localCredentialsProvider, context.getCredentialsProvider());
+        Assertions.assertSame(localConfig, context.getRequestConfig());
     }
 
     @Test
-    public void testClientClose() throws Exception {
+    void testClientClose() throws Exception {
         client.close();
 
         Mockito.verify(closeable1).close();
@@ -193,7 +195,7 @@ public class TestInternalHttpClient {
     }
 
     @Test
-    public void testClientCloseIOException() throws Exception {
+    void testClientCloseIOException() throws Exception {
         Mockito.doThrow(new IOException()).when(closeable1).close();
 
         client.close();

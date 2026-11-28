@@ -30,35 +30,35 @@ package org.apache.http.impl.cookie;
 import org.apache.http.cookie.CookieAttributeHandler;
 import org.apache.http.cookie.CookieOrigin;
 import org.apache.http.cookie.MalformedCookieException;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRFC2109CookieAttribHandlers {
+class TestRFC2109CookieAttribHandlers {
 
     @Test
-    public void testRFC2109DomainParse() throws Exception {
+    void testRFC2109DomainParse() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new RFC2109DomainHandler();
 
         h.parse(cookie, "somehost");
-        Assert.assertEquals("somehost", cookie.getDomain());
+        Assertions.assertEquals("somehost", cookie.getDomain());
 
         try {
             h.parse(cookie, null);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         try {
             h.parse(cookie, "  ");
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109DomainValidate1() throws Exception {
+    void testRFC2109DomainValidate1() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("somehost", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
@@ -69,21 +69,21 @@ public class TestRFC2109CookieAttribHandlers {
         cookie.setDomain("otherhost");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         cookie.setDomain(null);
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109DomainValidate2() throws Exception {
+    void testRFC2109DomainValidate2() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
@@ -94,21 +94,21 @@ public class TestRFC2109CookieAttribHandlers {
         cookie.setDomain(".otherdomain.com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         cookie.setDomain("www.otherdomain.com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109DomainValidate3() throws Exception {
+    void testRFC2109DomainValidate3() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.a.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
@@ -119,14 +119,14 @@ public class TestRFC2109CookieAttribHandlers {
         cookie.setDomain(".com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109DomainValidate4() throws Exception {
+    void testRFC2109DomainValidate4() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.a.b.c", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
@@ -137,131 +137,131 @@ public class TestRFC2109CookieAttribHandlers {
         cookie.setDomain(".b.c");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         cookie.setDomain(".a.a.b.c");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109DomainMatch1() throws Exception {
+    void testRFC2109DomainMatch1() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
 
         cookie.setDomain(null);
-        Assert.assertFalse(h.match(cookie, origin));
+        Assertions.assertFalse(h.match(cookie, origin));
 
         cookie.setDomain(".somedomain.com");
-        Assert.assertTrue(h.match(cookie, origin));
+        Assertions.assertTrue(h.match(cookie, origin));
     }
 
     @Test
-    public void testRFC2109DomainMatch2() throws Exception {
+    void testRFC2109DomainMatch2() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.whatever.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
 
         cookie.setDomain(".somedomain.com");
-        Assert.assertTrue(h.match(cookie, origin));
+        Assertions.assertTrue(h.match(cookie, origin));
     }
 
     @Test
-    public void testRFC2109DomainMatch3() throws Exception {
+    void testRFC2109DomainMatch3() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
 
         cookie.setDomain("somedomain.com");
-        Assert.assertTrue(h.match(cookie, origin));
+        Assertions.assertTrue(h.match(cookie, origin));
     }
 
     @Test
-    public void testRFC2109DomainMatch4() throws Exception {
+    void testRFC2109DomainMatch4() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109DomainHandler();
 
         cookie.setDomain("somedomain.com");
-        Assert.assertFalse(h.match(cookie, origin));
+        Assertions.assertFalse(h.match(cookie, origin));
     }
 
     @Test
-    public void testRFC2109DomainInvalidInput() throws Exception {
+    void testRFC2109DomainInvalidInput() throws Exception {
         final CookieAttributeHandler h = new RFC2109DomainHandler();
         try {
             h.parse(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.validate(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.validate(new BasicClientCookie("name", "value"), null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.match(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.match(new BasicClientCookie("name", "value"), null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109VersionParse() throws Exception {
+    void testRFC2109VersionParse() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new RFC2109VersionHandler();
         h.parse(cookie, "12");
-        Assert.assertEquals(12, cookie.getVersion());
+        Assertions.assertEquals(12, cookie.getVersion());
     }
 
     @Test
-    public void testRFC2109VersionParseInvalid() throws Exception {
+    void testRFC2109VersionParseInvalid() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new RFC2109VersionHandler();
         try {
             h.parse(cookie, "garbage");
-            Assert.fail("MalformedCookieException must have been thrown");
+            Assertions.fail("MalformedCookieException must have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         try {
             h.parse(cookie, null);
-            Assert.fail("MalformedCookieException must have been thrown");
+            Assertions.fail("MalformedCookieException must have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         try {
             h.parse(cookie, "  ");
-            Assert.fail("MalformedCookieException must have been thrown");
+            Assertions.fail("MalformedCookieException must have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109VersionValidate() throws Exception {
+    void testRFC2109VersionValidate() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new RFC2109VersionHandler();
@@ -272,24 +272,24 @@ public class TestRFC2109CookieAttribHandlers {
         cookie.setVersion(-12);
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException must have been thrown");
+            Assertions.fail("MalformedCookieException must have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testRFC2109VersionInvalidInput() throws Exception {
+    void testRFC2109VersionInvalidInput() throws Exception {
         final CookieAttributeHandler h = new RFC2109VersionHandler();
         try {
             h.parse(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.validate(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }

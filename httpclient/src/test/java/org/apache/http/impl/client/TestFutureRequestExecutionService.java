@@ -53,16 +53,13 @@ import org.apache.http.impl.bootstrap.HttpServer;
 import org.apache.http.impl.bootstrap.ServerBootstrap;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
-import org.hamcrest.CoreMatchers;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("boxing") // test code
-public class TestFutureRequestExecutionService {
+class TestFutureRequestExecutionService {
 
     private HttpServer localServer;
     private String uri;
@@ -70,11 +67,8 @@ public class TestFutureRequestExecutionService {
 
     private final AtomicBoolean blocked = new AtomicBoolean(false);
 
-    @Rule
-    public ExpectedException thrown = ExpectedException.none();
-
-    @Before
-    public void before() throws Exception {
+    @BeforeEach
+    void before() throws Exception {
             this.localServer = ServerBootstrap.bootstrap()
                     .registerHandler("/wait", new HttpRequestHandler() {
 
@@ -83,7 +77,7 @@ public class TestFutureRequestExecutionService {
                         final HttpRequest request, final HttpResponse response,
                         final HttpContext context) throws HttpException, IOException {
                     try {
-                        while(blocked.get()) {
+                        while (blocked.get()) {
                             Thread.sleep(10);
                         }
                     } catch (final InterruptedException e) {
@@ -102,74 +96,70 @@ public class TestFutureRequestExecutionService {
             httpAsyncClientWithFuture = new FutureRequestExecutionService(httpClient, executorService);
     }
 
-    @After
-    public void after() throws Exception {
+    @AfterEach
+    void after() throws Exception {
         blocked.set(false); // any remaining requests should unblock
         this.localServer.stop();
         httpAsyncClientWithFuture.close();
     }
 
     @Test
-    public void shouldExecuteSingleCall() throws InterruptedException, ExecutionException {
+    void shouldExecuteSingleCall() throws InterruptedException, ExecutionException {
         final HttpRequestFutureTask<Boolean> task = httpAsyncClientWithFuture.execute(
             new HttpGet(uri), HttpClientContext.create(), new OkidokiHandler());
-        Assert.assertTrue("request should have returned OK", task.get().booleanValue());
+        Assertions.assertTrue(task.get().booleanValue(), "request should have returned OK");
     }
 
     @Test
-    public void shouldCancel() throws InterruptedException, ExecutionException {
-        thrown.expect(CoreMatchers.anyOf(
-                CoreMatchers.instanceOf(CancellationException.class),
-                CoreMatchers.instanceOf(ExecutionException.class)));
-
+    void shouldCancel() throws InterruptedException, ExecutionException {
         final FutureTask<Boolean> task = httpAsyncClientWithFuture.execute(
                 new HttpGet(uri), HttpClientContext.create(), new OkidokiHandler());
         task.cancel(true);
-        task.get();
+        final Exception exception = Assertions.assertThrows(Exception.class, () -> task.get());
+        Assertions.assertTrue(exception instanceof CancellationException
+                || exception instanceof ExecutionException, exception::toString);
     }
 
     @Test
-    public void shouldTimeout() throws InterruptedException, ExecutionException, TimeoutException {
-        thrown.expect(TimeoutException.class);
-
+    void shouldTimeout() throws InterruptedException, ExecutionException, TimeoutException {
         blocked.set(true);
         final HttpRequestFutureTask<Boolean> task = httpAsyncClientWithFuture.execute(
             new HttpGet(uri), HttpClientContext.create(), new OkidokiHandler());
-        task.get(10, TimeUnit.MILLISECONDS);
+        Assertions.assertThrows(TimeoutException.class, () -> task.get(10, TimeUnit.MILLISECONDS));
     }
 
     @Test
-    public void shouldExecuteMultipleCalls() throws Exception {
+    void shouldExecuteMultipleCalls() throws Exception {
         final int reqNo = 100;
         final Queue<Future<Boolean>> tasks = new LinkedList<Future<Boolean>>();
-        for(int i = 0; i < reqNo; i++) {
+        for (int i = 0; i < reqNo; i++) {
             final Future<Boolean> task = httpAsyncClientWithFuture.execute(
                     new HttpGet(uri), HttpClientContext.create(), new OkidokiHandler());
             tasks.add(task);
         }
         for (final Future<Boolean> task : tasks) {
             final Boolean b = task.get();
-            Assert.assertNotNull(b);
-            Assert.assertTrue("request should have returned OK", b.booleanValue());
+            Assertions.assertNotNull(b);
+            Assertions.assertTrue(b.booleanValue(), "request should have returned OK");
         }
     }
 
     @Test
-    public void shouldExecuteMultipleCallsAndCallback() throws Exception {
+    void shouldExecuteMultipleCallsAndCallback() throws Exception {
         final int reqNo = 100;
         final Queue<Future<Boolean>> tasks = new LinkedList<Future<Boolean>>();
         final CountDownLatch latch = new CountDownLatch(reqNo);
-        for(int i = 0; i < reqNo; i++) {
+        for (int i = 0; i < reqNo; i++) {
             final Future<Boolean> task = httpAsyncClientWithFuture.execute(
                     new HttpGet(uri), HttpClientContext.create(),
                     new OkidokiHandler(), new CountingCallback(latch));
             tasks.add(task);
         }
-        Assert.assertTrue(latch.await(5, TimeUnit.SECONDS));
+        Assertions.assertTrue(latch.await(5, TimeUnit.SECONDS));
         for (final Future<Boolean> task : tasks) {
             final Boolean b = task.get();
-            Assert.assertNotNull(b);
-            Assert.assertTrue("request should have returned OK", b.booleanValue());
+            Assertions.assertNotNull(b);
+            Assertions.assertTrue(b.booleanValue(), "request should have returned OK");
         }
     }
 

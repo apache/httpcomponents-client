@@ -66,13 +66,13 @@ import org.apache.http.protocol.HttpExpectationVerifier;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.protocol.UriHttpRequestHandlerMapper;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Redirection test cases.
  */
-public class TestRedirects extends LocalServerTestBase {
+class TestRedirects extends LocalServerTestBase {
 
     private static class BasicRedirectService implements HttpRequestHandler {
 
@@ -267,7 +267,7 @@ public class TestRedirects extends LocalServerTestBase {
     }
 
     @Test
-    public void testBasicRedirect300() throws Exception {
+    void testBasicRedirect300() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_MULTIPLE_CHOICES));
 
@@ -282,15 +282,15 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_MULTIPLE_CHOICES, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(HttpStatus.SC_MULTIPLE_CHOICES, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
 
         final List<URI> redirects = context.getRedirectLocations();
-        Assert.assertNull(redirects);
+        Assertions.assertNull(redirects);
     }
 
     @Test
-    public void testBasicRedirect301() throws Exception {
+    void testBasicRedirect301() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_MOVED_PERMANENTLY));
 
@@ -306,20 +306,20 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(target, host);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(target, host);
 
         final List<URI> redirects = context.getRedirectLocations();
-        Assert.assertNotNull(redirects);
-        Assert.assertEquals(1, redirects.size());
+        Assertions.assertNotNull(redirects);
+        Assertions.assertEquals(1, redirects.size());
 
         final URI redirect = URIUtils.rewriteURI(new URI("/newlocation/"), target);
-        Assert.assertTrue(redirects.contains(redirect));
+        Assertions.assertTrue(redirects.contains(redirect));
     }
 
     @Test
-    public void testBasicRedirect302() throws Exception {
+    void testBasicRedirect302() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_MOVED_TEMPORARILY));
 
@@ -335,13 +335,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(target, host);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(target, host);
     }
 
     @Test
-    public void testBasicRedirect302NoLocation() throws Exception {
+    void testBasicRedirect302NoLocation() throws Exception {
         this.serverBootstrap.registerHandler("*", new HttpRequestHandler() {
 
             @Override
@@ -366,13 +366,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(target, host);
+        Assertions.assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(target, host);
     }
 
     @Test
-    public void testBasicRedirect303() throws Exception {
+    void testBasicRedirect303() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_SEE_OTHER));
 
@@ -388,13 +388,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(target, host);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(target, host);
     }
 
     @Test
-    public void testBasicRedirect304() throws Exception {
+    void testBasicRedirect304() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_NOT_MODIFIED));
 
@@ -409,12 +409,12 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
     }
 
     @Test
-    public void testBasicRedirect305() throws Exception {
+    void testBasicRedirect305() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_USE_PROXY));
         final HttpHost target = start();
@@ -428,12 +428,12 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_USE_PROXY, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(HttpStatus.SC_USE_PROXY, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
     }
 
     @Test
-    public void testBasicRedirect307() throws Exception {
+    void testBasicRedirect307() throws Exception {
         this.serverBootstrap.registerHandler("*",
                 new BasicRedirectService(HttpStatus.SC_TEMPORARY_REDIRECT));
 
@@ -449,54 +449,58 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(target, host);
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testMaxRedirectCheck() throws Exception {
-        this.serverBootstrap.registerHandler("*", new CircularRedirectService());
-
-        final HttpHost target = start();
-
-        final RequestConfig config = RequestConfig.custom()
-            .setCircularRedirectsAllowed(true)
-            .setMaxRedirects(5)
-            .build();
-
-        final HttpGet httpget = new HttpGet("/circular-oldlocation/");
-        httpget.setConfig(config);
-        try {
-            this.httpclient.execute(target, httpget);
-        } catch (final ClientProtocolException e) {
-            Assert.assertTrue(e.getCause() instanceof RedirectException);
-            throw e;
-        }
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testCircularRedirect() throws Exception {
-        this.serverBootstrap.registerHandler("*", new CircularRedirectService());
-
-        final HttpHost target = start();
-
-        final RequestConfig config = RequestConfig.custom()
-            .setCircularRedirectsAllowed(false)
-            .build();
-
-        final HttpGet httpget = new HttpGet("/circular-oldlocation/");
-        httpget.setConfig(config);
-        try {
-            this.httpclient.execute(target, httpget);
-        } catch (final ClientProtocolException e) {
-            Assert.assertTrue(e.getCause() instanceof CircularRedirectException);
-            throw e;
-        }
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(target, host);
     }
 
     @Test
-    public void testRepeatRequest() throws Exception {
+    void testMaxRedirectCheck() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new CircularRedirectService());
+
+            final HttpHost target = start();
+
+            final RequestConfig config = RequestConfig.custom()
+                .setCircularRedirectsAllowed(true)
+                .setMaxRedirects(5)
+                .build();
+
+            final HttpGet httpget = new HttpGet("/circular-oldlocation/");
+            httpget.setConfig(config);
+            try {
+                this.httpclient.execute(target, httpget);
+            } catch (final ClientProtocolException e) {
+                Assertions.assertTrue(e.getCause() instanceof RedirectException);
+                throw e;
+            }
+        });
+    }
+
+    @Test
+    void testCircularRedirect() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new CircularRedirectService());
+
+            final HttpHost target = start();
+
+            final RequestConfig config = RequestConfig.custom()
+                .setCircularRedirectsAllowed(false)
+                .build();
+
+            final HttpGet httpget = new HttpGet("/circular-oldlocation/");
+            httpget.setConfig(config);
+            try {
+                this.httpclient.execute(target, httpget);
+            } catch (final ClientProtocolException e) {
+                Assertions.assertTrue(e.getCause() instanceof CircularRedirectException);
+                throw e;
+            }
+        });
+    }
+
+    @Test
+    void testRepeatRequest() throws Exception {
         this.serverBootstrap.registerHandler("*", new RomeRedirectService());
 
         final HttpHost target = start();
@@ -518,13 +522,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(host, target);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(host, target);
     }
 
     @Test
-    public void testRepeatRequestRedirect() throws Exception {
+    void testRepeatRequestRedirect() throws Exception {
         this.serverBootstrap.registerHandler("*", new RomeRedirectService());
 
         final HttpHost target = start();
@@ -547,13 +551,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
-        Assert.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(host, target);
+        Assertions.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(host, target);
     }
 
     @Test
-    public void testDifferentRequestSameRedirect() throws Exception {
+    void testDifferentRequestSameRedirect() throws Exception {
         this.serverBootstrap.registerHandler("*", new RomeRedirectService());
 
         final HttpHost target = start();
@@ -576,13 +580,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
-        Assert.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(host, target);
+        Assertions.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/rome", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(host, target);
     }
 
     @Test
-    public void testPostNoRedirect() throws Exception {
+    void testPostNoRedirect() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService());
 
         final HttpHost target = start();
@@ -597,13 +601,13 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/oldlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
     }
 
     @Test
-    public void testPostRedirectSeeOther() throws Exception {
+    void testPostRedirectSeeOther() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_SEE_OTHER));
 
         final HttpHost target = start();
@@ -618,13 +622,13 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals("GET", reqWrapper.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals("GET", reqWrapper.getRequestLine().getMethod());
     }
 
     @Test
-    public void testPostRedirectMovedPermatently() throws Exception {
+    void testPostRedirectMovedPermatently() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_MOVED_PERMANENTLY));
 
         final HttpHost target = start();
@@ -636,11 +640,11 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httppost, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_MOVED_PERMANENTLY, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_MOVED_PERMANENTLY, response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testPostRedirectMovedPermatentlyLaxStrategy() throws Exception {
+    void testPostRedirectMovedPermatentlyLaxStrategy() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_MOVED_PERMANENTLY));
         this.clientBuilder.setRedirectStrategy(LaxRedirectStrategy.INSTANCE);
 
@@ -656,13 +660,13 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals("GET", reqWrapper.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals("GET", reqWrapper.getRequestLine().getMethod());
     }
 
     @Test
-    public void testPostTemporaryRedirectLaxStrategy() throws Exception {
+    void testPostTemporaryRedirectLaxStrategy() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_TEMPORARY_REDIRECT));
         this.clientBuilder.setRedirectStrategy(LaxRedirectStrategy.INSTANCE);
 
@@ -678,13 +682,13 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
     }
 
     @Test
-    public void testNonRepeatablePostTemporaryRedirectLaxStrategy() throws Exception {
+    void testNonRepeatablePostTemporaryRedirectLaxStrategy() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_TEMPORARY_REDIRECT));
         this.clientBuilder.setRedirectStrategy(LaxRedirectStrategy.INSTANCE);
 
@@ -698,11 +702,11 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httppost, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_TEMPORARY_REDIRECT, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_TEMPORARY_REDIRECT, response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testNonRepeatablePostTemporaryWithExpectContinueRedirectLaxStrategy() throws Exception {
+    void testNonRepeatablePostTemporaryWithExpectContinueRedirectLaxStrategy() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService(HttpStatus.SC_TEMPORARY_REDIRECT));
         this.clientBuilder.setRedirectStrategy(LaxRedirectStrategy.INSTANCE);
 
@@ -719,11 +723,11 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httppost, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_TEMPORARY_REDIRECT, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_TEMPORARY_REDIRECT, response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testNonRepeatablePostTemporaryWithExpectContinueExpectVerifierRedirectLaxStrategy() throws Exception {
+    void testNonRepeatablePostTemporaryWithExpectContinueExpectVerifierRedirectLaxStrategy() throws Exception {
         this.serverBootstrap.registerHandler("*", new EchoHandler());
         this.serverBootstrap.setExpectationVerifier(new RedirectExpectationVerifier(HttpStatus.SC_TEMPORARY_REDIRECT));
 
@@ -745,13 +749,13 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals("POST", reqWrapper.getRequestLine().getMethod());
     }
 
     @Test
-    public void testRelativeRedirect() throws Exception {
+    void testRelativeRedirect() throws Exception {
         this.serverBootstrap.registerHandler("*", new RelativeRedirectService());
 
         final HttpHost target = start();
@@ -768,13 +772,13 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/relativelocation/", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(host, target);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/relativelocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(host, target);
     }
 
     @Test
-    public void testRelativeRedirect2() throws Exception {
+    void testRelativeRedirect2() throws Exception {
         this.serverBootstrap.registerHandler("*", new RelativeRedirectService2());
 
         final HttpHost target = start();
@@ -791,68 +795,74 @@ public class TestRedirects extends LocalServerTestBase {
         final HttpRequest reqWrapper = context.getRequest();
         final HttpHost host = context.getTargetHost();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/test/relativelocation", reqWrapper.getRequestLine().getUri());
-        Assert.assertEquals(host, target);
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testRejectRelativeRedirect() throws Exception {
-        this.serverBootstrap.registerHandler("*", new RelativeRedirectService());
-
-        final HttpHost target = start();
-
-        final RequestConfig config = RequestConfig.custom().setRelativeRedirectsAllowed(false).build();
-        final HttpGet httpget = new HttpGet("/oldlocation/");
-        httpget.setConfig(config);
-        try {
-            this.httpclient.execute(target, httpget);
-        } catch (final ClientProtocolException e) {
-            Assert.assertTrue(e.getCause() instanceof ProtocolException);
-            throw e;
-        }
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testRejectBogusRedirectLocation() throws Exception {
-        this.serverBootstrap.registerHandler("*", new BogusRedirectService("xxx://bogus"));
-
-        final HttpHost target = start();
-
-        final HttpGet httpget = new HttpGet("/oldlocation/");
-
-        try {
-            this.httpclient.execute(target, httpget);
-        } catch (final ClientProtocolException ex) {
-            final Throwable cause = ex.getCause();
-            Assert.assertTrue(cause instanceof HttpException);
-            throw ex;
-        }
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testRejectInvalidRedirectLocation() throws Exception {
-        final UriHttpRequestHandlerMapper reqistry = new UriHttpRequestHandlerMapper();
-        this.serverBootstrap.setHandlerMapper(reqistry);
-
-        final HttpHost target = start();
-
-        reqistry.register("*",
-                new BogusRedirectService("http://" + target.toHostString() +
-                        "/newlocation/?p=I have spaces"));
-
-        final HttpGet httpget = new HttpGet("/oldlocation/");
-
-        try {
-            this.httpclient.execute(target, httpget);
-        } catch (final ClientProtocolException e) {
-            Assert.assertTrue(e.getCause() instanceof ProtocolException);
-            throw e;
-        }
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/test/relativelocation", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(host, target);
     }
 
     @Test
-    public void testRedirectWithCookie() throws Exception {
+    void testRejectRelativeRedirect() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new RelativeRedirectService());
+
+            final HttpHost target = start();
+
+            final RequestConfig config = RequestConfig.custom().setRelativeRedirectsAllowed(false).build();
+            final HttpGet httpget = new HttpGet("/oldlocation/");
+            httpget.setConfig(config);
+            try {
+                this.httpclient.execute(target, httpget);
+            } catch (final ClientProtocolException e) {
+                Assertions.assertTrue(e.getCause() instanceof ProtocolException);
+                throw e;
+            }
+        });
+    }
+
+    @Test
+    void testRejectBogusRedirectLocation() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new BogusRedirectService("xxx://bogus"));
+
+            final HttpHost target = start();
+
+            final HttpGet httpget = new HttpGet("/oldlocation/");
+
+            try {
+                this.httpclient.execute(target, httpget);
+            } catch (final ClientProtocolException ex) {
+                final Throwable cause = ex.getCause();
+                Assertions.assertTrue(cause instanceof HttpException);
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testRejectInvalidRedirectLocation() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            final UriHttpRequestHandlerMapper reqistry = new UriHttpRequestHandlerMapper();
+            this.serverBootstrap.setHandlerMapper(reqistry);
+
+            final HttpHost target = start();
+
+            reqistry.register("*",
+                    new BogusRedirectService("http://" + target.toHostString() +
+                            "/newlocation/?p=I have spaces"));
+
+            final HttpGet httpget = new HttpGet("/oldlocation/");
+
+            try {
+                this.httpclient.execute(target, httpget);
+            } catch (final ClientProtocolException e) {
+                Assertions.assertTrue(e.getCause() instanceof ProtocolException);
+                throw e;
+            }
+        });
+    }
+
+    @Test
+    void testRedirectWithCookie() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicRedirectService());
 
         final HttpHost target = start();
@@ -874,15 +884,15 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
 
         final Header[] headers = reqWrapper.getHeaders(SM.COOKIE);
-        Assert.assertEquals("There can only be one (cookie)", 1, headers.length);
+        Assertions.assertEquals(1, headers.length, "There can only be one (cookie)");
     }
 
     @Test
-    public void testDefaultHeadersRedirect() throws Exception {
+    void testDefaultHeadersRedirect() throws Exception {
         this.clientBuilder.setDefaultHeaders(Arrays.asList(new BasicHeader(HTTP.USER_AGENT, "my-test-client")));
 
         this.serverBootstrap.registerHandler("*", new BasicRedirectService());
@@ -899,11 +909,11 @@ public class TestRedirects extends LocalServerTestBase {
 
         final HttpRequest reqWrapper = context.getRequest();
 
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals("/newlocation/", reqWrapper.getRequestLine().getUri());
 
         final Header header = reqWrapper.getFirstHeader(HTTP.USER_AGENT);
-        Assert.assertEquals("my-test-client", header.getValue());
+        Assertions.assertEquals("my-test-client", header.getValue());
     }
 
 }

@@ -32,21 +32,21 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.logging.Log;
 import org.apache.http.HttpClientConnection;
 import org.apache.http.conn.HttpClientConnectionManager;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 @SuppressWarnings({"static-access"}) // test code
-public class TestConnectionHolder {
+class TestConnectionHolder {
 
     private Log log;
     private HttpClientConnectionManager mgr;
     private HttpClientConnection conn;
     private ConnectionHolder connHolder;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         log = Mockito.mock(Log.class);
         mgr = Mockito.mock(HttpClientConnectionManager.class);
         conn = Mockito.mock(HttpClientConnection.class);
@@ -54,10 +54,10 @@ public class TestConnectionHolder {
     }
 
     @Test
-    public void testAbortConnection() throws Exception {
+    void testAbortConnection() throws Exception {
         connHolder.abortConnection();
 
-        Assert.assertTrue(connHolder.isReleased());
+        Assertions.assertTrue(connHolder.isReleased());
 
         Mockito.verify(conn).shutdown();
         Mockito.verify(mgr).releaseConnection(conn, null, 0, TimeUnit.MILLISECONDS);
@@ -73,27 +73,27 @@ public class TestConnectionHolder {
     }
 
     @Test
-    public void testAbortConnectionIOError() throws Exception {
+    void testAbortConnectionIOError() throws Exception {
         Mockito.doThrow(new IOException()).when(conn).shutdown();
 
         connHolder.abortConnection();
 
-        Assert.assertTrue(connHolder.isReleased());
+        Assertions.assertTrue(connHolder.isReleased());
 
         Mockito.verify(conn).shutdown();
         Mockito.verify(mgr).releaseConnection(conn, null, 0, TimeUnit.MILLISECONDS);
     }
 
     @Test
-    public void testCancell() throws Exception {
-        Assert.assertTrue(connHolder.cancel());
+    void testCancell() throws Exception {
+        Assertions.assertTrue(connHolder.cancel());
 
-        Assert.assertTrue(connHolder.isReleased());
+        Assertions.assertTrue(connHolder.isReleased());
 
         Mockito.verify(conn).shutdown();
         Mockito.verify(mgr).releaseConnection(conn, null, 0, TimeUnit.MILLISECONDS);
 
-        Assert.assertFalse(connHolder.cancel());
+        Assertions.assertFalse(connHolder.cancel());
 
         Mockito.verify(conn, Mockito.times(1)).shutdown();
         Mockito.verify(mgr, Mockito.times(1)).releaseConnection(
@@ -104,14 +104,14 @@ public class TestConnectionHolder {
     }
 
     @Test
-    public void testReleaseConnectionReusable() throws Exception {
+    void testReleaseConnectionReusable() throws Exception {
         connHolder.setState("some state");
         connHolder.setValidFor(100, TimeUnit.SECONDS);
         connHolder.markReusable();
 
         connHolder.releaseConnection();
 
-        Assert.assertTrue(connHolder.isReleased());
+        Assertions.assertTrue(connHolder.isReleased());
 
         Mockito.verify(conn, Mockito.never()).close();
         Mockito.verify(mgr).releaseConnection(conn, "some state", 100, TimeUnit.SECONDS);
@@ -126,14 +126,14 @@ public class TestConnectionHolder {
     }
 
     @Test
-    public void testReleaseConnectionNonReusable() throws Exception {
+    void testReleaseConnectionNonReusable() throws Exception {
         connHolder.setState("some state");
         connHolder.setValidFor(100, TimeUnit.SECONDS);
         connHolder.markNonReusable();
 
         connHolder.releaseConnection();
 
-        Assert.assertTrue(connHolder.isReleased());
+        Assertions.assertTrue(connHolder.isReleased());
 
         Mockito.verify(conn, Mockito.times(1)).close();
         Mockito.verify(mgr).releaseConnection(conn, null, 0, TimeUnit.MILLISECONDS);

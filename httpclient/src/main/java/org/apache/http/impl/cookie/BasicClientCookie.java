@@ -168,7 +168,7 @@ public class BasicClientCookie implements SetCookie, ClientCookie, Cloneable, Se
      */
     @Override
     public boolean isPersistent() {
-        return (null != cookieExpiryDate);
+        return null != cookieExpiryDate;
     }
 
 
@@ -298,8 +298,8 @@ public class BasicClientCookie implements SetCookie, ClientCookie, Cloneable, Se
     @Override
     public boolean isExpired(final Date date) {
         Args.notNull(date, "Date");
-        return (cookieExpiryDate != null
-            && cookieExpiryDate.getTime() <= date.getTime());
+        return cookieExpiryDate != null
+            && cookieExpiryDate.getTime() <= date.getTime();
     }
 
     /**
@@ -380,10 +380,10 @@ public class BasicClientCookie implements SetCookie, ClientCookie, Cloneable, Se
     private String value;
 
     /** Comment attribute. */
-    private String  cookieComment;
+    private String cookieComment;
 
     /** Domain attribute. */
-    private String  cookieDomain;
+    private String cookieDomain;
 
     /** Expiration {@link Date}. */
     private Date cookieExpiryDate;

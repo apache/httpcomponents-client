@@ -35,10 +35,10 @@ import static org.easymock.EasyMock.isNull;
 import static org.easymock.classextension.EasyMock.createNiceMock;
 import static org.easymock.classextension.EasyMock.replay;
 import static org.easymock.classextension.EasyMock.verify;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,7 +48,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import junit.framework.AssertionFailedError;
+import org.opentest4j.AssertionFailedError;
 
 import org.apache.http.Header;
 import org.apache.http.HttpHost;
@@ -81,9 +81,9 @@ import org.apache.http.util.EntityUtils;
 import org.easymock.Capture;
 import org.easymock.IExpectationSetters;
 import org.easymock.EasyMock;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("boxing") // test code
 public abstract class TestCachingExecChain {
@@ -117,8 +117,8 @@ public abstract class TestCachingExecChain {
     protected HttpCacheEntry entry;
 
     @SuppressWarnings("unchecked")
-    @Before
-    public void setUp() {
+    @BeforeEach
+    protected void setUp() {
         mockRequestPolicy = createNiceMock(CacheableRequestPolicy.class);
         mockValidityPolicy = createNiceMock(CacheValidityPolicy.class);
         mockBackend = createNiceMock(ClientExecChain.class);
@@ -215,7 +215,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testCacheableResponsesGoIntoCache() throws Exception {
+    void testCacheableResponsesGoIntoCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
 
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -233,7 +233,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testOlderCacheableResponsesDoNotGoIntoCache() throws Exception {
+    void testOlderCacheableResponsesDoNotGoIntoCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
         final Date fiveSecondsAgo = new Date(now.getTime() - 5 * 1000L);
@@ -267,7 +267,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testNewerCacheableResponsesReplaceExistingCacheEntry() throws Exception {
+    void testNewerCacheableResponsesReplaceExistingCacheEntry() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
         final Date fiveSecondsAgo = new Date(now.getTime() - 5 * 1000L);
@@ -310,7 +310,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSuitableCacheEntryDoesNotCauseBackendRequest() throws Exception {
+    void testSuitableCacheEntryDoesNotCauseBackendRequest() throws Exception {
         requestPolicyAllowsCaching(true);
         getCacheEntryReturns(mockCacheEntry);
         cacheEntrySuitable(true);
@@ -322,11 +322,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertSame(mockCachedResponse, result);
+        Assertions.assertSame(mockCachedResponse, result);
     }
 
     @Test
-    public void testNonCacheableResponseIsNotCachedAndIsReturnedAsIs() throws Exception {
+    void testNonCacheableResponseIsNotCachedAndIsReturnedAsIs() throws Exception {
         final CacheConfig configDefault = CacheConfig.DEFAULT;
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(new HeapResourceFactory(),
             mockStorage, configDefault), configDefault);
@@ -348,7 +348,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testResponseIsGeneratedWhenCacheEntryIsUsable() throws Exception {
+    void testResponseIsGeneratedWhenCacheEntryIsUsable() throws Exception {
 
         requestIsFatallyNonCompliant(null);
         requestPolicyAllowsCaching(true);
@@ -363,7 +363,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testNonCompliantRequestWrapsAndReThrowsProtocolException() throws Exception {
+    void testNonCompliantRequestWrapsAndReThrowsProtocolException() throws Exception {
 
         final ClientProtocolException expected = new ClientProtocolException("ouch");
 
@@ -376,27 +376,27 @@ public abstract class TestCachingExecChain {
         try {
             impl.execute(route, request, context, null);
         } catch (final ClientProtocolException ex) {
-            Assert.assertSame(expected, ex);
+            Assertions.assertSame(expected, ex);
             gotException = true;
         }
         verifyMocks();
-        Assert.assertTrue(gotException);
+        Assertions.assertTrue(gotException);
     }
 
     @Test
-    public void testSetsModuleGeneratedResponseContextForCacheOptionsResponse() throws Exception {
+    void testSetsModuleGeneratedResponseContextForCacheOptionsResponse() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("OPTIONS", "*",
             HttpVersion.HTTP_1_1));
         req.setHeader("Max-Forwards", "0");
 
         impl.execute(route, req, context, null);
-        Assert.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
+        Assertions.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
             context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetsModuleGeneratedResponseContextForFatallyNoncompliantRequest()
+    void testSetsModuleGeneratedResponseContextForFatallyNoncompliantRequest()
         throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new HttpGet(
@@ -405,12 +405,12 @@ public abstract class TestCachingExecChain {
         req.setHeader("If-Range", "W/\"weak-etag\"");
 
         impl.execute(route, req, context, null);
-        Assert.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
+        Assertions.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
             context.getCacheResponseStatus());
     }
 
     @Test
-    public void testRecordsClientProtocolInViaHeaderIfRequestNotServableFromCache()
+    void testRecordsClientProtocolInViaHeaderIfRequestNotServableFromCache()
         throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", "/",
@@ -429,11 +429,11 @@ public abstract class TestCachingExecChain {
         final HttpRequest captured = cap.getValue();
         final String via = captured.getFirstHeader("Via").getValue();
         final String proto = via.split("\\s+")[0];
-        Assert.assertTrue("http/1.0".equalsIgnoreCase(proto) || "1.0".equalsIgnoreCase(proto));
+        Assertions.assertTrue("http/1.0".equalsIgnoreCase(proto) || "1.0".equalsIgnoreCase(proto));
     }
 
     @Test
-    public void testSetsCacheMissContextIfRequestNotServableFromCache() throws Exception {
+    void testSetsCacheMissContextIfRequestNotServableFromCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -446,11 +446,11 @@ public abstract class TestCachingExecChain {
         replayMocks();
         impl.execute(route, req, context, null);
         verifyMocks();
-        Assert.assertEquals(CacheResponseStatus.CACHE_MISS, context.getCacheResponseStatus());
+        Assertions.assertEquals(CacheResponseStatus.CACHE_MISS, context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetsViaHeaderOnResponseIfRequestNotServableFromCache() throws Exception {
+    void testSetsViaHeaderOnResponseIfRequestNotServableFromCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -463,11 +463,11 @@ public abstract class TestCachingExecChain {
         replayMocks();
         final HttpResponse result = impl.execute(route, req, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Via"));
+        Assertions.assertNotNull(result.getFirstHeader("Via"));
     }
 
     @Test
-    public void testSetsViaHeaderOnResponseForCacheMiss() throws Exception {
+    void testSetsViaHeaderOnResponseForCacheMiss() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -484,11 +484,11 @@ public abstract class TestCachingExecChain {
         replayMocks();
         final HttpResponse result = impl.execute(route, req1, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Via"));
+        Assertions.assertNotNull(result.getFirstHeader("Via"));
     }
 
     @Test
-    public void testSetsCacheHitContextIfRequestServedFromCache() throws Exception {
+    void testSetsCacheHitContextIfRequestServedFromCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -508,11 +508,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(CacheResponseStatus.CACHE_HIT, context.getCacheResponseStatus());
+        Assertions.assertEquals(CacheResponseStatus.CACHE_HIT, context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetsViaHeaderOnResponseIfRequestServedFromCache() throws Exception {
+    void testSetsViaHeaderOnResponseIfRequestServedFromCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -532,11 +532,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Via"));
+        Assertions.assertNotNull(result.getFirstHeader("Via"));
     }
 
     @Test
-    public void testReturns304ForIfModifiedSinceHeaderIfRequestServedFromCache() throws Exception {
+    void testReturns304ForIfModifiedSinceHeaderIfRequestServedFromCache() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
@@ -560,12 +560,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns304ForIfModifiedSinceHeaderIf304ResponseInCache() throws Exception {
+    void testReturns304ForIfModifiedSinceHeaderIf304ResponseInCache() throws Exception {
         final Date now = new Date();
         final Date oneHourAgo = new Date(now.getTime() - 3600 * 1000L);
         final Date inTenMinutes = new Date(now.getTime() + 600 * 1000L);
@@ -597,12 +597,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
-        Assert.assertFalse(result.containsHeader("Last-Modified"));
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertFalse(result.containsHeader("Last-Modified"));
     }
 
     @Test
-    public void testReturns200ForIfModifiedSinceDateIsLess() throws Exception {
+    void testReturns200ForIfModifiedSinceDateIsLess() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
@@ -632,12 +632,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns200ForIfModifiedSinceDateIsInvalid() throws Exception {
+    void testReturns200ForIfModifiedSinceDateIsInvalid() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAfter = new Date(now.getTime() + 10 * 1000L);
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
@@ -664,12 +664,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns304ForIfNoneMatchHeaderIfRequestServedFromCache() throws Exception {
+    void testReturns304ForIfNoneMatchHeaderIfRequestServedFromCache() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -690,12 +690,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns200ForIfNoneMatchHeaderFails() throws Exception {
+    void testReturns200ForIfNoneMatchHeaderFails() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(new HttpGet(
             "http://foo.example.com/"));
@@ -721,12 +721,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns304ForIfNoneMatchHeaderAndIfModifiedSinceIfRequestServedFromCache()
+    void testReturns304ForIfNoneMatchHeaderAndIfModifiedSinceIfRequestServedFromCache()
         throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
@@ -754,12 +754,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns200ForIfNoneMatchHeaderFailsIfModifiedSinceIgnored() throws Exception {
+    void testReturns200ForIfNoneMatchHeaderFailsIfModifiedSinceIgnored() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -785,12 +785,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testReturns200ForOptionsFollowedByGetIfAuthorizationHeaderAndSharedCache()
+    void testReturns200ForOptionsFollowedByGetIfAuthorizationHeaderAndSharedCache()
         throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.custom()
             .setSharedCache(true).build());
@@ -824,11 +824,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(200, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(200, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testSetsValidatedContextIfRequestWasSuccessfullyValidated() throws Exception {
+    void testSetsValidatedContextIfRequestWasSuccessfullyValidated() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -861,11 +861,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(CacheResponseStatus.VALIDATED, context.getCacheResponseStatus());
+        Assertions.assertEquals(CacheResponseStatus.VALIDATED, context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetsViaHeaderIfRequestWasSuccessfullyValidated() throws Exception {
+    void testSetsViaHeaderIfRequestWasSuccessfullyValidated() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -898,11 +898,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Via"));
+        Assertions.assertNotNull(result.getFirstHeader("Via"));
     }
 
     @Test
-    public void testSetsModuleResponseContextIfValidationRequiredButFailed() throws Exception {
+    void testSetsModuleResponseContextIfValidationRequiredButFailed() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -927,12 +927,12 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
+        Assertions.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE,
             context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetsModuleResponseContextIfValidationFailsButNotRequired() throws Exception {
+    void testSetsModuleResponseContextIfValidationFailsButNotRequired() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -957,11 +957,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertEquals(CacheResponseStatus.CACHE_HIT, context.getCacheResponseStatus());
+        Assertions.assertEquals(CacheResponseStatus.CACHE_HIT, context.getCacheResponseStatus());
     }
 
     @Test
-    public void testSetViaHeaderIfValidationFailsButNotRequired() throws Exception {
+    void testSetViaHeaderIfValidationFailsButNotRequired() throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -986,11 +986,11 @@ public abstract class TestCachingExecChain {
         impl.execute(route, req1, context, null);
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
-        Assert.assertNotNull(result.getFirstHeader("Via"));
+        Assertions.assertNotNull(result.getFirstHeader("Via"));
     }
 
     @Test
-    public void testReturns304ForIfNoneMatchPassesIfRequestServedFromOrigin() throws Exception {
+    void testReturns304ForIfNoneMatchPassesIfRequestServedFromOrigin() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -1023,11 +1023,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testReturns200ForIfNoneMatchFailsIfRequestServedFromOrigin() throws Exception {
+    void testReturns200ForIfNoneMatchFailsIfRequestServedFromOrigin() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -1063,11 +1063,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testReturns304ForIfModifiedSincePassesIfRequestServedFromOrigin() throws Exception {
+    void testReturns304ForIfModifiedSincePassesIfRequestServedFromOrigin() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
 
         final Date now = new Date();
@@ -1103,11 +1103,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testReturns200ForIfModifiedSinceFailsIfRequestServedFromOrigin() throws Exception {
+    void testReturns200ForIfModifiedSinceFailsIfRequestServedFromOrigin() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -1144,11 +1144,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testVariantMissServerIfReturns304CacheReturns200() throws Exception {
+    void testVariantMissServerIfReturns304CacheReturns200() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
 
@@ -1213,13 +1213,13 @@ public abstract class TestCachingExecChain {
         final HttpResponse result3 = impl.execute(route, req3, context, null);
 
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_OK, result1.getStatusLine().getStatusCode());
-        Assert.assertEquals(HttpStatus.SC_OK, result2.getStatusLine().getStatusCode());
-        Assert.assertEquals(HttpStatus.SC_OK, result3.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result1.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result2.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result3.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testVariantsMissServerReturns304CacheReturns304() throws Exception {
+    void testVariantsMissServerReturns304CacheReturns304() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
 
@@ -1282,14 +1282,14 @@ public abstract class TestCachingExecChain {
 
         final HttpResponse result4 = impl.execute(route, req4, context, null);
         verifyMocks();
-        Assert.assertEquals(HttpStatus.SC_OK, result1.getStatusLine().getStatusCode());
-        Assert.assertEquals(HttpStatus.SC_OK, result2.getStatusLine().getStatusCode());
-        Assert.assertEquals(HttpStatus.SC_NOT_MODIFIED, result4.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result1.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result2.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, result4.getStatusLine().getStatusCode());
 
     }
 
     @Test
-    public void testSocketTimeoutExceptionIsNotSilentlyCatched() throws Exception {
+    void testSocketTimeoutExceptionIsNotSilentlyCatched() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
         final Date now = new Date();
 
@@ -1322,20 +1322,20 @@ public abstract class TestCachingExecChain {
         try {
             final HttpResponse result1 = impl.execute(route, req1, context, null);
             EntityUtils.toString(result1.getEntity());
-            Assert.fail("We should have had a SocketTimeoutException");
-        } catch (final SocketTimeoutException e) {
+            Assertions.fail("We should have had a SocketTimeoutException");
+        } catch (final SocketTimeoutException expected) {
         }
         verifyMocks();
 
     }
 
     @Test
-    public void testIsSharedCache() {
-        Assert.assertTrue(config.isSharedCache());
+    void testIsSharedCache() {
+        Assertions.assertTrue(config.isSharedCache());
     }
 
     @Test
-    public void testTreatsCacheIOExceptionsAsCacheMiss() throws Exception {
+    void testTreatsCacheIOExceptionsAsCacheMiss() throws Exception {
 
         impl = createCachingExecChain(mockBackend, mockCache, CacheConfig.DEFAULT);
         final CloseableHttpResponse resp = Proxies.enhanceResponse(HttpTestUtils.make200Response());
@@ -1360,22 +1360,22 @@ public abstract class TestCachingExecChain {
         replayMocks();
         final HttpResponse result = impl.execute(route, request, context, null);
         verifyMocks();
-        Assert.assertSame(resp, result);
+        Assertions.assertSame(resp, result);
     }
 
     @Test
-    public void testIfOnlyIfCachedAndNoCacheEntryBackendNotCalled() throws Exception {
+    void testIfOnlyIfCachedAndNoCacheEntryBackendNotCalled() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
 
         request.addHeader("Cache-Control", "only-if-cached");
 
         final HttpResponse resp = impl.execute(route, request, context, null);
 
-        Assert.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT, resp.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT, resp.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testIfOnlyIfCachedAndEntryNotSuitableBackendNotCalled() throws Exception {
+    void testIfOnlyIfCachedAndEntryNotSuitableBackendNotCalled() throws Exception {
 
         request.setHeader("Cache-Control", "only-if-cached");
 
@@ -1391,11 +1391,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse resp = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT, resp.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT, resp.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testIfOnlyIfCachedAndEntryExistsAndIsSuitableReturnsEntry() throws Exception {
+    void testIfOnlyIfCachedAndEntryExistsAndIsSuitableReturnsEntry() throws Exception {
 
         request.setHeader("Cache-Control", "only-if-cached");
 
@@ -1410,11 +1410,11 @@ public abstract class TestCachingExecChain {
         final HttpResponse resp = impl.execute(route, request, context, null);
         verifyMocks();
 
-        Assert.assertSame(mockCachedResponse, resp);
+        Assertions.assertSame(mockCachedResponse, resp);
     }
 
     @Test
-    public void testDoesNotSetConnectionInContextOnCacheHit() throws Exception {
+    void testDoesNotSetConnectionInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1428,7 +1428,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSetsTargetHostInContextOnCacheHit() throws Exception {
+    void testSetsTargetHostInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1442,7 +1442,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSetsRouteInContextOnCacheHit() throws Exception {
+    void testSetsRouteInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1456,7 +1456,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSetsRequestInContextOnCacheHit() throws Exception {
+    void testSetsRequestInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1472,7 +1472,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSetsResponseInContextOnCacheHit() throws Exception {
+    void testSetsResponseInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1488,7 +1488,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testSetsRequestSentInContextOnCacheHit() throws Exception {
+    void testSetsRequestSentInContextOnCacheHit() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1502,7 +1502,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testCanCacheAResponseWithoutABody() throws Exception {
+    void testCanCacheAResponseWithoutABody() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1,
             HttpStatus.SC_NO_CONTENT, "No Content");
         response.setHeader("Date", DateUtils.formatDate(new Date()));
@@ -1516,7 +1516,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testNoEntityForIfNoneMatchRequestNotYetInCache() throws Exception {
+    void testNoEntityForIfNoneMatchRequestNotYetInCache() throws Exception {
 
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -1539,11 +1539,11 @@ public abstract class TestCachingExecChain {
         verifyMocks();
 
         assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
-        assertNull("The 304 response messages MUST NOT contain a message-body", result.getEntity());
+        assertNull(result.getEntity(), "The 304 response messages MUST NOT contain a message-body");
     }
 
     @Test
-    public void testNotModifiedResponseUpdatesCacheEntryWhenNoEntity() throws Exception {
+    void testNotModifiedResponseUpdatesCacheEntryWhenNoEntity() throws Exception {
 
         final Date now = new Date();
 
@@ -1583,7 +1583,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testNotModifiedResponseWithVaryUpdatesCacheEntryWhenNoEntity() throws Exception {
+    void testNotModifiedResponseWithVaryUpdatesCacheEntryWhenNoEntity() throws Exception {
 
         final Date now = new Date();
 
@@ -1625,7 +1625,7 @@ public abstract class TestCachingExecChain {
     }
 
     @Test
-    public void testDoesNotSend304ForNonConditionalRequest() throws Exception {
+    void testDoesNotSend304ForNonConditionalRequest() throws Exception {
 
         final Date now = new Date();
         final Date inOneMinute = new Date(System.currentTimeMillis() + 60000);
@@ -1666,11 +1666,11 @@ public abstract class TestCachingExecChain {
         assertEquals(HttpStatus.SC_NOT_MODIFIED, result1.getStatusLine().getStatusCode());
         assertNull(result1.getEntity());
         assertEquals(HttpStatus.SC_OK, result2.getStatusLine().getStatusCode());
-        Assert.assertNotNull(result2.getEntity());
+        Assertions.assertNotNull(result2.getEntity());
     }
 
     @Test
-    public void testUsesVirtualHostForCacheKey() throws Exception {
+    void testUsesVirtualHostForCacheKey() throws Exception {
         final DummyBackend backend = new DummyBackend();
         final HttpResponse response = HttpTestUtils.make200Response();
         response.setHeader("Cache-Control", "max-age=3600");
@@ -1689,7 +1689,7 @@ public abstract class TestCachingExecChain {
         final HttpResponse response) throws Exception {
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
             EasyMock.isA(HttpRequestWrapper.class), EasyMock.isA(HttpClientContext.class),
-            EasyMock.<HttpExecutionAware> isNull());
+            EasyMock.<HttpExecutionAware>isNull());
         return EasyMock.expect(resp).andReturn(Proxies.enhanceResponse(response));
     }
 
@@ -1697,7 +1697,7 @@ public abstract class TestCachingExecChain {
         final HttpRequestWrapper request, final HttpResponse response) throws Exception {
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
             EasyMock.eq(request), EasyMock.isA(HttpClientContext.class),
-            EasyMock.<HttpExecutionAware> isNull());
+            EasyMock.<HttpExecutionAware>isNull());
         return EasyMock.expect(resp).andReturn(Proxies.enhanceResponse(response));
     }
 
@@ -1705,7 +1705,7 @@ public abstract class TestCachingExecChain {
         final HttpRequestWrapper request, final CloseableHttpResponse response) throws Exception {
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
             EasyMock.eq(request), EasyMock.isA(HttpClientContext.class),
-            EasyMock.<HttpExecutionAware> isNull());
+            EasyMock.<HttpExecutionAware>isNull());
         return EasyMock.expect(resp).andReturn(response);
     }
 
@@ -1713,7 +1713,7 @@ public abstract class TestCachingExecChain {
         final Throwable throwable) throws Exception {
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
             EasyMock.isA(HttpRequestWrapper.class), EasyMock.isA(HttpClientContext.class),
-            EasyMock.<HttpExecutionAware> isNull());
+            EasyMock.<HttpExecutionAware>isNull());
         return EasyMock.expect(resp).andThrow(throwable);
     }
 
@@ -1721,7 +1721,7 @@ public abstract class TestCachingExecChain {
         final Capture<HttpRequestWrapper> cap, final HttpResponse response) throws Exception {
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
             EasyMock.capture(cap), EasyMock.isA(HttpClientContext.class),
-            EasyMock.<HttpExecutionAware> isNull());
+            EasyMock.<HttpExecutionAware>isNull());
         return EasyMock.expect(resp).andReturn(Proxies.enhanceResponse(response));
     }
 

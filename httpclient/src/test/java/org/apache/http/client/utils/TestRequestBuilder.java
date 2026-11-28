@@ -32,21 +32,21 @@ import org.apache.http.NameValuePair;
 import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.client.methods.RequestBuilder;
 import org.apache.http.message.BasicNameValuePair;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 
-public class TestRequestBuilder {
+class TestRequestBuilder {
 
     @Test
-    public void testBuildGETwithUTF8() throws Exception {
+    void testBuildGETwithUTF8() throws Exception {
         assertBuild(Consts.UTF_8);
     }
 
     @Test
-    public void testBuildGETwithISO88591() throws Exception {
+    void testBuildGETwithISO88591() throws Exception {
         assertBuild(Consts.ISO_8859_1);
     }
 
@@ -61,7 +61,7 @@ public class TestRequestBuilder {
         final String uriExpected = String.format("https://somehost.com/stuff?parameter1=value1&parameter2=%s&parameter3=%s", encodedData1, encodedData2);
 
         final HttpUriRequest request = requestBuilder.build();
-        Assert.assertEquals(uriExpected, request.getURI().toString());
+        Assertions.assertEquals(uriExpected, request.getURI().toString());
     }
 
     private NameValuePair[] createParameters() {

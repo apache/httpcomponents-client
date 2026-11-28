@@ -46,13 +46,13 @@ import org.apache.http.message.BasicStatusLine;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for some of the NTLM auth functionality..
  */
-public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
+class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
     static class NtlmResponseHandler implements HttpRequestHandler {
 
@@ -71,7 +71,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
     }
 
     @Test
-    public void testNTLMAuthenticationFailure() throws Exception {
+    void testNTLMAuthenticationFailure() throws Exception {
         this.serverBootstrap.registerHandler("*", new NtlmResponseHandler());
 
         final HttpHost target = start();
@@ -89,7 +89,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED,
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED,
                 response.getStatusLine().getStatusCode());
     }
 
@@ -120,7 +120,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
     }
 
     @Test
-    public void testNTLMv1Type2Message() throws Exception {
+    void testNTLMv1Type2Message() throws Exception {
         this.serverBootstrap.registerHandler("*", new NtlmType2MessageResponseHandler("TlRMTVNTUAACAA" +
                 "AADAAMADgAAAAzggLiASNFZ4mrze8AAAAAAAAAAAAAAAAAAAAABgBwFwAAAA9T" +
                 "AGUAcgB2AGUAcgA="));
@@ -139,12 +139,12 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED,
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED,
                 response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testNTLMv2Type2Message() throws Exception {
+    void testNTLMv2Type2Message() throws Exception {
         this.serverBootstrap.registerHandler("*", new NtlmType2MessageResponseHandler("TlRMTVNTUAACAA" +
                 "AADAAMADgAAAAzgoriASNFZ4mrze8AAAAAAAAAACQAJABEAAAABgBwFwAAAA9T" +
                 "AGUAcgB2AGUAcgACAAwARABvAG0AYQBpAG4AAQAMAFMAZQByAHYAZQByAAAAAAA="));
@@ -163,7 +163,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED,
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED,
                 response.getStatusLine().getStatusCode());
     }
 
@@ -190,7 +190,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
     }
 
     @Test
-    public void testNTLMType2MessageOnlyAuthenticationFailure() throws Exception {
+    void testNTLMType2MessageOnlyAuthenticationFailure() throws Exception {
         this.serverBootstrap.registerHandler("*", new NtlmType2MessageOnlyResponseHandler("TlRMTVNTUAACAA" +
                 "AADAAMADgAAAAzggLiASNFZ4mrze8AAAAAAAAAAAAAAAAAAAAABgBwFwAAAA9T" +
                 "AGUAcgB2AGUAcgA="));
@@ -206,12 +206,12 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED,
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED,
                 response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testNTLMType2NonUnicodeMessageOnlyAuthenticationFailure() throws Exception {
+    void testNTLMType2NonUnicodeMessageOnlyAuthenticationFailure() throws Exception {
         this.serverBootstrap.registerHandler("*", new NtlmType2MessageOnlyResponseHandler("TlRMTVNTUAACAA" +
                 "AABgAGADgAAAAyggLiASNFZ4mrze8AAAAAAAAAAAAAAAAAAAAABgBwFwAAAA9T" +
                 "ZXJ2ZXI="));
@@ -227,7 +227,7 @@ public class TestClientAuthenticationFakeNTLM extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         EntityUtils.consume(response.getEntity());
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED,
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED,
                 response.getStatusLine().getStatusCode());
     }
 

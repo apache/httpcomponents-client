@@ -40,23 +40,23 @@ import org.apache.http.entity.ContentType;
 import org.apache.http.entity.mime.content.FileBody;
 import org.apache.http.entity.mime.content.InputStreamBody;
 import org.apache.http.entity.mime.content.StringBody;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestMultipartForm {
+class TestMultipartForm {
 
     private File tmpfile;
 
-    @After
-    public void cleanup() {
+    @AfterEach
+    void cleanup() {
         if (tmpfile != null) {
             tmpfile.delete();
         }
     }
 
     @Test
-    public void testMultipartFormStringParts() throws Exception {
+    void testMultipartFormStringParts() throws Exception {
         final FormBodyPart p1 = FormBodyPartBuilder.create(
                 "field1",
                 new StringBody("this stuff", ContentType.DEFAULT_TEXT)).build();
@@ -95,12 +95,12 @@ public class TestMultipartForm {
             "all kind of stuff\r\n" +
             "--foo--\r\n";
         final String s = out.toString("US-ASCII");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(s.length(), multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(s.length(), multipart.getTotalLength());
     }
 
     @Test
-    public void testMultipartFormCustomContentType() throws Exception {
+    void testMultipartFormCustomContentType() throws Exception {
         final FormBodyPart p1 = FormBodyPartBuilder.create(
                 "field1",
                 new StringBody("this stuff", ContentType.DEFAULT_TEXT)).build();
@@ -129,12 +129,12 @@ public class TestMultipartForm {
                         "that stuff\r\n" +
                         "--foo--\r\n";
         final String s = out.toString("US-ASCII");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(s.length(), multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(s.length(), multipart.getTotalLength());
     }
 
     @Test
-    public void testMultipartFormBinaryParts() throws Exception {
+    void testMultipartFormBinaryParts() throws Exception {
         tmpfile = File.createTempFile("tmp", ".bin");
         final Writer writer = new FileWriter(tmpfile);
         try {
@@ -174,12 +174,12 @@ public class TestMultipartForm {
             "some random whatever\r\n" +
             "--foo--\r\n";
         final String s = out.toString("US-ASCII");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(-1, multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(-1, multipart.getTotalLength());
     }
 
     @Test
-    public void testMultipartFormStrict() throws Exception {
+    void testMultipartFormStrict() throws Exception {
         tmpfile = File.createTempFile("tmp", ".bin");
         final Writer writer = new FileWriter(tmpfile);
         try {
@@ -229,12 +229,12 @@ public class TestMultipartForm {
             "some random whatever\r\n" +
             "--foo--\r\n";
         final String s = out.toString("US-ASCII");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(-1, multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(-1, multipart.getTotalLength());
     }
 
     @Test
-    public void testMultipartFormRFC6532() throws Exception {
+    void testMultipartFormRFC6532() throws Exception {
         tmpfile = File.createTempFile("tmp", ".bin");
         final Writer writer = new FileWriter(tmpfile);
         try {
@@ -284,8 +284,8 @@ public class TestMultipartForm {
             "some random whatever\r\n" +
             "--foo--\r\n";
         final String s = out.toString("UTF-8");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(-1, multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(-1, multipart.getTotalLength());
     }
 
     private static final int SWISS_GERMAN_HELLO [] = {
@@ -308,7 +308,7 @@ public class TestMultipartForm {
     }
 
     @Test
-    public void testMultipartFormBrowserCompatibleNonASCIIHeaders() throws Exception {
+    void testMultipartFormBrowserCompatibleNonASCIIHeaders() throws Exception {
         final String s1 = constructString(SWISS_GERMAN_HELLO);
         final String s2 = constructString(RUSSIAN_HELLO);
 
@@ -351,12 +351,12 @@ public class TestMultipartForm {
             "some random whatever\r\n" +
             "--foo--\r\n";
         final String s = out.toString("UTF-8");
-        Assert.assertEquals(expected, s);
-        Assert.assertEquals(-1, multipart.getTotalLength());
+        Assertions.assertEquals(expected, s);
+        Assertions.assertEquals(-1, multipart.getTotalLength());
     }
 
     @Test
-    public void testMultipartFormStringPartsMultiCharsets() throws Exception {
+    void testMultipartFormStringPartsMultiCharsets() throws Exception {
         final String s1 = constructString(SWISS_GERMAN_HELLO);
         final String s2 = constructString(RUSSIAN_HELLO);
 
@@ -396,11 +396,11 @@ public class TestMultipartForm {
         final byte[] actual = out1.toByteArray();
         final byte[] expected = out2.toByteArray();
 
-        Assert.assertEquals(expected.length, actual.length);
+        Assertions.assertEquals(expected.length, actual.length);
         for (int i = 0; i < actual.length; i++) {
-            Assert.assertEquals(expected[i], actual[i]);
+            Assertions.assertEquals(expected[i], actual[i]);
         }
-        Assert.assertEquals(expected.length, multipart.getTotalLength());
+        Assertions.assertEquals(expected.length, multipart.getTotalLength());
     }
 
 }

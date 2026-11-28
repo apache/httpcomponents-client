@@ -63,7 +63,7 @@ public class DefaultConnectionKeepAliveStrategy implements ConnectionKeepAliveSt
             if (value != null && param.equalsIgnoreCase("timeout")) {
                 try {
                     return Long.parseLong(value) * 1000;
-                } catch(final NumberFormatException ignore) {
+                } catch (final NumberFormatException ignore) {
                 }
             }
         }

@@ -33,9 +33,9 @@ import org.apache.http.HttpResponse;
 import org.apache.http.impl.io.ChunkedInputStream;
 import org.apache.http.impl.io.HttpTransportMetricsImpl;
 import org.apache.http.impl.io.SessionInputBufferImpl;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -45,7 +45,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.List;
 
-public class TestResponseEntityProxy {
+class TestResponseEntityProxy {
 
     @Mock
     private HttpResponse response;
@@ -54,15 +54,15 @@ public class TestResponseEntityProxy {
     @Mock
     private HttpEntity entity;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         MockitoAnnotations.initMocks(this);
         Mockito.when(entity.isStreaming()).thenReturn(Boolean.TRUE);
         Mockito.when(response.getEntity()).thenReturn(entity);
     }
 
     @Test
-    public void testGetTrailersWithNoChunkedInputStream() throws Exception {
+    void testGetTrailersWithNoChunkedInputStream() throws Exception {
         final ByteArrayInputStream inputStream = new ByteArrayInputStream("Test payload".getBytes());
         Mockito.when(entity.getContent()).thenReturn(inputStream);
         final ArgumentCaptor<ResponseEntityProxy> responseEntityProxyArgumentCaptorEntityArgumentCaptor = ArgumentCaptor.forClass(ResponseEntityProxy.class);
@@ -73,14 +73,14 @@ public class TestResponseEntityProxy {
         final ResponseEntityProxy wrappedEntity = responseEntityProxyArgumentCaptorEntityArgumentCaptor.getValue();
 
         final InputStream is = wrappedEntity.getContent();
-        while (is.read() != -1) {} // read until the end
+        while (is.read() != -1) { } // read until the end
         final List<Header> trailers = wrappedEntity.getTrailers();
 
-        Assert.assertTrue(trailers.isEmpty());
+        Assertions.assertTrue(trailers.isEmpty());
     }
 
     @Test
-    public void testGetTrailersWithChunkedInputStream() throws Exception {
+    void testGetTrailersWithChunkedInputStream() throws Exception {
         final SessionInputBufferImpl sessionInputBuffer = new SessionInputBufferImpl(new HttpTransportMetricsImpl(), 100);
         final ByteArrayInputStream inputStream = new ByteArrayInputStream("0\r\nX-Test-Trailer-Header: test\r\n".getBytes());
         sessionInputBuffer.bind(inputStream);
@@ -96,12 +96,12 @@ public class TestResponseEntityProxy {
         final ResponseEntityProxy wrappedEntity = responseEntityProxyArgumentCaptor.getValue();
 
         final InputStream is = wrappedEntity.getContent();
-        while (is.read() != -1) {} // consume the stream so it can reach to trailers and parse
+        while (is.read() != -1) { } // consume the stream so it can reach to trailers and parse
         final List<Header> trailers = wrappedEntity.getTrailers();
 
-        Assert.assertEquals(1, trailers.size());
+        Assertions.assertEquals(1, trailers.size());
         final Header trailer = trailers.get(0);
-        Assert.assertEquals("X-Test-Trailer-Header", trailer.getName());
-        Assert.assertEquals("test", trailer.getValue());
+        Assertions.assertEquals("X-Test-Trailer-Header", trailer.getName());
+        Assertions.assertEquals("test", trailer.getValue());
     }
 }

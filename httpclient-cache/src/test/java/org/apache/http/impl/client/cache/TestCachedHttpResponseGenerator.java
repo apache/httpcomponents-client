@@ -40,20 +40,20 @@ import org.apache.http.HttpResponse;
 import org.apache.http.client.cache.HttpCacheEntry;
 import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.message.BasicHeader;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestCachedHttpResponseGenerator {
+class TestCachedHttpResponseGenerator {
 
     private HttpCacheEntry entry;
     private HttpRequestWrapper request;
     private CacheValidityPolicy mockValidityPolicy;
     private CachedHttpResponseGenerator impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         entry = HttpTestUtils.makeCacheEntry(new HashMap<String, String>());
         request = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         mockValidityPolicy = mock(CacheValidityPolicy.class);
@@ -61,21 +61,21 @@ public class TestCachedHttpResponseGenerator {
     }
 
     @Test
-    public void testResponseHasContentLength() {
+    void testResponseHasContentLength() {
         final byte[] buf = new byte[] { 1, 2, 3, 4, 5 };
         final HttpCacheEntry entry1 = HttpTestUtils.makeCacheEntry(buf);
 
         final HttpResponse response = impl.generateResponse(request, entry1);
 
         final Header length = response.getFirstHeader("Content-Length");
-        Assert.assertNotNull("Content-Length Header is missing", length);
+        Assertions.assertNotNull(length, "Content-Length Header is missing");
 
-        Assert.assertEquals("Content-Length does not match buffer length", buf.length, Integer
-                .parseInt(length.getValue()));
+        Assertions.assertEquals(buf.length, Integer
+                .parseInt(length.getValue()), "Content-Length does not match buffer length");
     }
 
     @Test
-    public void testContentLengthIsNotAddedWhenTransferEncodingIsPresent() {
+    void testContentLengthIsNotAddedWhenTransferEncodingIsPresent() {
 
         final Header[] hdrs = new Header[] { new BasicHeader("Transfer-Encoding", "chunked") };
         final byte[] buf = new byte[] { 1, 2, 3, 4, 5 };
@@ -85,29 +85,29 @@ public class TestCachedHttpResponseGenerator {
 
         final Header length = response.getFirstHeader("Content-Length");
 
-        Assert.assertNull(length);
+        Assertions.assertNull(length);
     }
 
     @Test
-    public void testResponseMatchesCacheEntry() {
+    void testResponseMatchesCacheEntry() {
         final HttpResponse response = impl.generateResponse(request, entry);
 
-        Assert.assertTrue(response.containsHeader("Content-Length"));
+        Assertions.assertTrue(response.containsHeader("Content-Length"));
 
-        Assert.assertSame("HTTP", response.getProtocolVersion().getProtocol());
-        Assert.assertEquals(1, response.getProtocolVersion().getMajor());
-        Assert.assertEquals(1, response.getProtocolVersion().getMinor());
+        Assertions.assertSame("HTTP", response.getProtocolVersion().getProtocol());
+        Assertions.assertEquals(1, response.getProtocolVersion().getMajor());
+        Assertions.assertEquals(1, response.getProtocolVersion().getMinor());
     }
 
     @Test
-    public void testResponseStatusCodeMatchesCacheEntry() {
+    void testResponseStatusCodeMatchesCacheEntry() {
         final HttpResponse response = impl.generateResponse(request, entry);
 
-        Assert.assertEquals(entry.getStatusCode(), response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(entry.getStatusCode(), response.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testAgeHeaderIsPopulatedWithCurrentAgeOfCacheEntryIfNonZero() {
+    void testAgeHeaderIsPopulatedWithCurrentAgeOfCacheEntryIfNonZero() {
         currentAge(10L);
 
         final HttpResponse response = impl.generateResponse(request, entry);
@@ -115,12 +115,12 @@ public class TestCachedHttpResponseGenerator {
         verify(mockValidityPolicy).getCurrentAgeSecs(same(entry), isA(Date.class));
 
         final Header ageHdr = response.getFirstHeader("Age");
-        Assert.assertNotNull(ageHdr);
-        Assert.assertEquals(10L, Long.parseLong(ageHdr.getValue()));
+        Assertions.assertNotNull(ageHdr);
+        Assertions.assertEquals(10L, Long.parseLong(ageHdr.getValue()));
     }
 
     @Test
-    public void testAgeHeaderIsNotPopulatedIfCurrentAgeOfCacheEntryIsZero() {
+    void testAgeHeaderIsNotPopulatedIfCurrentAgeOfCacheEntryIsZero() {
         currentAge(0L);
 
         final HttpResponse response = impl.generateResponse(request, entry);
@@ -128,11 +128,11 @@ public class TestCachedHttpResponseGenerator {
         verify(mockValidityPolicy).getCurrentAgeSecs(same(entry), isA(Date.class));
 
         final Header ageHdr = response.getFirstHeader("Age");
-        Assert.assertNull(ageHdr);
+        Assertions.assertNull(ageHdr);
     }
 
     @Test
-    public void testAgeHeaderIsPopulatedWithMaxAgeIfCurrentAgeTooBig() {
+    void testAgeHeaderIsPopulatedWithMaxAgeIfCurrentAgeTooBig() {
         currentAge(CacheValidityPolicy.MAX_AGE + 1L);
 
         final HttpResponse response = impl.generateResponse(request, entry);
@@ -140,8 +140,8 @@ public class TestCachedHttpResponseGenerator {
         verify(mockValidityPolicy).getCurrentAgeSecs(same(entry), isA(Date.class));
 
         final Header ageHdr = response.getFirstHeader("Age");
-        Assert.assertNotNull(ageHdr);
-        Assert.assertEquals(CacheValidityPolicy.MAX_AGE, Long.parseLong(ageHdr.getValue()));
+        Assertions.assertNotNull(ageHdr);
+        Assertions.assertEquals(CacheValidityPolicy.MAX_AGE, Long.parseLong(ageHdr.getValue()));
     }
 
     private void currentAge(final long sec) {
@@ -151,18 +151,18 @@ public class TestCachedHttpResponseGenerator {
     }
 
     @Test
-    public void testResponseContainsEntityToServeGETRequestIfEntryContainsResource() throws Exception {
+    void testResponseContainsEntityToServeGETRequestIfEntryContainsResource() throws Exception {
         final HttpResponse response = impl.generateResponse(request, entry);
 
-        Assert.assertNotNull(response.getEntity());
+        Assertions.assertNotNull(response.getEntity());
     }
 
     @Test
-    public void testResponseDoesNotContainEntityToServeHEADRequestIfEntryContainsResource() throws Exception {
+    void testResponseDoesNotContainEntityToServeHEADRequestIfEntryContainsResource() throws Exception {
         final HttpRequestWrapper headRequest = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultHEADRequest());
         final HttpResponse response = impl.generateResponse(headRequest, entry);
 
-        Assert.assertNull(response.getEntity());
+        Assertions.assertNull(response.getEntity());
     }
 
 }

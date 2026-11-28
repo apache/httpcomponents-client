@@ -212,7 +212,7 @@ class BasicHttpCache implements HttpCache {
         if (resource == null) {
             return false;
         }
-        return (resource.length() < contentLength);
+        return resource.length() < contentLength;
     }
 
     CloseableHttpResponse generateIncompleteResponseError(
@@ -369,7 +369,7 @@ class BasicHttpCache implements HttpCache {
         if (root == null || !root.hasVariants()) {
             return variants;
         }
-        for(final Map.Entry<String, String> variant : root.getVariantMap().entrySet()) {
+        for (final Map.Entry<String, String> variant : root.getVariantMap().entrySet()) {
             final String variantKey = variant.getKey();
             final String variantCacheKey = variant.getValue();
             addVariantWithEtag(variantKey, variantCacheKey, variants);

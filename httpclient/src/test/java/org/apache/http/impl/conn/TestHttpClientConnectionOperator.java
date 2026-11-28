@@ -47,12 +47,13 @@ import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.junit.jupiter.api.Assertions;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestHttpClientConnectionOperator {
+class TestHttpClientConnectionOperator {
 
     private ManagedHttpClientConnection conn;
     private Socket socket;
@@ -64,8 +65,8 @@ public class TestHttpClientConnectionOperator {
     private DefaultHttpClientConnectionOperator connectionOperator;
 
     @SuppressWarnings("unchecked")
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         conn = Mockito.mock(ManagedHttpClientConnection.class);
         socket = Mockito.mock(Socket.class);
         plainSocketFactory = Mockito.mock(ConnectionSocketFactory.class);
@@ -78,7 +79,7 @@ public class TestHttpClientConnectionOperator {
     }
 
     @Test
-    public void testConnect() throws Exception {
+    void testConnect() throws Exception {
         final HttpContext context = new BasicHttpContext();
         final HttpHost host = new HttpHost("somehost");
         final InetAddress local = InetAddress.getByAddress(new byte[] {127, 0, 0, 0});
@@ -123,52 +124,56 @@ public class TestHttpClientConnectionOperator {
         Mockito.verify(conn, Mockito.times(2)).bind(socket);
     }
 
-    @Test(expected=ConnectTimeoutException.class)
-    public void testConnectTimeout() throws Exception {
-        final HttpContext context = new BasicHttpContext();
-        final HttpHost host = new HttpHost("somehost");
-        final InetAddress ip1 = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
-        final InetAddress ip2 = InetAddress.getByAddress(new byte[] {10, 0, 0, 2});
+    @Test
+    void testConnectTimeout() throws Exception {
+        Assertions.assertThrows(ConnectTimeoutException.class, () -> {
+            final HttpContext context = new BasicHttpContext();
+            final HttpHost host = new HttpHost("somehost");
+            final InetAddress ip1 = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
+            final InetAddress ip2 = InetAddress.getByAddress(new byte[] {10, 0, 0, 2});
 
-        Mockito.when(dnsResolver.resolve("somehost")).thenReturn(new InetAddress[] { ip1, ip2 });
-        Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
-        Mockito.when(schemePortResolver.resolve(host)).thenReturn(80);
-        Mockito.when(plainSocketFactory.createSocket(Mockito.<HttpContext>any())).thenReturn(socket);
-        Mockito.when(plainSocketFactory.connectSocket(
-                Mockito.anyInt(),
-                Mockito.<Socket>any(),
-                Mockito.<HttpHost>any(),
-                Mockito.<InetSocketAddress>any(),
-                Mockito.<InetSocketAddress>any(),
-                Mockito.<HttpContext>any())).thenThrow(new SocketTimeoutException());
+            Mockito.when(dnsResolver.resolve("somehost")).thenReturn(new InetAddress[] { ip1, ip2 });
+            Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
+            Mockito.when(schemePortResolver.resolve(host)).thenReturn(80);
+            Mockito.when(plainSocketFactory.createSocket(Mockito.<HttpContext>any())).thenReturn(socket);
+            Mockito.when(plainSocketFactory.connectSocket(
+                    Mockito.anyInt(),
+                    Mockito.<Socket>any(),
+                    Mockito.<HttpHost>any(),
+                    Mockito.<InetSocketAddress>any(),
+                    Mockito.<InetSocketAddress>any(),
+                    Mockito.<HttpContext>any())).thenThrow(new SocketTimeoutException());
 
-        connectionOperator.connect(conn, host, null, 1000, SocketConfig.DEFAULT, context);
-    }
-
-    @Test(expected=HttpHostConnectException.class)
-    public void testConnectFailure() throws Exception {
-        final HttpContext context = new BasicHttpContext();
-        final HttpHost host = new HttpHost("somehost");
-        final InetAddress ip1 = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
-        final InetAddress ip2 = InetAddress.getByAddress(new byte[] {10, 0, 0, 2});
-
-        Mockito.when(dnsResolver.resolve("somehost")).thenReturn(new InetAddress[] { ip1, ip2 });
-        Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
-        Mockito.when(schemePortResolver.resolve(host)).thenReturn(80);
-        Mockito.when(plainSocketFactory.createSocket(Mockito.<HttpContext>any())).thenReturn(socket);
-        Mockito.when(plainSocketFactory.connectSocket(
-                Mockito.anyInt(),
-                Mockito.<Socket>any(),
-                Mockito.<HttpHost>any(),
-                Mockito.<InetSocketAddress>any(),
-                Mockito.<InetSocketAddress>any(),
-                Mockito.<HttpContext>any())).thenThrow(new ConnectException());
-
-        connectionOperator.connect(conn, host, null, 1000, SocketConfig.DEFAULT, context);
+            connectionOperator.connect(conn, host, null, 1000, SocketConfig.DEFAULT, context);
+        });
     }
 
     @Test
-    public void testConnectFailover() throws Exception {
+    void testConnectFailure() throws Exception {
+        Assertions.assertThrows(HttpHostConnectException.class, () -> {
+            final HttpContext context = new BasicHttpContext();
+            final HttpHost host = new HttpHost("somehost");
+            final InetAddress ip1 = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
+            final InetAddress ip2 = InetAddress.getByAddress(new byte[] {10, 0, 0, 2});
+
+            Mockito.when(dnsResolver.resolve("somehost")).thenReturn(new InetAddress[] { ip1, ip2 });
+            Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
+            Mockito.when(schemePortResolver.resolve(host)).thenReturn(80);
+            Mockito.when(plainSocketFactory.createSocket(Mockito.<HttpContext>any())).thenReturn(socket);
+            Mockito.when(plainSocketFactory.connectSocket(
+                    Mockito.anyInt(),
+                    Mockito.<Socket>any(),
+                    Mockito.<HttpHost>any(),
+                    Mockito.<InetSocketAddress>any(),
+                    Mockito.<InetSocketAddress>any(),
+                    Mockito.<HttpContext>any())).thenThrow(new ConnectException());
+
+            connectionOperator.connect(conn, host, null, 1000, SocketConfig.DEFAULT, context);
+        });
+    }
+
+    @Test
+    void testConnectFailover() throws Exception {
         final HttpContext context = new BasicHttpContext();
         final HttpHost host = new HttpHost("somehost");
         final InetAddress local = InetAddress.getByAddress(new byte[] {127, 0, 0, 0});
@@ -208,7 +213,7 @@ public class TestHttpClientConnectionOperator {
     }
 
     @Test
-    public void testConnectFailoverSocketException() throws Exception {
+    void testConnectFailoverSocketException() throws Exception {
         final HttpContext context = new BasicHttpContext();
         final HttpHost host = new HttpHost("somehost");
         final InetAddress local = InetAddress.getByAddress(new byte[] {127, 0, 0, 0});
@@ -248,7 +253,7 @@ public class TestHttpClientConnectionOperator {
     }
 
     @Test
-    public void testConnectExplicitAddress() throws Exception {
+    void testConnectExplicitAddress() throws Exception {
         final HttpContext context = new BasicHttpContext();
         final InetAddress local = InetAddress.getByAddress(new byte[] {127, 0, 0, 0});
         final InetAddress ip = InetAddress.getByAddress(new byte[] {127, 0, 0, 23});
@@ -280,7 +285,7 @@ public class TestHttpClientConnectionOperator {
     }
 
     @Test
-    public void testUpgrade() throws Exception {
+    void testUpgrade() throws Exception {
         final HttpContext context = new BasicHttpContext();
         final HttpHost host = new HttpHost("somehost", -1, "https");
 
@@ -298,22 +303,26 @@ public class TestHttpClientConnectionOperator {
         Mockito.verify(conn).bind(socket);
     }
 
-    @Test(expected=UnsupportedSchemeException.class)
-    public void testUpgradeUpsupportedScheme() throws Exception {
-        final HttpContext context = new BasicHttpContext();
-        final HttpHost host = new HttpHost("somehost", -1, "httpsssss");
-        Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
+    @Test
+    void testUpgradeUpsupportedScheme() throws Exception {
+        Assertions.assertThrows(UnsupportedSchemeException.class, () -> {
+            final HttpContext context = new BasicHttpContext();
+            final HttpHost host = new HttpHost("somehost", -1, "httpsssss");
+            Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
 
-        connectionOperator.upgrade(conn, host, context);
+            connectionOperator.upgrade(conn, host, context);
+        });
     }
 
-    @Test(expected=UnsupportedSchemeException.class)
-    public void testUpgradeNonLayeringScheme() throws Exception {
-        final HttpContext context = new BasicHttpContext();
-        final HttpHost host = new HttpHost("somehost", -1, "http");
-        Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
+    @Test
+    void testUpgradeNonLayeringScheme() throws Exception {
+        Assertions.assertThrows(UnsupportedSchemeException.class, () -> {
+            final HttpContext context = new BasicHttpContext();
+            final HttpHost host = new HttpHost("somehost", -1, "http");
+            Mockito.when(socketFactoryRegistry.lookup("http")).thenReturn(plainSocketFactory);
 
-        connectionOperator.upgrade(conn, host, context);
+            connectionOperator.upgrade(conn, host, context);
+        });
     }
 
 }

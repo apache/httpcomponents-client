@@ -39,38 +39,38 @@ import org.apache.http.entity.ContentType;
 import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
-public class TestGZip {
+class TestGZip {
 
     @Test
-    public void testBasic() throws Exception {
+    void testBasic() throws Exception {
         final String s = "some kind of text";
         final StringEntity e = new StringEntity(s, ContentType.TEXT_PLAIN);
         e.setChunked(false);
         final GzipCompressingEntity gzipe = new GzipCompressingEntity(e);
-        Assert.assertTrue(gzipe.isChunked());
-        Assert.assertEquals(-1, gzipe.getContentLength());
-        Assert.assertNotNull(gzipe.getContentEncoding());
-        Assert.assertEquals("gzip", gzipe.getContentEncoding().getValue());
+        Assertions.assertTrue(gzipe.isChunked());
+        Assertions.assertEquals(-1, gzipe.getContentLength());
+        Assertions.assertNotNull(gzipe.getContentEncoding());
+        Assertions.assertEquals("gzip", gzipe.getContentEncoding().getValue());
     }
 
     @Test
-    public void testCompressionDecompression() throws Exception {
+    void testCompressionDecompression() throws Exception {
         final StringEntity in = new StringEntity("some kind of text", ContentType.TEXT_PLAIN);
         final GzipCompressingEntity gzipe = new GzipCompressingEntity(in);
         final ByteArrayOutputStream buf = new ByteArrayOutputStream();
         gzipe.writeTo(buf);
         final ByteArrayEntity out = new ByteArrayEntity(buf.toByteArray());
         final GzipDecompressingEntity gunzipe = new GzipDecompressingEntity(out);
-        Assert.assertEquals("some kind of text", EntityUtils.toString(gunzipe, Consts.ASCII));
+        Assertions.assertEquals("some kind of text", EntityUtils.toString(gunzipe, Consts.ASCII));
     }
 
     @Test
-    public void testCompressionIOExceptionLeavesOutputStreamOpen() throws Exception {
+    void testCompressionIOExceptionLeavesOutputStreamOpen() throws Exception {
         final HttpEntity in = Mockito.mock(HttpEntity.class);
         Mockito.doThrow(new IOException("Ooopsie")).when(in).writeTo(Matchers.<OutputStream>any());
         final GzipCompressingEntity gzipe = new GzipCompressingEntity(in);
@@ -83,7 +83,7 @@ public class TestGZip {
     }
 
     @Test
-    public void testDecompressionWithMultipleGZipStream() throws IOException {
+    void testDecompressionWithMultipleGZipStream() throws IOException {
         final int[] data = new int[] {
                 0x1f, 0x8b, 0x08, 0x08, 0x03, 0xf1, 0x55, 0x5a, 0x00, 0x03, 0x74, 0x65, 0x73, 0x74, 0x31, 0x00,
                 0x2b, 0x2e, 0x29, 0x4a, 0x4d, 0xcc, 0xd5, 0x35, 0xe4, 0x02, 0x00, 0x03, 0x61, 0xf0, 0x5f, 0x09,
@@ -98,7 +98,7 @@ public class TestGZip {
 
         final InputStreamEntity out = new InputStreamEntity(new ByteArrayInputStream(bytes));
         final GzipDecompressingEntity gunZipEntity = new GzipDecompressingEntity(out);
-        Assert.assertEquals("stream-1\nstream-2\n", EntityUtils.toString(gunZipEntity, Consts.ASCII));
+        Assertions.assertEquals("stream-1\nstream-2\n", EntityUtils.toString(gunZipEntity, Consts.ASCII));
     }
 
 }

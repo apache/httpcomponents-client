@@ -55,52 +55,56 @@ import org.apache.http.impl.auth.DigestScheme;
 import org.apache.http.impl.auth.DigestSchemeFactory;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  * Simple tests for {@link AuthenticationStrategyImpl}.
  */
 @SuppressWarnings("boxing") // test code
-public class TestAuthenticationStrategy {
+class TestAuthenticationStrategy {
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testIsAuthenticationRequestedInvalidInput() throws Exception {
-        final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
-        final HttpHost host = new HttpHost("localhost", 80);
-        final HttpClientContext context = HttpClientContext.create();
-        authStrategy.isAuthenticationRequested(host, null, context);
+    @Test
+    void testIsAuthenticationRequestedInvalidInput() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
+            final HttpHost host = new HttpHost("localhost", 80);
+            final HttpClientContext context = HttpClientContext.create();
+            authStrategy.isAuthenticationRequested(host, null, context);
+        });
     }
 
     @Test
-    public void testTargetAuthRequested() throws Exception {
+    void testTargetAuthRequested() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost host = new HttpHost("localhost", 80);
         final HttpClientContext context = HttpClientContext.create();
-        Assert.assertTrue(authStrategy.isAuthenticationRequested(host, response, context));
+        Assertions.assertTrue(authStrategy.isAuthenticationRequested(host, response, context));
     }
 
     @Test
-    public void testProxyAuthRequested() throws Exception {
+    void testProxyAuthRequested() throws Exception {
         final ProxyAuthenticationStrategy authStrategy = new ProxyAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED, "UNAUTHORIZED");
         final HttpHost host = new HttpHost("localhost", 80);
         final HttpClientContext context = HttpClientContext.create();
-        Assert.assertTrue(authStrategy.isAuthenticationRequested(host, response, context));
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testGetChallengesInvalidInput() throws Exception {
-        final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
-        final HttpHost host = new HttpHost("localhost", 80);
-        final HttpClientContext context = HttpClientContext.create();
-        authStrategy.getChallenges(host, null, context);
+        Assertions.assertTrue(authStrategy.isAuthenticationRequested(host, response, context));
     }
 
     @Test
-    public void testGetChallenges() throws Exception {
+    void testGetChallengesInvalidInput() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
+            final HttpHost host = new HttpHost("localhost", 80);
+            final HttpClientContext context = HttpClientContext.create();
+            authStrategy.getChallenges(host, null, context);
+        });
+    }
+
+    @Test
+    void testGetChallenges() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpClientContext context = HttpClientContext.create();
         final HttpHost host = new HttpHost("localhost", 80);
@@ -114,15 +118,15 @@ public class TestAuthenticationStrategy {
 
         final Map<String, Header> challenges = authStrategy.getChallenges(host, response, context);
 
-        Assert.assertNotNull(challenges);
-        Assert.assertEquals(3, challenges.size());
-        Assert.assertSame(h1, challenges.get("basic"));
-        Assert.assertSame(h2, challenges.get("digest"));
-        Assert.assertSame(h3, challenges.get("whatever"));
+        Assertions.assertNotNull(challenges);
+        Assertions.assertEquals(3, challenges.size());
+        Assertions.assertSame(h1, challenges.get("basic"));
+        Assertions.assertSame(h2, challenges.get("digest"));
+        Assertions.assertSame(h3, challenges.get("whatever"));
     }
 
     @Test
-    public void testSelectInvalidInput() throws Exception {
+    void testSelectInvalidInput() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final Map<String, Header> challenges = new HashMap<String, Header>();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
@@ -130,28 +134,28 @@ public class TestAuthenticationStrategy {
         final HttpClientContext context = HttpClientContext.create();
         try {
             authStrategy.select(null, authhost, response, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.select(challenges, null, response, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.select(challenges, authhost, null, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.select(challenges, authhost, response, null);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
     }
 
     @Test
-    public void testSelectNoSchemeRegistry() throws Exception {
+    void testSelectNoSchemeRegistry() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost authhost = new HttpHost("locahost", 80);
@@ -162,12 +166,12 @@ public class TestAuthenticationStrategy {
         challenges.put("digest", new BasicHeader(AUTH.WWW_AUTH, "Digest realm=\"realm1\", nonce=\"1234\""));
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(0, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(0, options.size());
     }
 
     @Test
-    public void testSelectNoCredentialsProvider() throws Exception {
+    void testSelectNoCredentialsProvider() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost authhost = new HttpHost("locahost", 80);
@@ -183,12 +187,12 @@ public class TestAuthenticationStrategy {
         context.setAuthSchemeRegistry(authSchemeRegistry);
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(0, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(0, options.size());
     }
 
     @Test
-    public void testNoCredentials() throws Exception {
+    void testNoCredentials() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost authhost = new HttpHost("locahost", 80);
@@ -207,12 +211,12 @@ public class TestAuthenticationStrategy {
         context.setCredentialsProvider(credentialsProvider);
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(0, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(0, options.size());
     }
 
     @Test
-    public void testCredentialsFound() throws Exception {
+    void testCredentialsFound() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost authhost = new HttpHost("somehost", 80);
@@ -233,14 +237,14 @@ public class TestAuthenticationStrategy {
         context.setCredentialsProvider(credentialsProvider);
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(1, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(1, options.size());
         final AuthOption option = options.remove();
-        Assert.assertTrue(option.getAuthScheme() instanceof DigestScheme);
+        Assertions.assertTrue(option.getAuthScheme() instanceof DigestScheme);
     }
 
     @Test
-    public void testUnsupportedScheme() throws Exception {
+    void testUnsupportedScheme() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final HttpHost authhost = new HttpHost("somehost", 80);
@@ -262,16 +266,16 @@ public class TestAuthenticationStrategy {
         context.setCredentialsProvider(credentialsProvider);
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(2, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(2, options.size());
         final AuthOption option1 = options.remove();
-        Assert.assertTrue(option1.getAuthScheme() instanceof DigestScheme);
+        Assertions.assertTrue(option1.getAuthScheme() instanceof DigestScheme);
         final AuthOption option2 = options.remove();
-        Assert.assertTrue(option2.getAuthScheme() instanceof BasicScheme);
+        Assertions.assertTrue(option2.getAuthScheme() instanceof BasicScheme);
     }
 
     @Test
-    public void testCustomAuthPreference() throws Exception {
+    void testCustomAuthPreference() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
         final RequestConfig config = RequestConfig.custom()
@@ -297,37 +301,37 @@ public class TestAuthenticationStrategy {
         context.setCredentialsProvider(credentialsProvider);
 
         final Queue<AuthOption> options = authStrategy.select(challenges, authhost, response, context);
-        Assert.assertNotNull(options);
-        Assert.assertEquals(1, options.size());
+        Assertions.assertNotNull(options);
+        Assertions.assertEquals(1, options.size());
         final AuthOption option1 = options.remove();
-        Assert.assertTrue(option1.getAuthScheme() instanceof BasicScheme);
+        Assertions.assertTrue(option1.getAuthScheme() instanceof BasicScheme);
     }
 
     @Test
-    public void testAuthSucceededInvalidInput() throws Exception {
+    void testAuthSucceededInvalidInput() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("locahost", 80);
         final BasicScheme authScheme = new BasicScheme();
         final HttpClientContext context = HttpClientContext.create();
         try {
             authStrategy.authSucceeded(null, authScheme, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.authSucceeded(authhost, null, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.authSucceeded(authhost, authScheme, null);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
     }
 
     @Test
-    public void testAuthSucceeded() throws Exception {
+    void testAuthSucceeded() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final BasicScheme authScheme = new BasicScheme();
@@ -343,7 +347,7 @@ public class TestAuthenticationStrategy {
     }
 
     @Test
-    public void testAuthSucceededNoCache() throws Exception {
+    void testAuthSucceededNoCache() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final BasicScheme authScheme = new BasicScheme();
@@ -354,11 +358,11 @@ public class TestAuthenticationStrategy {
 
         authStrategy.authSucceeded(authhost, authScheme, context);
         final AuthCache authCache = context.getAuthCache();
-        Assert.assertNotNull(authCache);
+        Assertions.assertNotNull(authCache);
     }
 
     @Test
-    public void testAuthScemeNotCompleted() throws Exception {
+    void testAuthScemeNotCompleted() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final BasicScheme authScheme = new BasicScheme();
@@ -373,7 +377,7 @@ public class TestAuthenticationStrategy {
     }
 
     @Test
-    public void testAuthScemeNonCacheable() throws Exception {
+    void testAuthScemeNonCacheable() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final AuthScheme authScheme = Mockito.mock(AuthScheme.class);
@@ -390,25 +394,25 @@ public class TestAuthenticationStrategy {
     }
 
     @Test
-    public void testAuthFailedInvalidInput() throws Exception {
+    void testAuthFailedInvalidInput() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("locahost", 80);
         final BasicScheme authScheme = new BasicScheme();
         final HttpClientContext context = HttpClientContext.create();
         try {
             authStrategy.authFailed(null, authScheme, context);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
         try {
             authStrategy.authFailed(authhost, authScheme, null);
-            Assert.fail("IllegalArgumentException expected");
-        } catch (final IllegalArgumentException ex) {
+            Assertions.fail("IllegalArgumentException expected");
+        } catch (final IllegalArgumentException expected) {
         }
     }
 
     @Test
-    public void testAuthFailed() throws Exception {
+    void testAuthFailed() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final BasicScheme authScheme = new BasicScheme();
@@ -424,7 +428,7 @@ public class TestAuthenticationStrategy {
     }
 
     @Test
-    public void testAuthFailedNoCache() throws Exception {
+    void testAuthFailedNoCache() throws Exception {
         final TargetAuthenticationStrategy authStrategy = new TargetAuthenticationStrategy();
         final HttpHost authhost = new HttpHost("somehost", 80);
         final BasicScheme authScheme = new BasicScheme();

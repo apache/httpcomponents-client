@@ -36,8 +36,8 @@ import org.apache.http.impl.bootstrap.ServerBootstrap;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * Base class for tests using {@link LocalTestServer}. The server will not be started
@@ -69,8 +69,8 @@ public abstract class LocalServerTestBase {
         return this.scheme.name();
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    protected void setUp() throws Exception {
         final SocketConfig socketConfig = SocketConfig.custom()
                 .setSoTimeout(15000)
                 .build();
@@ -89,8 +89,8 @@ public abstract class LocalServerTestBase {
                 .setConnectionManager(this.connManager);
     }
 
-    @After
-    public void shutDown() throws Exception {
+    @AfterEach
+    protected void shutDown() throws Exception {
         if (this.httpclient != null) {
             this.httpclient.close();
         }

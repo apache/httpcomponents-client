@@ -36,23 +36,23 @@ import org.apache.http.entity.ContentType;
 import org.apache.http.entity.mime.content.FileBody;
 import org.apache.http.entity.mime.content.InputStreamBody;
 import org.apache.http.entity.mime.content.StringBody;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestFormBodyPartBuilder {
+class TestFormBodyPartBuilder {
 
     @Test
-    public void testBuildBodyPartBasics() throws Exception {
+    void testBuildBodyPartBasics() throws Exception {
         final StringBody stringBody = new StringBody("stuff", ContentType.TEXT_PLAIN);
         final FormBodyPart bodyPart = FormBodyPartBuilder.create()
                 .setName("blah")
                 .setBody(stringBody)
                 .build();
-        Assert.assertNotNull(bodyPart);
-        Assert.assertEquals("blah", bodyPart.getName());
-        Assert.assertEquals(stringBody, bodyPart.getBody());
+        Assertions.assertNotNull(bodyPart);
+        Assertions.assertEquals("blah", bodyPart.getName());
+        Assertions.assertEquals(stringBody, bodyPart.getBody());
         final Header header = bodyPart.getHeader();
-        Assert.assertNotNull(header);
+        Assertions.assertNotNull(header);
         assertFields(Arrays.asList(
                         new MinimalField("Content-Disposition", "form-data; name=\"blah\""),
                         new MinimalField("Content-Type", "text/plain; charset=ISO-8859-1"),
@@ -61,7 +61,7 @@ public class TestFormBodyPartBuilder {
     }
 
     @Test
-    public void testCharacterStuffing() throws Exception {
+    void testCharacterStuffing() throws Exception {
         final FormBodyPartBuilder builder = FormBodyPartBuilder.create();
         final InputStreamBody fileBody = new InputStreamBody(new ByteArrayInputStream(
                 "hello world".getBytes("UTF-8")), "stuff_with \"quotes\" and \\slashes\\.bin");
@@ -70,11 +70,11 @@ public class TestFormBodyPartBuilder {
                 .setBody(fileBody)
                 .build();
 
-        Assert.assertNotNull(bodyPart2);
-        Assert.assertEquals("yada_with \"quotes\" and \\slashes\\", bodyPart2.getName());
-        Assert.assertEquals(fileBody, bodyPart2.getBody());
+        Assertions.assertNotNull(bodyPart2);
+        Assertions.assertEquals("yada_with \"quotes\" and \\slashes\\", bodyPart2.getName());
+        Assertions.assertEquals(fileBody, bodyPart2.getBody());
         final Header header2 = bodyPart2.getHeader();
-        Assert.assertNotNull(header2);
+        Assertions.assertNotNull(header2);
         assertFields(Arrays.asList(
                         new MinimalField("Content-Disposition", "form-data; name=\"yada_with \\\"quotes\\\" " +
                                 "and \\\\slashes\\\\\"; filename=\"stuff_with \\\"quotes\\\" and \\\\slashes\\\\.bin\""),
@@ -84,18 +84,18 @@ public class TestFormBodyPartBuilder {
     }
 
     @Test
-    public void testBuildBodyPartMultipleBuilds() throws Exception {
+    void testBuildBodyPartMultipleBuilds() throws Exception {
         final StringBody stringBody = new StringBody("stuff", ContentType.TEXT_PLAIN);
         final FormBodyPartBuilder builder = FormBodyPartBuilder.create();
         final FormBodyPart bodyPart1 = builder
                 .setName("blah")
                 .setBody(stringBody)
                 .build();
-        Assert.assertNotNull(bodyPart1);
-        Assert.assertEquals("blah", bodyPart1.getName());
-        Assert.assertEquals(stringBody, bodyPart1.getBody());
+        Assertions.assertNotNull(bodyPart1);
+        Assertions.assertEquals("blah", bodyPart1.getName());
+        Assertions.assertEquals(stringBody, bodyPart1.getBody());
         final Header header1 = bodyPart1.getHeader();
-        Assert.assertNotNull(header1);
+        Assertions.assertNotNull(header1);
         assertFields(Arrays.asList(
                         new MinimalField("Content-Disposition", "form-data; name=\"blah\""),
                         new MinimalField("Content-Type", "text/plain; charset=ISO-8859-1"),
@@ -107,11 +107,11 @@ public class TestFormBodyPartBuilder {
                 .setBody(fileBody)
                 .build();
 
-        Assert.assertNotNull(bodyPart2);
-        Assert.assertEquals("yada", bodyPart2.getName());
-        Assert.assertEquals(fileBody, bodyPart2.getBody());
+        Assertions.assertNotNull(bodyPart2);
+        Assertions.assertEquals("yada", bodyPart2.getName());
+        Assertions.assertEquals(fileBody, bodyPart2.getBody());
         final Header header2 = bodyPart2.getHeader();
-        Assert.assertNotNull(header2);
+        Assertions.assertNotNull(header2);
         assertFields(Arrays.asList(
                         new MinimalField("Content-Disposition", "form-data; name=\"yada\"; filename=\"stuff.bin\""),
                         new MinimalField("Content-Type", "application/octet-stream"),
@@ -120,7 +120,7 @@ public class TestFormBodyPartBuilder {
     }
 
     @Test
-    public void testBuildBodyPartCustomHeaders() throws Exception {
+    void testBuildBodyPartCustomHeaders() throws Exception {
         final StringBody stringBody = new StringBody("stuff", ContentType.TEXT_PLAIN);
         final FormBodyPartBuilder builder = FormBodyPartBuilder.create("blah", stringBody);
         final FormBodyPart bodyPart1 = builder
@@ -132,9 +132,9 @@ public class TestFormBodyPartBuilder {
                 .addField("header3", "blah")
                 .build();
 
-        Assert.assertNotNull(bodyPart1);
+        Assertions.assertNotNull(bodyPart1);
         final Header header1 = bodyPart1.getHeader();
-        Assert.assertNotNull(header1);
+        Assertions.assertNotNull(header1);
 
         assertFields(Arrays.asList(
                 new MinimalField("header1", "blah"),
@@ -153,9 +153,9 @@ public class TestFormBodyPartBuilder {
                 .removeFields("header3")
                 .build();
 
-        Assert.assertNotNull(bodyPart2);
+        Assertions.assertNotNull(bodyPart2);
         final Header header2 = bodyPart2.getHeader();
-        Assert.assertNotNull(header2);
+        Assertions.assertNotNull(header2);
 
         assertFields(Arrays.asList(
                         new MinimalField("header1", "blah"),
@@ -171,9 +171,9 @@ public class TestFormBodyPartBuilder {
                 .addField("Content-Transfer-Encoding", "encoding stuff")
                 .build();
 
-        Assert.assertNotNull(bodyPart3);
+        Assertions.assertNotNull(bodyPart3);
         final Header header3 = bodyPart3.getHeader();
-        Assert.assertNotNull(header3);
+        Assertions.assertNotNull(header3);
 
         assertFields(Arrays.asList(
                         new MinimalField("header1", "blah"),
@@ -186,14 +186,14 @@ public class TestFormBodyPartBuilder {
     }
 
     private static void assertFields(final List<MinimalField> expected, final List<MinimalField> result) {
-        Assert.assertNotNull(result);
-        Assert.assertEquals(expected.size(), result.size());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(expected.size(), result.size());
         for (int i = 0; i < expected.size(); i++) {
             final MinimalField expectedField = expected.get(i);
             final MinimalField resultField = result.get(i);
-            Assert.assertNotNull(resultField);
-            Assert.assertEquals(expectedField.getName(), resultField.getName());
-            Assert.assertEquals(expectedField.getBody(), resultField.getBody());
+            Assertions.assertNotNull(resultField);
+            Assertions.assertEquals(expectedField.getName(), resultField.getName());
+            Assertions.assertEquals(expectedField.getBody(), resultField.getBody());
         }
     }
 

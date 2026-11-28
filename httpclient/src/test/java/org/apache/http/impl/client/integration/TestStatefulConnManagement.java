@@ -44,13 +44,13 @@ import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test cases for state-ful connections.
  */
-public class TestStatefulConnManagement extends LocalServerTestBase {
+class TestStatefulConnManagement extends LocalServerTestBase {
 
     private static class SimpleService implements HttpRequestHandler {
 
@@ -70,7 +70,7 @@ public class TestStatefulConnManagement extends LocalServerTestBase {
     }
 
     @Test
-    public void testStatefulConnections() throws Exception {
+    void testStatefulConnections() throws Exception {
 
         final int workerCount = 5;
         final int requestCount = 5;
@@ -114,7 +114,7 @@ public class TestStatefulConnManagement extends LocalServerTestBase {
             if (ex != null) {
                 throw ex;
             }
-            Assert.assertEquals(requestCount, worker.getCount());
+            Assertions.assertEquals(requestCount, worker.getCount());
         }
 
         for (final HttpContext context : contexts) {
@@ -122,8 +122,8 @@ public class TestStatefulConnManagement extends LocalServerTestBase {
 
             for (int r = 0; r < requestCount; r++) {
                 final String state = (String) context.getAttribute("r" + r);
-                Assert.assertNotNull(state);
-                Assert.assertEquals(uid, state);
+                Assertions.assertNotNull(state);
+                Assertions.assertEquals(uid, state);
             }
         }
 
@@ -194,7 +194,7 @@ public class TestStatefulConnManagement extends LocalServerTestBase {
     }
 
     @Test
-    public void testRouteSpecificPoolRecylcing() throws Exception {
+    void testRouteSpecificPoolRecylcing() throws Exception {
         // This tests what happens when a maxed connection pool needs
         // to kill the last idle connection to a route to build a new
         // one to the same route.

@@ -130,8 +130,8 @@ class RequestProtocolCompliance {
     private void stripOtherFreshnessDirectivesWithNoCache(final HttpRequest request) {
         final List<HeaderElement> outElts = new ArrayList<HeaderElement>();
         boolean shouldStrip = false;
-        for(final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (!disallowedWithNoCache.contains(elt.getName())) {
                     outElts.add(elt);
                 }
@@ -150,7 +150,7 @@ class RequestProtocolCompliance {
     private String buildHeaderFromElements(final List<HeaderElement> outElts) {
         final StringBuilder newHdr = new StringBuilder("");
         boolean first = true;
-        for(final HeaderElement elt : outElts) {
+        for (final HeaderElement elt : outElts) {
             if (!first) {
                 newHdr.append(",");
             } else {
@@ -374,8 +374,8 @@ class RequestProtocolCompliance {
     }
 
     private RequestProtocolError requestContainsNoCacheDirectiveWithFieldName(final HttpRequest request) {
-        for(final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.CACHE_CONTROL_NO_CACHE.equalsIgnoreCase(elt.getName())
                     && elt.getValue() != null) {
                     return RequestProtocolError.NO_CACHE_DIRECTIVE_WITH_FIELD_NAME;

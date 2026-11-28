@@ -55,11 +55,11 @@ import org.apache.http.protocol.ResponseContent;
 import org.apache.http.protocol.ResponseDate;
 import org.apache.http.protocol.ResponseServer;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestClientAuthenticationFallBack extends LocalServerTestBase {
+class TestClientAuthenticationFallBack extends LocalServerTestBase {
 
     public class ResponseBasicUnauthorized implements HttpResponseInterceptor {
 
@@ -75,8 +75,8 @@ public class TestClientAuthenticationFallBack extends LocalServerTestBase {
 
     }
 
-    @Before @Override
-    public void setUp() throws Exception {
+    @BeforeEach @Override
+    protected void setUp() throws Exception {
         super.setUp();
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
@@ -138,7 +138,7 @@ public class TestClientAuthenticationFallBack extends LocalServerTestBase {
     }
 
     @Test
-    public void testBasicAuthenticationSuccess() throws Exception {
+    void testBasicAuthenticationSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
@@ -151,12 +151,12 @@ public class TestClientAuthenticationFallBack extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
         final AuthScope authscope = credsProvider.getAuthScope();
-        Assert.assertNotNull(authscope);
-        Assert.assertEquals("test realm", authscope.getRealm());
+        Assertions.assertNotNull(authscope);
+        Assertions.assertEquals("test realm", authscope.getRealm());
     }
 
 }

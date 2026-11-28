@@ -48,13 +48,13 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.message.BasicHeader;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestAsynchronousValidator {
+class TestAsynchronousValidator {
 
     private AsynchronousValidator impl;
 
@@ -67,8 +67,8 @@ public class TestAsynchronousValidator {
 
     private SchedulingStrategy mockSchedulingStrategy;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         mockClient = mock(CachingExec.class);
         route = new HttpRoute(new HttpHost("foo.example.com", 80));
         request = HttpRequestWrapper.wrap(new HttpGet("/"));
@@ -80,7 +80,7 @@ public class TestAsynchronousValidator {
     }
 
     @Test
-    public void testRevalidateCacheEntrySchedulesExecutionAndPopulatesIdentifier() {
+    void testRevalidateCacheEntrySchedulesExecutionAndPopulatesIdentifier() {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         when(mockCacheEntry.hasVariants()).thenReturn(false);
@@ -90,11 +90,11 @@ public class TestAsynchronousValidator {
         verify(mockCacheEntry).hasVariants();
         verify(mockSchedulingStrategy).schedule(isA(AsynchronousValidationRequest.class));
 
-        Assert.assertEquals(1, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(1, impl.getScheduledIdentifiers().size());
     }
 
     @Test
-    public void testMarkCompleteRemovesIdentifier() {
+    void testMarkCompleteRemovesIdentifier() {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         when(mockCacheEntry.hasVariants()).thenReturn(false);
@@ -105,15 +105,15 @@ public class TestAsynchronousValidator {
         verify(mockCacheEntry).hasVariants();
         verify(mockSchedulingStrategy).schedule(cap.capture());
 
-        Assert.assertEquals(1, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(1, impl.getScheduledIdentifiers().size());
 
         impl.markComplete(cap.getValue().getIdentifier());
 
-        Assert.assertEquals(0, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(0, impl.getScheduledIdentifiers().size());
     }
 
     @Test
-    public void testRevalidateCacheEntryDoesNotPopulateIdentifierOnRejectedExecutionException() {
+    void testRevalidateCacheEntryDoesNotPopulateIdentifierOnRejectedExecutionException() {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         when(mockCacheEntry.hasVariants()).thenReturn(false);
@@ -123,12 +123,12 @@ public class TestAsynchronousValidator {
 
         verify(mockCacheEntry).hasVariants();
 
-        Assert.assertEquals(0, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(0, impl.getScheduledIdentifiers().size());
         verify(mockSchedulingStrategy).schedule(isA(AsynchronousValidationRequest.class));
     }
 
     @Test
-    public void testRevalidateCacheEntryProperlyCollapsesRequest() {
+    void testRevalidateCacheEntryProperlyCollapsesRequest() {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         when(mockCacheEntry.hasVariants()).thenReturn(false);
@@ -139,11 +139,11 @@ public class TestAsynchronousValidator {
         verify(mockCacheEntry, times(2)).hasVariants();
         verify(mockSchedulingStrategy).schedule(isA(AsynchronousValidationRequest.class));
 
-        Assert.assertEquals(1, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(1, impl.getScheduledIdentifiers().size());
     }
 
     @Test
-    public void testVariantsBothRevalidated() {
+    void testVariantsBothRevalidated() {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         final HttpRequest req1 = new HttpGet("/");
@@ -167,11 +167,11 @@ public class TestAsynchronousValidator {
         verify(mockCacheEntry, times(2)).getHeaders(HeaderConstants.VARY);
         verify(mockSchedulingStrategy, times(2)).schedule(isA(AsynchronousValidationRequest.class));
 
-        Assert.assertEquals(2, impl.getScheduledIdentifiers().size());
+        Assertions.assertEquals(2, impl.getScheduledIdentifiers().size());
     }
 
     @Test
-    public void testRevalidateCacheEntryEndToEnd() throws Exception {
+    void testRevalidateCacheEntryEndToEnd() throws Exception {
         final CacheConfig config = CacheConfig.custom()
             .setAsynchronousWorkersMax(1)
             .setAsynchronousWorkersCore(1)
@@ -189,18 +189,18 @@ public class TestAsynchronousValidator {
             // shut down backend executor and make sure all finishes properly, 1 second should be sufficient
             schedulingStrategy.close();
             schedulingStrategy.awaitTermination(1, TimeUnit.SECONDS);
-        } catch (final InterruptedException ie) {
+        } catch (final InterruptedException ignore) {
 
         } finally {
             verify(mockCacheEntry).hasVariants();
             verify(mockClient).revalidateCacheEntry(route, request, context, mockExecAware, mockCacheEntry);
 
-            Assert.assertEquals(0, impl.getScheduledIdentifiers().size());
+            Assertions.assertEquals(0, impl.getScheduledIdentifiers().size());
         }
     }
 
     @Test
-    public void testSchedulingStrategyShutdownOnClose() throws IOException {
+    void testSchedulingStrategyShutdownOnClose() throws IOException {
         impl = new AsynchronousValidator(mockSchedulingStrategy);
 
         impl.close();

@@ -38,14 +38,15 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.junit.jupiter.api.Assertions;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestServiceUnavailableRetryExec {
+class TestServiceUnavailableRetryExec {
 
     @Mock
     private ClientExecChain requestExecutor;
@@ -57,15 +58,15 @@ public class TestServiceUnavailableRetryExec {
     private ServiceUnavailableRetryExec retryExec;
     private HttpHost target;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         retryExec = new ServiceUnavailableRetryExec(requestExecutor, retryStrategy);
         target = new HttpHost("localhost", 80);
     }
 
     @Test
-    public void testFundamentals() throws Exception {
+    void testFundamentals() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpGet get = new HttpGet("/test");
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
@@ -94,32 +95,34 @@ public class TestServiceUnavailableRetryExec {
         Mockito.verify(response, Mockito.times(1)).close();
     }
 
-    @Test(expected = RuntimeException.class)
-    public void testStrategyRuntimeException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testStrategyRuntimeException() throws Exception {
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response);
-        Mockito.doThrow(new RuntimeException("Ooopsie")).when(retryStrategy).retryRequest(
-                Mockito.<HttpResponse>any(),
-                Mockito.anyInt(),
-                Mockito.<HttpContext>any());
-        try {
-            retryExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response);
+            Mockito.doThrow(new RuntimeException("Ooopsie")).when(retryStrategy).retryRequest(
+                    Mockito.<HttpResponse>any(),
+                    Mockito.anyInt(),
+                    Mockito.<HttpContext>any());
+            try {
+                retryExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
     @Test
-    public void testNonRepeatableEntityResponseReturnedImmediately() throws Exception {
+    void testNonRepeatableEntityResponseReturnedImmediately() throws Exception {
         final HttpRoute route = new HttpRoute(target);
 
         final HttpEntity entity = Mockito.mock(HttpEntity.class);

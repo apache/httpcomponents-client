@@ -32,13 +32,13 @@ import java.util.Set;
 import org.apache.http.ProtocolVersion;
 import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.message.BasicStatusLine;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestHttpOptions {
+class TestHttpOptions {
 
     @Test
-    public void testMultipleAllows() {
+    void testMultipleAllows() {
         final ProtocolVersion proto = new ProtocolVersion("HTTP", 1, 1);
         final BasicStatusLine line = new BasicStatusLine(proto, 200, "test reason");
         final BasicHttpResponse resp = new BasicHttpResponse(line);
@@ -48,8 +48,8 @@ public class TestHttpOptions {
         final HttpOptions opt = new HttpOptions();
         final Set<String> methodsName = opt.getAllowedMethods(resp);
 
-        Assert.assertTrue(methodsName.contains("POST"));
-        Assert.assertTrue(methodsName.contains("GET"));
+        Assertions.assertTrue(methodsName.contains("POST"));
+        Assertions.assertTrue(methodsName.contains("GET"));
     }
 
 }

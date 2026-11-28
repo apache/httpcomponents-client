@@ -38,12 +38,12 @@ import org.apache.http.client.cache.HttpCacheEntry;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"boxing","static-access"}) // this is test code
-public class TestCacheKeyGenerator {
+class TestCacheKeyGenerator {
 
     private static final BasicHttpRequest REQUEST_FULL_EPISODES = new BasicHttpRequest("GET",
             "/full_episodes");
@@ -54,8 +54,8 @@ public class TestCacheKeyGenerator {
     private HttpCacheEntry mockEntry;
     private HttpRequest mockRequest;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         defaultHost = new HttpHost("foo.example.com");
         mockEntry = mock(HttpCacheEntry.class);
         mockRequest = mock(HttpRequest.class);
@@ -63,77 +63,77 @@ public class TestCacheKeyGenerator {
     }
 
     @Test
-    public void testExtractsUriFromAbsoluteUriInRequest() {
+    void testExtractsUriFromAbsoluteUriInRequest() {
         final HttpHost host = new HttpHost("bar.example.com");
         final HttpRequest req = new HttpGet("http://foo.example.com/");
-        Assert.assertEquals("http://foo.example.com:80/", extractor.getURI(host, req));
+        Assertions.assertEquals("http://foo.example.com:80/", extractor.getURI(host, req));
     }
 
     @Test
-    public void testGetURIWithDefaultPortAndScheme() {
-        Assert.assertEquals("http://www.comcast.net:80/", extractor.getURI(new HttpHost(
+    void testGetURIWithDefaultPortAndScheme() {
+        Assertions.assertEquals("http://www.comcast.net:80/", extractor.getURI(new HttpHost(
                 "www.comcast.net"), REQUEST_ROOT));
 
-        Assert.assertEquals("http://www.fancast.com:80/full_episodes", extractor.getURI(new HttpHost(
+        Assertions.assertEquals("http://www.fancast.com:80/full_episodes", extractor.getURI(new HttpHost(
                 "www.fancast.com"), REQUEST_FULL_EPISODES));
     }
 
     @Test
-    public void testGetURIWithDifferentScheme() {
-        Assert.assertEquals("https://www.comcast.net:443/", extractor.getURI(new HttpHost(
+    void testGetURIWithDifferentScheme() {
+        Assertions.assertEquals("https://www.comcast.net:443/", extractor.getURI(new HttpHost(
                 "www.comcast.net", -1, "https"), REQUEST_ROOT));
 
-        Assert.assertEquals("myhttp://www.fancast.com/full_episodes", extractor.getURI(
+        Assertions.assertEquals("myhttp://www.fancast.com/full_episodes", extractor.getURI(
                 new HttpHost("www.fancast.com", -1, "myhttp"), REQUEST_FULL_EPISODES));
     }
 
     @Test
-    public void testGetURIWithDifferentPort() {
-        Assert.assertEquals("http://www.comcast.net:8080/", extractor.getURI(new HttpHost(
+    void testGetURIWithDifferentPort() {
+        Assertions.assertEquals("http://www.comcast.net:8080/", extractor.getURI(new HttpHost(
                 "www.comcast.net", 8080), REQUEST_ROOT));
 
-        Assert.assertEquals("http://www.fancast.com:9999/full_episodes", extractor.getURI(
+        Assertions.assertEquals("http://www.fancast.com:9999/full_episodes", extractor.getURI(
                 new HttpHost("www.fancast.com", 9999), REQUEST_FULL_EPISODES));
     }
 
     @Test
-    public void testGetURIWithDifferentPortAndScheme() {
-        Assert.assertEquals("https://www.comcast.net:8080/", extractor.getURI(new HttpHost(
+    void testGetURIWithDifferentPortAndScheme() {
+        Assertions.assertEquals("https://www.comcast.net:8080/", extractor.getURI(new HttpHost(
                 "www.comcast.net", 8080, "https"), REQUEST_ROOT));
 
-        Assert.assertEquals("myhttp://www.fancast.com:9999/full_episodes", extractor.getURI(
+        Assertions.assertEquals("myhttp://www.fancast.com:9999/full_episodes", extractor.getURI(
                 new HttpHost("www.fancast.com", 9999, "myhttp"), REQUEST_FULL_EPISODES));
     }
 
     @Test
-    public void testGetURIWithQueryParameters() {
-        Assert.assertEquals("http://www.comcast.net:80/?foo=bar", extractor.getURI(new HttpHost(
+    void testGetURIWithQueryParameters() {
+        Assertions.assertEquals("http://www.comcast.net:80/?foo=bar", extractor.getURI(new HttpHost(
                 "www.comcast.net", -1, "http"), new BasicHttpRequest("GET", "/?foo=bar")));
-        Assert.assertEquals("http://www.fancast.com:80/full_episodes?foo=bar", extractor.getURI(
+        Assertions.assertEquals("http://www.fancast.com:80/full_episodes?foo=bar", extractor.getURI(
                 new HttpHost("www.fancast.com", -1, "http"), new BasicHttpRequest("GET",
                         "/full_episodes?foo=bar")));
     }
 
     @Test
-    public void testGetVariantURIWithNoVaryHeaderReturnsNormalURI() {
+    void testGetVariantURIWithNoVaryHeaderReturnsNormalURI() {
         final String theURI = "theURI";
         when(mockEntry.hasVariants()).thenReturn(false);
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
 
         final String result = extractor.getVariantURI(defaultHost, mockRequest, mockEntry);
         verify(mockEntry).hasVariants();
-        Assert.assertSame(theURI, result);
+        Assertions.assertSame(theURI, result);
     }
 
     @Test
-    public void testGetVariantURIWithSingleValueVaryHeaderPrepends() {
+    void testGetVariantURIWithSingleValueVaryHeaderPrepends() {
         final String theURI = "theURI";
         final Header[] varyHeaders = { new BasicHeader("Vary", "Accept-Encoding") };
         final Header[] encHeaders = { new BasicHeader("Accept-Encoding", "gzip") };
@@ -141,8 +141,8 @@ public class TestCacheKeyGenerator {
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
@@ -156,19 +156,19 @@ public class TestCacheKeyGenerator {
         verify(mockEntry).hasVariants();
         verify(mockEntry).getHeaders("Vary");
         verify(mockRequest).getHeaders("Accept-Encoding");
-        Assert.assertEquals("{Accept-Encoding=gzip}" + theURI, result);
+        Assertions.assertEquals("{Accept-Encoding=gzip}" + theURI, result);
     }
 
     @Test
-    public void testGetVariantURIWithMissingRequestHeader() {
+    void testGetVariantURIWithMissingRequestHeader() {
         final String theURI = "theURI";
         final Header[] noHeaders = new Header[0];
         final Header[] varyHeaders = { new BasicHeader("Vary", "Accept-Encoding") };
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
@@ -182,11 +182,11 @@ public class TestCacheKeyGenerator {
         verify(mockEntry).hasVariants();
         verify(mockEntry).getHeaders("Vary");
         verify(mockRequest).getHeaders("Accept-Encoding");
-        Assert.assertEquals("{Accept-Encoding=}" + theURI, result);
+        Assertions.assertEquals("{Accept-Encoding=}" + theURI, result);
     }
 
     @Test
-    public void testGetVariantURIAlphabetizesWithMultipleVaryingHeaders() {
+    void testGetVariantURIAlphabetizesWithMultipleVaryingHeaders() {
         final String theURI = "theURI";
         final Header[] varyHeaders = { new BasicHeader("Vary", "User-Agent, Accept-Encoding") };
         final Header[] encHeaders = { new BasicHeader("Accept-Encoding", "gzip") };
@@ -194,8 +194,8 @@ public class TestCacheKeyGenerator {
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
@@ -211,11 +211,11 @@ public class TestCacheKeyGenerator {
         verify(mockEntry).getHeaders("Vary");
         verify(mockRequest).getHeaders("Accept-Encoding");
         verify(mockRequest).getHeaders("User-Agent");
-        Assert.assertEquals("{Accept-Encoding=gzip&User-Agent=browser}" + theURI, result);
+        Assertions.assertEquals("{Accept-Encoding=gzip&User-Agent=browser}" + theURI, result);
     }
 
     @Test
-    public void testGetVariantURIHandlesMultipleVaryHeaders() {
+    void testGetVariantURIHandlesMultipleVaryHeaders() {
         final String theURI = "theURI";
         final Header[] varyHeaders = { new BasicHeader("Vary", "User-Agent"),
                 new BasicHeader("Vary", "Accept-Encoding") };
@@ -224,8 +224,8 @@ public class TestCacheKeyGenerator {
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
@@ -240,11 +240,11 @@ public class TestCacheKeyGenerator {
         verify(mockEntry).getHeaders("Vary");
         verify(mockRequest).getHeaders("Accept-Encoding");
         verify(mockRequest).getHeaders("User-Agent");
-        Assert.assertEquals("{Accept-Encoding=gzip&User-Agent=browser}" + theURI, result);
+        Assertions.assertEquals("{Accept-Encoding=gzip&User-Agent=browser}" + theURI, result);
     }
 
     @Test
-    public void testGetVariantURIHandlesMultipleLineRequestHeaders() {
+    void testGetVariantURIHandlesMultipleLineRequestHeaders() {
         final String theURI = "theURI";
         final Header[] varyHeaders = { new BasicHeader("Vary", "User-Agent, Accept-Encoding") };
         final Header[] encHeaders = { new BasicHeader("Accept-Encoding", "gzip"),
@@ -253,8 +253,8 @@ public class TestCacheKeyGenerator {
         extractor = new CacheKeyGenerator() {
             @Override
             public String getURI(final HttpHost h, final HttpRequest req) {
-                Assert.assertSame(defaultHost, h);
-                Assert.assertSame(mockRequest, req);
+                Assertions.assertSame(defaultHost, h);
+                Assertions.assertSame(mockRequest, req);
                 return theURI;
             }
         };
@@ -269,7 +269,7 @@ public class TestCacheKeyGenerator {
         verify(mockEntry).getHeaders("Vary");
         verify(mockRequest).getHeaders("Accept-Encoding");
         verify(mockRequest).getHeaders("User-Agent");
-        Assert
+        Assertions
                 .assertEquals("{Accept-Encoding=gzip%2C+deflate&User-Agent=browser}" + theURI,
                         result);
     }
@@ -289,136 +289,136 @@ public class TestCacheKeyGenerator {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.2.3
      */
     @Test
-    public void testEmptyPortEquivalentToDefaultPortForHttp() {
+    void testEmptyPortEquivalentToDefaultPortForHttp() {
         final HttpHost host1 = new HttpHost("foo.example.com:");
         final HttpHost host2 = new HttpHost("foo.example.com:80");
         final HttpRequest req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
+        Assertions.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
     }
 
     @Test
-    public void testEmptyPortEquivalentToDefaultPortForHttps() {
+    void testEmptyPortEquivalentToDefaultPortForHttps() {
         final HttpHost host1 = new HttpHost("foo.example.com", -1, "https");
         final HttpHost host2 = new HttpHost("foo.example.com", 443, "https");
         final HttpRequest req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
         final String uri1 = extractor.getURI(host1, req);
         final String uri2 = extractor.getURI(host2, req);
-        Assert.assertEquals(uri1, uri2);
+        Assertions.assertEquals(uri1, uri2);
     }
 
     @Test
-    public void testEmptyPortEquivalentToDefaultPortForHttpsAbsoluteURI() {
+    void testEmptyPortEquivalentToDefaultPortForHttpsAbsoluteURI() {
         final HttpHost host = new HttpHost("foo.example.com", -1, "https");
         final HttpGet get1 = new HttpGet("https://bar.example.com:/");
         final HttpGet get2 = new HttpGet("https://bar.example.com:443/");
         final String uri1 = extractor.getURI(host, get1);
         final String uri2 = extractor.getURI(host, get2);
-        Assert.assertEquals(uri1, uri2);
+        Assertions.assertEquals(uri1, uri2);
     }
 
     @Test
-    public void testNotProvidedPortEquivalentToDefaultPortForHttpsAbsoluteURI() {
+    void testNotProvidedPortEquivalentToDefaultPortForHttpsAbsoluteURI() {
         final HttpHost host = new HttpHost("foo.example.com", -1, "https");
         final HttpGet get1 = new HttpGet("https://bar.example.com/");
         final HttpGet get2 = new HttpGet("https://bar.example.com:443/");
         final String uri1 = extractor.getURI(host, get1);
         final String uri2 = extractor.getURI(host, get2);
-        Assert.assertEquals(uri1, uri2);
+        Assertions.assertEquals(uri1, uri2);
     }
 
     @Test
-    public void testNotProvidedPortEquivalentToDefaultPortForHttp() {
+    void testNotProvidedPortEquivalentToDefaultPortForHttp() {
         final HttpHost host1 = new HttpHost("foo.example.com");
         final HttpHost host2 = new HttpHost("foo.example.com:80");
         final HttpRequest req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
+        Assertions.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
     }
 
     @Test
-    public void testHostNameComparisonsAreCaseInsensitive() {
+    void testHostNameComparisonsAreCaseInsensitive() {
         final HttpHost host1 = new HttpHost("foo.example.com");
         final HttpHost host2 = new HttpHost("FOO.EXAMPLE.COM");
         final HttpRequest req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
+        Assertions.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
     }
 
     @Test
-    public void testSchemeNameComparisonsAreCaseInsensitive() {
+    void testSchemeNameComparisonsAreCaseInsensitive() {
         final HttpHost host1 = new HttpHost("foo.example.com", -1, "http");
         final HttpHost host2 = new HttpHost("foo.example.com", -1, "HTTP");
         final HttpRequest req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
+        Assertions.assertEquals(extractor.getURI(host1, req), extractor.getURI(host2, req));
     }
 
     @Test
-    public void testEmptyAbsPathIsEquivalentToSlash() {
+    void testEmptyAbsPathIsEquivalentToSlash() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new HttpGet("http://foo.example.com");
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testExtraDotSegmentsAreIgnored() {
+    void testExtraDotSegmentsAreIgnored() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new HttpGet("http://foo.example.com/./");
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testExtraDotDotSegmentsAreIgnored() {
+    void testExtraDotDotSegmentsAreIgnored() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new HttpGet("http://foo.example.com/.././../");
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testIntermidateDotDotSegementsAreEquivalent() {
+    void testIntermidateDotDotSegementsAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/home.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith/../home.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testIntermidateEncodedDotDotSegementsAreEquivalent() {
+    void testIntermidateEncodedDotDotSegementsAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/home.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith%2F../home.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testIntermidateDotSegementsAreEquivalent() {
+    void testIntermidateDotSegementsAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/~smith/home.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith/./home.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testEquivalentPathEncodingsAreEquivalent() {
+    void testEquivalentPathEncodingsAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/~smith/home.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith/home.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testEquivalentExtraPathEncodingsAreEquivalent() {
+    void testEquivalentExtraPathEncodingsAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/~smith/home.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith%2Fhome.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 
     @Test
-    public void testEquivalentExtraPathEncodingsWithPercentAreEquivalent() {
+    void testEquivalentExtraPathEncodingsWithPercentAreEquivalent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new BasicHttpRequest("GET", "/~smith/home%20folder.html", HttpVersion.HTTP_1_1);
         final HttpRequest req2 = new BasicHttpRequest("GET", "/%7Esmith%2Fhome%20folder.html", HttpVersion.HTTP_1_1);
-        Assert.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
+        Assertions.assertEquals(extractor.getURI(host, req1), extractor.getURI(host, req2));
     }
 }

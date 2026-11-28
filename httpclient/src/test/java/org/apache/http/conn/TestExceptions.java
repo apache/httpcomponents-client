@@ -28,8 +28,8 @@
 package org.apache.http.conn;
 
 import org.apache.http.HttpHost;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -38,92 +38,92 @@ import java.net.InetAddress;
  * Unit tests for exceptions.
  * Trivial, but it looks better in the Clover reports.
  */
-public class TestExceptions {
+class TestExceptions {
 
     @Test
-    public void testConnectTimeoutExceptionNullMessage() {
+    void testConnectTimeoutExceptionNullMessage() {
         final ConnectTimeoutException ctx = new ConnectTimeoutException();
-        Assert.assertNull(ctx.getMessage());
+        Assertions.assertNull(ctx.getMessage());
     }
 
     @Test
-    public void testConnectTimeoutExceptionSimpleMessage() {
+    void testConnectTimeoutExceptionSimpleMessage() {
         final ConnectTimeoutException ctx = new ConnectTimeoutException("sample exception message");
-        Assert.assertEquals("sample exception message", ctx.getMessage());
+        Assertions.assertEquals("sample exception message", ctx.getMessage());
     }
 
     @Test
-    public void testConnectTimeoutExceptionFromNullCause() {
+    void testConnectTimeoutExceptionFromNullCause() {
         final ConnectTimeoutException ctx = new ConnectTimeoutException(null, null);
-        Assert.assertEquals("Connect to remote host timed out", ctx.getMessage());
+        Assertions.assertEquals("Connect to remote host timed out", ctx.getMessage());
     }
 
     @Test
-    public void testConnectTimeoutExceptionFromCause() {
+    void testConnectTimeoutExceptionFromCause() {
         final IOException cause = new IOException("something awful");
         final ConnectTimeoutException ctx = new ConnectTimeoutException(cause, null);
-        Assert.assertEquals("Connect to remote host failed: something awful", ctx.getMessage());
+        Assertions.assertEquals("Connect to remote host failed: something awful", ctx.getMessage());
     }
 
     @Test
-    public void testConnectTimeoutExceptionFromCauseAndHost() {
+    void testConnectTimeoutExceptionFromCauseAndHost() {
         final HttpHost target = new HttpHost("localhost");
         final IOException cause = new IOException();
         final ConnectTimeoutException ctx = new ConnectTimeoutException(cause, target);
-        Assert.assertEquals("Connect to localhost timed out", ctx.getMessage());
+        Assertions.assertEquals("Connect to localhost timed out", ctx.getMessage());
     }
 
     @Test
-    public void testConnectTimeoutExceptionFromCauseHostAndRemoteAddress() throws Exception {
+    void testConnectTimeoutExceptionFromCauseHostAndRemoteAddress() throws Exception {
         final HttpHost target = new HttpHost("localhost");
         final InetAddress remoteAddress = InetAddress.getByAddress(new byte[] {1,2,3,4});
         final IOException cause = new IOException();
         final ConnectTimeoutException ctx = new ConnectTimeoutException(cause, target, remoteAddress);
-        Assert.assertEquals("Connect to localhost [/1.2.3.4] timed out", ctx.getMessage());
+        Assertions.assertEquals("Connect to localhost [/1.2.3.4] timed out", ctx.getMessage());
     }
 
     @Test
-    public void testHttpHostConnectExceptionFromNullCause() {
+    void testHttpHostConnectExceptionFromNullCause() {
         final HttpHostConnectException ctx = new HttpHostConnectException(null, null,
                 (InetAddress [])null);
-        Assert.assertEquals("Connect to remote host refused", ctx.getMessage());
+        Assertions.assertEquals("Connect to remote host refused", ctx.getMessage());
     }
 
     @Test
-    public void testHttpHostConnectExceptionFromCause() {
+    void testHttpHostConnectExceptionFromCause() {
         final IOException cause = new IOException("something awful");
         final HttpHostConnectException ctx = new HttpHostConnectException(cause, null);
-        Assert.assertEquals("Connect to remote host failed: something awful", ctx.getMessage());
+        Assertions.assertEquals("Connect to remote host failed: something awful", ctx.getMessage());
     }
 
     @Test
-    public void testHttpHostConnectExceptionFromCauseAndHost() {
+    void testHttpHostConnectExceptionFromCauseAndHost() {
         final HttpHost target = new HttpHost("localhost");
         final IOException cause = new IOException();
         final HttpHostConnectException ctx = new HttpHostConnectException(cause, target);
-        Assert.assertEquals("Connect to localhost refused", ctx.getMessage());
+        Assertions.assertEquals("Connect to localhost refused", ctx.getMessage());
     }
 
     @Test
-    public void testHttpHostConnectExceptionFromCauseHostAndRemoteAddress() throws Exception {
+    void testHttpHostConnectExceptionFromCauseHostAndRemoteAddress() throws Exception {
         final HttpHost target = new HttpHost("localhost");
         final InetAddress remoteAddress1 = InetAddress.getByAddress(new byte[] {1,2,3,4});
         final InetAddress remoteAddress2 = InetAddress.getByAddress(new byte[] {5,6,7,8});
         final IOException cause = new IOException();
         final HttpHostConnectException ctx = new HttpHostConnectException(cause, target,
                 remoteAddress1, remoteAddress2);
-        Assert.assertEquals("Connect to localhost [/1.2.3.4, /5.6.7.8] refused", ctx.getMessage());
+        Assertions.assertEquals("Connect to localhost [/1.2.3.4, /5.6.7.8] refused", ctx.getMessage());
     }
 
     @Test
-    public void testConnectionPoolTimeoutException() {
+    void testConnectionPoolTimeoutException() {
         final String msg = "sample exception message";
         ConnectionPoolTimeoutException cptx = new ConnectionPoolTimeoutException(msg);
-        Assert.assertFalse(!cptx.toString().contains(msg));
-        Assert.assertSame(msg, cptx.getMessage());
+        Assertions.assertFalse(!cptx.toString().contains(msg));
+        Assertions.assertSame(msg, cptx.getMessage());
 
         cptx = new ConnectionPoolTimeoutException();
-        Assert.assertNull(cptx.getMessage());
+        Assertions.assertNull(cptx.getMessage());
     }
 
 }

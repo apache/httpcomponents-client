@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 
-import junit.framework.TestCase;
+
 import net.spy.memcached.CASResponse;
 import net.spy.memcached.CASValue;
 import net.spy.memcached.MemcachedClientIF;
@@ -47,10 +47,14 @@ import org.apache.http.client.cache.HttpCacheUpdateCallback;
 import org.apache.http.client.cache.HttpCacheUpdateException;
 import org.apache.http.impl.client.cache.CacheConfig;
 import org.apache.http.impl.client.cache.HttpTestUtils;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
-public class TestMemcachedHttpCacheStorage extends TestCase {
+class TestMemcachedHttpCacheStorage {
     private MemcachedHttpCacheStorage impl;
     private MemcachedClientIF mockMemcachedClient;
     private KeyHashingScheme mockKeyHashingScheme;
@@ -60,9 +64,8 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     private MemcachedCacheEntry mockMemcachedCacheEntry3;
     private MemcachedCacheEntry mockMemcachedCacheEntry4;
 
-    @Override
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         mockMemcachedClient = mock(MemcachedClientIF.class);
         mockKeyHashingScheme = mock(KeyHashingScheme.class);
         mockMemcachedCacheEntryFactory = mock(MemcachedCacheEntryFactory.class);
@@ -76,7 +79,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testSuccessfulCachePut() throws IOException {
+    void testSuccessfulCachePut() throws IOException {
         final String url = "foo";
         final String key = "key";
         final HttpCacheEntry value = HttpTestUtils.makeCacheEntry();
@@ -99,7 +102,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCachePutFailsSilentlyWhenWeCannotHashAKey() throws IOException {
+    void testCachePutFailsSilentlyWhenWeCannotHashAKey() throws IOException {
         final String url = "foo";
         final HttpCacheEntry value = HttpTestUtils.makeCacheEntry();
         final byte[] serialized = HttpTestUtils.getRandomBytes(128);
@@ -118,7 +121,8 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
         verify(mockKeyHashingScheme).hash(url);
     }
 
-    public void testThrowsIOExceptionWhenMemcachedPutTimesOut() {
+    @Test
+    void testThrowsIOExceptionWhenMemcachedPutTimesOut() {
         final String url = "foo";
         final String key = "key";
         final HttpCacheEntry value = HttpTestUtils.makeCacheEntry();
@@ -146,9 +150,8 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCachePutThrowsIOExceptionIfCannotSerializeEntry() {
+    void testCachePutThrowsIOExceptionIfCannotSerializeEntry() {
         final String url = "foo";
-        final String key = "key";
         final HttpCacheEntry value = HttpTestUtils.makeCacheEntry();
 
         when(mockMemcachedCacheEntryFactory.getMemcachedCacheEntry(url, value))
@@ -168,7 +171,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testSuccessfulCacheGet() throws UnsupportedEncodingException,
+    void testSuccessfulCacheGet() throws UnsupportedEncodingException,
             IOException {
         final String url = "foo";
         final String key = "key";
@@ -195,7 +198,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testTreatsNoneByteArrayFromMemcachedAsCacheMiss() throws UnsupportedEncodingException,
+    void testTreatsNoneByteArrayFromMemcachedAsCacheMiss() throws UnsupportedEncodingException,
             IOException {
         final String url = "foo";
         final String key = "key";
@@ -212,7 +215,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testTreatsNullFromMemcachedAsCacheMiss() throws UnsupportedEncodingException,
+    void testTreatsNullFromMemcachedAsCacheMiss() throws UnsupportedEncodingException,
             IOException {
         final String url = "foo";
         final String key = "key";
@@ -229,7 +232,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testTreatsAsCacheMissIfCannotReconstituteEntry() throws UnsupportedEncodingException,
+    void testTreatsAsCacheMissIfCannotReconstituteEntry() throws UnsupportedEncodingException,
             IOException {
         final String url = "foo";
         final String key = "key";
@@ -250,7 +253,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testTreatsAsCacheMissIfCantHashStorageKey() throws UnsupportedEncodingException,
+    void testTreatsAsCacheMissIfCantHashStorageKey() throws UnsupportedEncodingException,
             IOException {
         final String url = "foo";
 
@@ -261,7 +264,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testThrowsIOExceptionIfMemcachedTimesOutOnGet() {
+    void testThrowsIOExceptionIfMemcachedTimesOutOnGet() {
         final String url = "foo";
         final String key = "key";
         when(mockKeyHashingScheme.hash(url)).thenReturn(key);
@@ -278,7 +281,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheRemove() throws IOException {
+    void testCacheRemove() throws IOException {
         final String url = "foo";
         final String key = "key";
         when(mockKeyHashingScheme.hash(url)).thenReturn(key);
@@ -291,7 +294,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheRemoveHandlesKeyHashingFailure() throws IOException {
+    void testCacheRemoveHandlesKeyHashingFailure() throws IOException {
         final String url = "foo";
         when(mockKeyHashingScheme.hash(url)).thenReturn(null);
         impl.removeEntry(url);
@@ -299,7 +302,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheRemoveThrowsIOExceptionOnMemcachedTimeout() {
+    void testCacheRemoveThrowsIOExceptionOnMemcachedTimeout() {
         final String url = "foo";
         final String key = "key";
         when(mockKeyHashingScheme.hash(url)).thenReturn(key);
@@ -317,7 +320,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheUpdateCanUpdateNullEntry() throws IOException,
+    void testCacheUpdateCanUpdateNullEntry() throws IOException,
             HttpCacheUpdateException {
         final String url = "foo";
         final String key = "key";
@@ -348,11 +351,11 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
         verify(mockMemcachedClient).gets(key);
         verify(mockMemcachedCacheEntryFactory).getMemcachedCacheEntry(url, updatedValue);
         verify(mockMemcachedCacheEntry).toByteArray();
-        verify(mockMemcachedClient).set(key,  0, serialized);
+        verify(mockMemcachedClient).set(key, 0, serialized);
     }
 
     @Test
-    public void testCacheUpdateOverwritesNonMatchingHashCollision() throws IOException,
+    void testCacheUpdateOverwritesNonMatchingHashCollision() throws IOException,
             HttpCacheUpdateException {
         final String url = "foo";
         final String key = "key";
@@ -391,11 +394,11 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
         verify(mockMemcachedCacheEntry).getStorageKey();
         verify(mockMemcachedCacheEntryFactory).getMemcachedCacheEntry(url, updatedValue);
         verify(mockMemcachedCacheEntry2).toByteArray();
-        verify(mockMemcachedClient).set(key,  0, newBytes);
+        verify(mockMemcachedClient).set(key, 0, newBytes);
     }
 
     @Test
-    public void testCacheUpdateCanUpdateExistingEntry() throws IOException,
+    void testCacheUpdateCanUpdateExistingEntry() throws IOException,
             HttpCacheUpdateException {
         final String url = "foo";
         final String key = "key";
@@ -443,7 +446,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheUpdateThrowsExceptionsIfCASFailsEnoughTimes() throws IOException {
+    void testCacheUpdateThrowsExceptionsIfCASFailsEnoughTimes() throws IOException {
         final String url = "foo";
         final String key = "key";
         final HttpCacheEntry existingValue = HttpTestUtils.makeCacheEntry();
@@ -498,7 +501,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
 
 
     @Test
-    public void testCacheUpdateCanUpdateExistingEntryWithRetry() throws IOException,
+    void testCacheUpdateCanUpdateExistingEntryWithRetry() throws IOException,
             HttpCacheUpdateException {
         final String url = "foo";
         final String key = "key";
@@ -562,7 +565,7 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
 
 
     @Test
-    public void testUpdateThrowsIOExceptionIfMemcachedTimesOut() throws HttpCacheUpdateException {
+    void testUpdateThrowsIOExceptionIfMemcachedTimesOut() throws HttpCacheUpdateException {
         final String url = "foo";
         final String key = "key";
         final HttpCacheEntry updatedValue = HttpTestUtils.makeCacheEntry();
@@ -591,18 +594,14 @@ public class TestMemcachedHttpCacheStorage extends TestCase {
     }
 
 
-    @Test(expected=HttpCacheUpdateException.class)
-    public void testThrowsExceptionOnUpdateIfCannotHashStorageKey() throws Exception {
+    @Test
+    void testThrowsExceptionOnUpdateIfCannotHashStorageKey() throws Exception {
         final String url = "foo";
 
         when(mockKeyHashingScheme.hash(url))
             .thenThrow(new MemcachedKeyHashingException(new Exception()));
 
-        try {
-            impl.updateEntry(url, null);
-            fail("should have thrown exception");
-        } catch (final HttpCacheUpdateException expected) {
-        }
+        Assertions.assertThrows(HttpCacheUpdateException.class, () -> impl.updateEntry(url, null));
 
         verify(mockKeyHashingScheme).hash(url);
     }

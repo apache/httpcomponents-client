@@ -54,18 +54,20 @@ import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.After;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Timeout;
 
 /**
  * Unit tests for Windows negotiate authentication.
  */
-public class TestWindowsNegotiateScheme extends LocalServerTestBase {
+class TestWindowsNegotiateScheme extends LocalServerTestBase {
 
-    @Before @Override
-    public void setUp() throws Exception {
+    @BeforeEach @Override
+    protected void setUp() throws Exception {
         super.setUp();
         this.serverBootstrap.registerHandler("/", new HttpRequestHandler() {
 
@@ -81,14 +83,15 @@ public class TestWindowsNegotiateScheme extends LocalServerTestBase {
         });
     }
 
-    @After @Override
-    public void shutDown() throws Exception {
+    @AfterEach @Override
+    protected void shutDown() throws Exception {
         super.shutDown();
     }
 
-    @Test(timeout=30000) // this timeout (in ms) needs to be extended if you're actively debugging the code
-    public void testNoInfiniteLoopOnSPNOutsideDomain() throws Exception {
-        Assume.assumeTrue("Test can only be run on Windows", WinHttpClients.isWinAuthAvailable());
+    @Test
+    @Timeout(value = 30000, unit = TimeUnit.MILLISECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD) // this timeout (in ms) needs to be extended if you're actively debugging the code
+    void testNoInfiniteLoopOnSPNOutsideDomain() throws Exception {
+        Assumptions.assumeTrue(WinHttpClients.isWinAuthAvailable(), "Test can only be run on Windows");
 
         // HTTPCLIENT-1545
         // If a service principal name (SPN) from outside your Windows domain tree (e.g., HTTP/example.com) is used,
@@ -119,7 +122,7 @@ public class TestWindowsNegotiateScheme extends LocalServerTestBase {
             } finally {
                 response.close();
             }
-        }finally {
+        } finally {
             customClient.close();
         }
     }

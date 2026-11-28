@@ -34,14 +34,14 @@ import java.util.Set;
 import org.apache.http.HttpHost;
 import org.apache.http.conn.routing.RouteInfo.LayerType;
 import org.apache.http.conn.routing.RouteInfo.TunnelType;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@link RouteTracker}.
  */
 @SuppressWarnings("boxing") // test code
-public class TestRouteTracker {
+class TestRouteTracker {
 
     // a selection of constants for generating routes
     public final static
@@ -84,40 +84,40 @@ public class TestRouteTracker {
 
     @SuppressWarnings("unused")
     @Test
-    public void testCstrTargetLocal() {
+    void testCstrTargetLocal() {
 
         RouteTracker rt = new RouteTracker(TARGET1, null);
-        Assert.assertEquals("wrong target (target,null)",
-                     TARGET1, rt.getTargetHost());
-        Assert.assertEquals("wrong local address (target,null)",
-                     null, rt.getLocalAddress());
-        Assert.assertEquals("wrong hop count (target,null)",
-                     0, rt.getHopCount());
-        Assert.assertEquals("wrong proxy (target,null)",
-                     null, rt.getProxyHost());
-        Assert.assertEquals("wrong route (target,null)",
-                     null, rt.toRoute());
+        Assertions.assertEquals(TARGET1,
+                     rt.getTargetHost(), "wrong target (target,null)");
+        Assertions.assertEquals(null,
+                     rt.getLocalAddress(), "wrong local address (target,null)");
+        Assertions.assertEquals(0,
+                     rt.getHopCount(), "wrong hop count (target,null)");
+        Assertions.assertEquals(null,
+                     rt.getProxyHost(), "wrong proxy (target,null)");
+        Assertions.assertEquals(null,
+                     rt.toRoute(), "wrong route (target,null)");
         checkCTLS(rt, false, false, false, false);
 
 
         rt = new RouteTracker(TARGET2, LOCAL61);
-        Assert.assertEquals("wrong target (target,local)",
-                     TARGET2, rt.getTargetHost());
-        Assert.assertEquals("wrong local address (target,local)",
-                     LOCAL61, rt.getLocalAddress());
-        Assert.assertEquals("wrong hop count (target,local)",
-                     0, rt.getHopCount());
-        Assert.assertEquals("wrong proxy (target,local)",
-                     null, rt.getProxyHost());
-        Assert.assertEquals("wrong route (target,local)",
-                     null, rt.toRoute());
+        Assertions.assertEquals(TARGET2,
+                     rt.getTargetHost(), "wrong target (target,local)");
+        Assertions.assertEquals(LOCAL61,
+                     rt.getLocalAddress(), "wrong local address (target,local)");
+        Assertions.assertEquals(0,
+                     rt.getHopCount(), "wrong hop count (target,local)");
+        Assertions.assertEquals(null,
+                     rt.getProxyHost(), "wrong proxy (target,local)");
+        Assertions.assertEquals(null,
+                     rt.toRoute(), "wrong route (target,local)");
         checkCTLS(rt, false, false, false, false);
 
 
         rt = null;
         try {
             new RouteTracker(null, LOCAL41);
-            Assert.fail("null target not detected");
+            Assertions.fail("null target not detected");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
@@ -125,76 +125,76 @@ public class TestRouteTracker {
 
     @SuppressWarnings("unused")
     @Test
-    public void testCstrRoute() {
+    void testCstrRoute() {
 
-        HttpRoute    r  = new HttpRoute(TARGET1);
+        HttpRoute r = new HttpRoute(TARGET1);
         RouteTracker rt = new RouteTracker(r);
-        Assert.assertEquals("wrong target (r1)",
-                     TARGET1, rt.getTargetHost());
-        Assert.assertEquals("wrong local address (r1)",
-                     null, rt.getLocalAddress());
-        Assert.assertEquals("wrong hop count (r1)",
-                     0, rt.getHopCount());
-        Assert.assertEquals("wrong proxy (r1)",
-                     null, rt.getProxyHost());
-        Assert.assertEquals("wrong route (r1)",
-                     null, rt.toRoute());
+        Assertions.assertEquals(TARGET1,
+                     rt.getTargetHost(), "wrong target (r1)");
+        Assertions.assertEquals(null,
+                     rt.getLocalAddress(), "wrong local address (r1)");
+        Assertions.assertEquals(0,
+                     rt.getHopCount(), "wrong hop count (r1)");
+        Assertions.assertEquals(null,
+                     rt.getProxyHost(), "wrong proxy (r1)");
+        Assertions.assertEquals(null,
+                     rt.toRoute(), "wrong route (r1)");
         checkCTLS(rt, false, false, false, false);
 
-        r  = new HttpRoute(TARGET2, LOCAL61, true);
+        r = new HttpRoute(TARGET2, LOCAL61, true);
         rt = new RouteTracker(r);
-        Assert.assertEquals("wrong target (r2)",
-                     TARGET2, rt.getTargetHost());
-        Assert.assertEquals("wrong local address (r2)",
-                     LOCAL61, rt.getLocalAddress());
-        Assert.assertEquals("wrong hop count (r2)",
-                     0, rt.getHopCount());
-        Assert.assertEquals("wrong proxy (r2)",
-                     null, rt.getProxyHost());
-        Assert.assertEquals("wrong route (r2)",
-                     null, rt.toRoute());
+        Assertions.assertEquals(TARGET2,
+                     rt.getTargetHost(), "wrong target (r2)");
+        Assertions.assertEquals(LOCAL61,
+                     rt.getLocalAddress(), "wrong local address (r2)");
+        Assertions.assertEquals(0,
+                     rt.getHopCount(), "wrong hop count (r2)");
+        Assertions.assertEquals(null,
+                     rt.getProxyHost(), "wrong proxy (r2)");
+        Assertions.assertEquals(null,
+                     rt.toRoute(), "wrong route (r2)");
         checkCTLS(rt, false, false, false, false);
 
 
-        r  = new HttpRoute(TARGET1, LOCAL42, PROXY3, true);
+        r = new HttpRoute(TARGET1, LOCAL42, PROXY3, true);
         rt = new RouteTracker(r);
-        Assert.assertEquals("wrong target (r3)",
-                     TARGET1, rt.getTargetHost());
-        Assert.assertEquals("wrong local address (r3)",
-                     LOCAL42, rt.getLocalAddress());
-        Assert.assertEquals("wrong hop count (r3)",
-                     0, rt.getHopCount());
-        Assert.assertEquals("wrong proxy (r3)",
-                     null, rt.getProxyHost());
-        Assert.assertEquals("wrong route (r3)",
-                     null, rt.toRoute());
+        Assertions.assertEquals(TARGET1,
+                     rt.getTargetHost(), "wrong target (r3)");
+        Assertions.assertEquals(LOCAL42,
+                     rt.getLocalAddress(), "wrong local address (r3)");
+        Assertions.assertEquals(0,
+                     rt.getHopCount(), "wrong hop count (r3)");
+        Assertions.assertEquals(null,
+                     rt.getProxyHost(), "wrong proxy (r3)");
+        Assertions.assertEquals(null,
+                     rt.toRoute(), "wrong route (r3)");
         checkCTLS(rt, false, false, false, false);
 
 
         rt = null;
         try {
             new RouteTracker(null);
-            Assert.fail("null route not detected");
+            Assertions.fail("null route not detected");
         } catch (final NullPointerException npx) {
             // expected
         }
     }
 
     @Test
-    public void testIllegalArgs() {
+    void testIllegalArgs() {
 
         final RouteTracker rt = new RouteTracker(TARGET2, null);
 
         try {
             rt.connectProxy(null, true);
-            Assert.fail("missing proxy argument not detected (connect/false)");
+            Assertions.fail("missing proxy argument not detected (connect/false)");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
 
         try {
             rt.connectProxy(null, false);
-            Assert.fail("missing proxy argument not detected (connect/true)");
+            Assertions.fail("missing proxy argument not detected (connect/true)");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
@@ -203,55 +203,55 @@ public class TestRouteTracker {
 
         try {
             rt.tunnelProxy(null, false);
-            Assert.fail("missing proxy argument not detected (tunnel/false)");
+            Assertions.fail("missing proxy argument not detected (tunnel/false)");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
 
         try {
             rt.tunnelProxy(null, true);
-            Assert.fail("missing proxy argument not detected (tunnel/true)");
+            Assertions.fail("missing proxy argument not detected (tunnel/true)");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
 
         try {
             rt.getHopTarget(-1);
-            Assert.fail("negative hop index not detected");
+            Assertions.fail("negative hop index not detected");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
 
         try {
             rt.getHopTarget(2);
-            Assert.fail("excessive hop index not detected");
+            Assertions.fail("excessive hop index not detected");
         } catch (final IllegalArgumentException iax) {
             // expected
         }
     }
 
     @Test
-    public void testIllegalStates() {
+    void testIllegalStates() {
 
         final RouteTracker rt = new RouteTracker(TARGET1, null);
 
         try {
             rt.tunnelTarget(false);
-            Assert.fail("unconnectedness not detected (tunnelTarget)");
+            Assertions.fail("unconnectedness not detected (tunnelTarget)");
         } catch (final IllegalStateException isx) {
             // expected
         }
 
         try {
             rt.tunnelProxy(PROXY1, false);
-            Assert.fail("unconnectedness not detected (tunnelProxy)");
+            Assertions.fail("unconnectedness not detected (tunnelProxy)");
         } catch (final IllegalStateException isx) {
             // expected
         }
 
         try {
             rt.layerProtocol(true);
-            Assert.fail("unconnectedness not detected (layerProtocol)");
+            Assertions.fail("unconnectedness not detected (layerProtocol)");
         } catch (final IllegalStateException isx) {
             // expected
         }
@@ -262,80 +262,80 @@ public class TestRouteTracker {
 
         try {
             rt.connectTarget(false);
-            Assert.fail("connectedness not detected (connectTarget)");
+            Assertions.fail("connectedness not detected (connectTarget)");
         } catch (final IllegalStateException isx) {
             // expected
         }
 
         try {
             rt.connectProxy(PROXY2, false);
-            Assert.fail("connectedness not detected (connectProxy)");
+            Assertions.fail("connectedness not detected (connectProxy)");
         } catch (final IllegalStateException isx) {
             // expected
         }
 
         try {
             rt.tunnelTarget(false);
-            Assert.fail("unproxiedness not detected (tunnelTarget)");
+            Assertions.fail("unproxiedness not detected (tunnelTarget)");
         } catch (final IllegalStateException isx) {
             // expected
         }
 
         try {
             rt.tunnelProxy(PROXY1, false);
-            Assert.fail("unproxiedness not detected (tunnelProxy)");
+            Assertions.fail("unproxiedness not detected (tunnelProxy)");
         } catch (final IllegalStateException isx) {
             // expected
         }
     }
 
     @Test
-    public void testDirectRoutes() {
+    void testDirectRoutes() {
 
         final HttpRouteDirector rd = new BasicRouteDirector();
         HttpRoute r = new HttpRoute(TARGET1, LOCAL41, false);
         RouteTracker rt = new RouteTracker(r);
         boolean complete = checkVia(rt, r, rd, 2);
-        Assert.assertTrue("incomplete route 1", complete);
+        Assertions.assertTrue(complete, "incomplete route 1");
 
         r = new HttpRoute(TARGET2, LOCAL62, true);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 2);
-        Assert.assertTrue("incomplete route 2", complete);
+        Assertions.assertTrue(complete, "incomplete route 2");
     }
 
     @Test
-    public void testProxyRoutes() {
+    void testProxyRoutes() {
 
         final HttpRouteDirector rd = new BasicRouteDirector();
         HttpRoute r = new HttpRoute(TARGET2, null, PROXY1, false);
         RouteTracker rt = new RouteTracker(r);
         boolean complete = checkVia(rt, r, rd, 2);
-        Assert.assertTrue("incomplete route 1", complete);
+        Assertions.assertTrue(complete, "incomplete route 1");
 
         // tunnelled, but neither secure nor layered
         r = new HttpRoute(TARGET1, LOCAL61, PROXY3, false,
                           TunnelType.TUNNELLED, LayerType.PLAIN);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 3);
-        Assert.assertTrue("incomplete route 2", complete);
+        Assertions.assertTrue(complete, "incomplete route 2");
 
         // tunnelled, layered, but not secure
         r = new HttpRoute(TARGET1, LOCAL61, PROXY3, false,
                           TunnelType.TUNNELLED, LayerType.LAYERED);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 4);
-        Assert.assertTrue("incomplete route 3", complete);
+        Assertions.assertTrue(complete, "incomplete route 3");
 
         // tunnelled, layered, secure
         r = new HttpRoute(TARGET1, LOCAL61, PROXY3, true);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 4);
-        Assert.assertTrue("incomplete route 4", complete);
+        Assertions.assertTrue(complete, "incomplete route 4");
     }
 
     @Test
-    public void testProxyChainRoutes() {
+    void testProxyChainRoutes() {
 
         final HttpRouteDirector rd = new BasicRouteDirector();
         HttpHost[] proxies = { PROXY1, PROXY2 };
@@ -343,7 +343,7 @@ public class TestRouteTracker {
                                     TunnelType.PLAIN, LayerType.PLAIN);
         RouteTracker rt = new RouteTracker(r);
         boolean complete = checkVia(rt, r, rd, 3);
-        Assert.assertTrue("incomplete route 1", complete);
+        Assertions.assertTrue(complete, "incomplete route 1");
 
         // tunnelled, but neither secure nor layered
         proxies = new HttpHost[]{ PROXY3, PROXY2 };
@@ -351,7 +351,7 @@ public class TestRouteTracker {
                           TunnelType.TUNNELLED, LayerType.PLAIN);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 4);
-        Assert.assertTrue("incomplete route 2", complete);
+        Assertions.assertTrue(complete, "incomplete route 2");
 
         // tunnelled, layered, but not secure
         proxies = new HttpHost[]{ PROXY3, PROXY2, PROXY1 };
@@ -359,7 +359,7 @@ public class TestRouteTracker {
                           TunnelType.TUNNELLED, LayerType.LAYERED);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 6);
-        Assert.assertTrue("incomplete route 3", complete);
+        Assertions.assertTrue(complete, "incomplete route 3");
 
         // tunnelled, layered, secure
         proxies = new HttpHost[]{ PROXY1, PROXY3 };
@@ -367,11 +367,11 @@ public class TestRouteTracker {
                           TunnelType.TUNNELLED, LayerType.LAYERED);
         rt = new RouteTracker(r);
         complete = checkVia(rt, r, rd, 5);
-        Assert.assertTrue("incomplete route 4", complete);
+        Assertions.assertTrue(complete, "incomplete route 4");
     }
 
     @Test
-    public void testEqualsHashcodeCloneToString()
+    void testEqualsHashcodeCloneToString()
         throws CloneNotSupportedException {
 
         final RouteTracker rt0 = new RouteTracker(TARGET1, null);
@@ -381,39 +381,39 @@ public class TestRouteTracker {
         final RouteTracker rt4 = new RouteTracker(TARGET1, LOCAL41);
         final RouteTracker rt6 = new RouteTracker(TARGET1, LOCAL62);
 
-        Assert.assertFalse("rt0", rt0.equals(null));
-        Assert.assertTrue("rt0", rt0.equals(rt0));
-        Assert.assertFalse("rt0", rt0.equals(rt0.toString()));
+        Assertions.assertFalse(rt0.equals(null), "rt0");
+        Assertions.assertTrue(rt0.equals(rt0), "rt0");
+        Assertions.assertFalse(rt0.equals(rt0.toString()), "rt0");
 
-        Assert.assertFalse("rt0 == rt4", rt0.equals(rt4));
-        Assert.assertFalse("rt0 == rt1", rt0.equals(rt1)); // Check host takes part in equals
+        Assertions.assertFalse(rt0.equals(rt4), "rt0 == rt4");
+        Assertions.assertFalse(rt0.equals(rt1), "rt0 == rt1"); // Check host takes part in equals
 
         // Check that connection takes part in equals
-        Assert.assertTrue("rt0 != rt2", rt0.equals(rt2));
+        Assertions.assertTrue(rt0.equals(rt2), "rt0 != rt2");
         rt2.connectTarget(false);
-        Assert.assertFalse("rt0 == rt2", rt0.equals(rt2));
+        Assertions.assertFalse(rt0.equals(rt2), "rt0 == rt2");
 
-        Assert.assertTrue("rt0 != rt3", rt0.equals(rt3));
+        Assertions.assertTrue(rt0.equals(rt3), "rt0 != rt3");
         rt3.connectTarget(true);
-        Assert.assertFalse("rt0 == rt3", rt0.equals(rt3));
-        Assert.assertFalse("rt2 == rt3", rt2.equals(rt3)); // Test secure takes part
+        Assertions.assertFalse(rt0.equals(rt3), "rt0 == rt3");
+        Assertions.assertFalse(rt2.equals(rt3), "rt2 == rt3"); // Test secure takes part
 
         // TODO needs tests for tunnel and layered
 
-        Assert.assertFalse("rt4 == rt0", rt4.equals(rt0));
-        Assert.assertFalse("rt0 == rt6", rt0.equals(rt6));
-        Assert.assertFalse("rt6 == rt0", rt6.equals(rt0));
-        Assert.assertFalse("rt4 == rt6", rt4.equals(rt6));
-        Assert.assertFalse("rt6 == rt4", rt6.equals(rt4));
+        Assertions.assertFalse(rt4.equals(rt0), "rt4 == rt0");
+        Assertions.assertFalse(rt0.equals(rt6), "rt0 == rt6");
+        Assertions.assertFalse(rt6.equals(rt0), "rt6 == rt0");
+        Assertions.assertFalse(rt4.equals(rt6), "rt4 == rt6");
+        Assertions.assertFalse(rt6.equals(rt4), "rt6 == rt4");
 
         // it is likely but not guaranteed that the hashcodes are different
-        Assert.assertFalse("rt0 == rt4 (hashcode)", rt0.hashCode() == rt4.hashCode());
-        Assert.assertFalse("rt0 == rt6 (hashcode)", rt0.hashCode() == rt6.hashCode());
-        Assert.assertFalse("rt6 == rt4 (hashcode)", rt6.hashCode() == rt4.hashCode());
+        Assertions.assertFalse(rt0.hashCode() == rt4.hashCode(), "rt0 == rt4 (hashcode)");
+        Assertions.assertFalse(rt0.hashCode() == rt6.hashCode(), "rt0 == rt6 (hashcode)");
+        Assertions.assertFalse(rt6.hashCode() == rt4.hashCode(), "rt6 == rt4 (hashcode)");
 
-        Assert.assertEquals("rt0 (clone)", rt0, rt0.clone());
-        Assert.assertEquals("rt4 (clone)", rt4, rt4.clone());
-        Assert.assertEquals("rt6 (clone)", rt6, rt6.clone());
+        Assertions.assertEquals(rt0, rt0.clone(), "rt0 (clone)");
+        Assertions.assertEquals(rt4, rt4.clone(), "rt4 (clone)");
+        Assertions.assertEquals(rt6, rt6.clone(), "rt6 (clone)");
 
 
         // we collect (clones of) the different tracked routes along the way
@@ -431,118 +431,118 @@ public class TestRouteTracker {
 
         RouteTracker rt = null;
 
-        Assert.assertTrue(hs.add(rt0));
-        Assert.assertTrue(hs.add(rt4));
-        Assert.assertTrue(hs.add(rt6));
+        Assertions.assertTrue(hs.add(rt0));
+        Assertions.assertTrue(hs.add(rt4));
+        Assertions.assertTrue(hs.add(rt6));
 
-        Assert.assertTrue(hc0.add(Integer.valueOf(rt0.hashCode())));
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt4.hashCode())));
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt6.hashCode())));
+        Assertions.assertTrue(hc0.add(Integer.valueOf(rt0.hashCode())));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt4.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt6.hashCode())));
 
         rt = (RouteTracker) rt0.clone();
         rt.connectTarget(false);
-        Assert.assertTrue(hs.add(rt));
-        Assert.assertTrue(hc0.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add(rt));
+        Assertions.assertTrue(hc0.add(Integer.valueOf(rt.hashCode())));
 
         rt = (RouteTracker) rt0.clone();
         rt.connectTarget(true);
-        Assert.assertTrue(hs.add(rt));
-        Assert.assertTrue(hc0.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add(rt));
+        Assertions.assertTrue(hc0.add(Integer.valueOf(rt.hashCode())));
 
 
         // proxy (insecure) -> tunnel (insecure) -> layer (secure)
         rt = (RouteTracker) rt4.clone();
         rt.connectProxy(PROXY1, false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelTarget(false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
         rt.layerProtocol(true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
 
         // proxy (secure) -> tunnel (secure) -> layer (insecure)
         rt = (RouteTracker) rt4.clone();
         rt.connectProxy(PROXY1, true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelTarget(true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
         rt.layerProtocol(false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc4.add(Integer.valueOf(rt.hashCode())));
 
 
         // PROXY1/i -> PROXY2/i -> tunnel/i -> layer/s
         rt = (RouteTracker) rt6.clone();
         rt.connectProxy(PROXY1, false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelProxy(PROXY2, false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelTarget(false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.layerProtocol(true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
 
         // PROXY1/s -> PROXY2/s -> tunnel/s -> layer/i
         rt = (RouteTracker) rt6.clone();
         rt.connectProxy(PROXY1, true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelProxy(PROXY2, true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelTarget(true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.layerProtocol(false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
 
         // PROXY2/i -> PROXY1/i -> tunnel/i -> layer/s
         rt = (RouteTracker) rt6.clone();
         rt.connectProxy(PROXY2, false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // this is not guaranteed to be unique...
-        Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
+        Assertions.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelProxy(PROXY1, false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // proxy chain sequence does not affect hashcode, so duplicate:
         // Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.tunnelTarget(false);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // proxy chain sequence does not affect hashcode, so duplicate:
         // Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
         rt.layerProtocol(true);
-        Assert.assertTrue(hs.add((RouteTracker) rt.clone()));
+        Assertions.assertTrue(hs.add((RouteTracker) rt.clone()));
         // proxy chain sequence does not affect hashcode, so duplicate:
         // Assert.assertTrue(hc6.add(Integer.valueOf(rt.hashCode())));
 
@@ -551,7 +551,7 @@ public class TestRouteTracker {
         final Set<String> rtstrings = new HashSet<String>();
         for (final RouteTracker current: hs) {
             final String rts = checkToString(current);
-            Assert.assertTrue("duplicate toString: " + rts, rtstrings.add(rts));
+            Assertions.assertTrue(rtstrings.add(rts), "duplicate toString: " + rts);
         }
     }
 
@@ -561,16 +561,16 @@ public class TestRouteTracker {
                                        final boolean c, final boolean t,
                                        final boolean l, final boolean s) {
         final String rts = rt.toString();
-        Assert.assertEquals("wrong flag connected: " + rts, c, rt.isConnected());
-        Assert.assertEquals("wrong flag tunnelled: " + rts, t, rt.isTunnelled());
-        Assert.assertEquals("wrong enum tunnelled: " + rts,
-                     t ? TunnelType.TUNNELLED : TunnelType.PLAIN,
-                     rt.getTunnelType());
-        Assert.assertEquals("wrong flag layered: "   + rts, l, rt.isLayered());
-        Assert.assertEquals("wrong enum layered: "   + rts,
-                     l ? LayerType.LAYERED : LayerType.PLAIN,
-                     rt.getLayerType());
-        Assert.assertEquals("wrong flag secure: "    + rts, s, rt.isSecure());
+        Assertions.assertEquals(c, rt.isConnected(), "wrong flag connected: " + rts);
+        Assertions.assertEquals(t, rt.isTunnelled(), "wrong flag tunnelled: " + rts);
+        Assertions.assertEquals(t ? TunnelType.TUNNELLED : TunnelType.PLAIN,
+                     rt.getTunnelType(),
+                     "wrong enum tunnelled: " + rts);
+        Assertions.assertEquals(l, rt.isLayered(), "wrong flag layered: " + rts);
+        Assertions.assertEquals(l ? LayerType.LAYERED : LayerType.PLAIN,
+                     rt.getLayerType(),
+                     "wrong enum layered: " + rts);
+        Assertions.assertEquals(s, rt.isSecure(), "wrong flag secure: " + rts);
     }
 
 
@@ -593,24 +593,24 @@ public class TestRouteTracker {
 
         boolean complete = false;
         int n = steps;
-        while (!complete && (n > 0)) {
+        while (!complete && n > 0) {
 
             final int action = rd.nextStep(r, rt.toRoute());
             switch (action) {
 
             case HttpRouteDirector.COMPLETE:
                 complete = true;
-                Assert.assertEquals(r, rt.toRoute());
+                Assertions.assertEquals(r, rt.toRoute());
                 break;
 
             case HttpRouteDirector.CONNECT_TARGET: {
                 final boolean sec = r.isSecure();
                 rt.connectTarget(sec);
                 checkCTLS(rt, true, false, false, sec);
-                Assert.assertEquals("wrong hop count "+msg,
-                             1, rt.getHopCount());
-                Assert.assertEquals("wrong hop0 "+msg,
-                             r.getTargetHost(), rt.getHopTarget(0));
+                Assertions.assertEquals(1,
+                             rt.getHopCount(), "wrong hop count " + msg);
+                Assertions.assertEquals(r.getTargetHost(),
+                             rt.getHopTarget(0), "wrong hop0 " + msg);
             } break;
 
             case HttpRouteDirector.CONNECT_PROXY: {
@@ -618,12 +618,12 @@ public class TestRouteTracker {
                 final boolean sec = false;
                 rt.connectProxy(r.getProxyHost(), sec);
                 checkCTLS(rt, true, false, false, sec);
-                Assert.assertEquals("wrong hop count "+msg,
-                             2, rt.getHopCount());
-                Assert.assertEquals("wrong hop0 "+msg,
-                             r.getProxyHost(), rt.getHopTarget(0));
-                Assert.assertEquals("wrong hop1 "+msg,
-                             r.getTargetHost(), rt.getHopTarget(1));
+                Assertions.assertEquals(2,
+                             rt.getHopCount(), "wrong hop count " + msg);
+                Assertions.assertEquals(r.getProxyHost(),
+                             rt.getHopTarget(0), "wrong hop0 " + msg);
+                Assertions.assertEquals(r.getTargetHost(),
+                             rt.getHopTarget(1), "wrong hop1 " + msg);
             } break;
 
             case HttpRouteDirector.TUNNEL_TARGET: {
@@ -632,51 +632,51 @@ public class TestRouteTracker {
                 final boolean sec = false;
                 rt.tunnelTarget(sec);
                 checkCTLS(rt, true, true, false, sec);
-                Assert.assertEquals("wrong hop count "+msg,
-                             hops, rt.getHopCount());
-                Assert.assertEquals("wrong hop0 "+msg,
-                             r.getProxyHost(), rt.getHopTarget(0));
-                Assert.assertEquals("wrong hopN "+msg,
-                             r.getTargetHost(), rt.getHopTarget(hops-1));
+                Assertions.assertEquals(hops,
+                             rt.getHopCount(), "wrong hop count " + msg);
+                Assertions.assertEquals(r.getProxyHost(),
+                             rt.getHopTarget(0), "wrong hop0 " + msg);
+                Assertions.assertEquals(r.getTargetHost(),
+                             rt.getHopTarget(hops - 1), "wrong hopN " + msg);
             } break;
 
             case HttpRouteDirector.TUNNEL_PROXY: {
                 final int hops = rt.getHopCount(); // before tunnelling
                 // we assume an insecure tunnel
-                final boolean  sec = false;
-                final HttpHost pxy = r.getHopTarget(hops-1);
+                final boolean sec = false;
+                final HttpHost pxy = r.getHopTarget(hops - 1);
                 rt.tunnelProxy(pxy, sec);
                 // Since we're tunnelling to a proxy and not the target,
                 // the 'tunelling' flag is false: no end-to-end tunnel.
                 checkCTLS(rt, true, false, false, sec);
-                Assert.assertEquals("wrong hop count "+msg,
-                             hops+1, rt.getHopCount());
-                Assert.assertEquals("wrong hop0 "+msg,
-                             r.getProxyHost(), rt.getHopTarget(0));
-                Assert.assertEquals("wrong hop"+hops+" "+msg,
-                             pxy, rt.getHopTarget(hops-1));
-                Assert.assertEquals("wrong hopN "+msg,
-                             r.getTargetHost(), rt.getHopTarget(hops));
+                Assertions.assertEquals(hops + 1,
+                             rt.getHopCount(), "wrong hop count " + msg);
+                Assertions.assertEquals(r.getProxyHost(),
+                             rt.getHopTarget(0), "wrong hop0 " + msg);
+                Assertions.assertEquals(pxy,
+                             rt.getHopTarget(hops - 1), "wrong hop" + hops + " " + msg);
+                Assertions.assertEquals(r.getTargetHost(),
+                             rt.getHopTarget(hops), "wrong hopN " + msg);
             } break;
 
             case HttpRouteDirector.LAYER_PROTOCOL: {
-                final int    hops = rt.getHopCount();
+                final int hops = rt.getHopCount();
                 final boolean tun = rt.isTunnelled();
                 final boolean sec = r.isSecure();
                 rt.layerProtocol(sec);
                 checkCTLS(rt, true, tun, true, sec);
-                Assert.assertEquals("wrong hop count "+msg,
-                             hops, rt.getHopCount());
-                Assert.assertEquals("wrong proxy "+msg,
-                             r.getProxyHost(), rt.getProxyHost());
-                Assert.assertEquals("wrong target "+msg,
-                             r.getTargetHost(), rt.getTargetHost());
+                Assertions.assertEquals(hops,
+                             rt.getHopCount(), "wrong hop count " + msg);
+                Assertions.assertEquals(r.getProxyHost(),
+                             rt.getProxyHost(), "wrong proxy " + msg);
+                Assertions.assertEquals(r.getTargetHost(),
+                             rt.getTargetHost(), "wrong target " + msg);
             } break;
 
 
             // UNREACHABLE
             default:
-                Assert.fail("unexpected action " + action + " from director, "+msg);
+                Assertions.fail("unexpected action " + action + " from director, " + msg);
                 break;
 
             } // switch
@@ -703,14 +703,14 @@ public class TestRouteTracker {
 
         if (rt.getLocalAddress() != null) {
             final String las = rt.getLocalAddress().toString();
-            Assert.assertFalse("no local address in toString(): " + rts,
-                    !rts.contains(las));
+            Assertions.assertFalse(!rts.contains(las),
+                    "no local address in toString(): " + rts);
         }
 
-        for (int i=0; i<rt.getHopCount(); i++) {
+        for (int i = 0; i < rt.getHopCount(); i++) {
             final String hts = rt.getHopTarget(i).toString();
-            Assert.assertFalse("hop "+i+" ("+hts+") missing in toString(): " + rts,
-                    !rts.contains(hts));
+            Assertions.assertFalse(!rts.contains(hts),
+                    "hop " + i + " (" + hts + ") missing in toString(): " + rts);
         }
 
         return rts;

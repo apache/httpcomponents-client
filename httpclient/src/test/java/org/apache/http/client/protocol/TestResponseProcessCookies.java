@@ -39,39 +39,43 @@ import org.apache.http.cookie.SM;
 import org.apache.http.impl.client.BasicCookieStore;
 import org.apache.http.impl.cookie.DefaultCookieSpec;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestResponseProcessCookies {
+class TestResponseProcessCookies {
 
     private CookieOrigin cookieOrigin;
     private CookieSpec cookieSpec;
     private CookieStore cookieStore;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         this.cookieOrigin = new CookieOrigin("localhost", 80, "/", false);
         this.cookieSpec = new DefaultCookieSpec();
         this.cookieStore = new BasicCookieStore();
     }
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testResponseParameterCheck() throws Exception {
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpResponseInterceptor interceptor = new ResponseProcessCookies();
-        interceptor.process(null, context);
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testContextParameterCheck() throws Exception {
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
-        final HttpResponseInterceptor interceptor = new ResponseProcessCookies();
-        interceptor.process(response, null);
+    @Test
+    void testResponseParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpResponseInterceptor interceptor = new ResponseProcessCookies();
+            interceptor.process(null, context);
+        });
     }
 
     @Test
-    public void testParseCookies() throws Exception {
+    void testContextParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
+            final HttpResponseInterceptor interceptor = new ResponseProcessCookies();
+            interceptor.process(response, null);
+        });
+    }
+
+    @Test
+    void testParseCookies() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE, "name1=value1");
 
@@ -84,18 +88,18 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals(0, cookie.getVersion());
-        Assert.assertEquals("name1", cookie.getName());
-        Assert.assertEquals("value1", cookie.getValue());
-        Assert.assertEquals("localhost", cookie.getDomain());
-        Assert.assertEquals("/", cookie.getPath());
+        Assertions.assertEquals(0, cookie.getVersion());
+        Assertions.assertEquals("name1", cookie.getName());
+        Assertions.assertEquals("value1", cookie.getValue());
+        Assertions.assertEquals("localhost", cookie.getDomain());
+        Assertions.assertEquals("/", cookie.getPath());
     }
 
     @Test
-    public void testNoCookieOrigin() throws Exception {
+    void testNoCookieOrigin() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE, "name1=value1");
 
@@ -108,12 +112,12 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(0, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(0, cookies.size());
     }
 
     @Test
-    public void testNoCookieSpec() throws Exception {
+    void testNoCookieSpec() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE, "name1=value1");
 
@@ -126,12 +130,12 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(0, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(0, cookies.size());
     }
 
     @Test
-    public void testNoCookieStore() throws Exception {
+    void testNoCookieStore() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE, "name1=value1");
 
@@ -144,12 +148,12 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(0, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(0, cookies.size());
     }
 
     @Test
-    public void testSetCookie2OverrideSetCookie() throws Exception {
+    void testSetCookie2OverrideSetCookie() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE, "name1=value1");
         response.addHeader(SM.SET_COOKIE2, "name1=value2; Version=1");
@@ -163,18 +167,18 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals(1, cookie.getVersion());
-        Assert.assertEquals("name1", cookie.getName());
-        Assert.assertEquals("value2", cookie.getValue());
-        Assert.assertEquals("localhost.local", cookie.getDomain());
-        Assert.assertEquals("/", cookie.getPath());
+        Assertions.assertEquals(1, cookie.getVersion());
+        Assertions.assertEquals("name1", cookie.getName());
+        Assertions.assertEquals("value2", cookie.getValue());
+        Assertions.assertEquals("localhost.local", cookie.getDomain());
+        Assertions.assertEquals("/", cookie.getPath());
     }
 
     @Test
-    public void testInvalidHeader() throws Exception {
+    void testInvalidHeader() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE2, "name=value; Version=crap");
 
@@ -187,12 +191,12 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertTrue(cookies.isEmpty());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertTrue(cookies.isEmpty());
     }
 
     @Test
-    public void testCookieRejected() throws Exception {
+    void testCookieRejected() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         response.addHeader(SM.SET_COOKIE2, "name=value; Domain=www.somedomain.com; Version=1");
 
@@ -205,8 +209,8 @@ public class TestResponseProcessCookies {
         interceptor.process(response, context);
 
         final List<Cookie> cookies = this.cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertTrue(cookies.isEmpty());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertTrue(cookies.isEmpty());
     }
 
 }

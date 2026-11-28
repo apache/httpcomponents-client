@@ -67,8 +67,8 @@ class ConditionalRequestBuilder {
             newRequest.setHeader(HeaderConstants.IF_MODIFIED_SINCE, lastModified.getValue());
         }
         boolean mustRevalidate = false;
-        for(final Header h : cacheEntry.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : cacheEntry.getHeaders(HeaderConstants.CACHE_CONTROL)) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.CACHE_CONTROL_MUST_REVALIDATE.equalsIgnoreCase(elt.getName())
                     || HeaderConstants.CACHE_CONTROL_PROXY_REVALIDATE.equalsIgnoreCase(elt.getName())) {
                     mustRevalidate = true;
@@ -102,7 +102,7 @@ class ConditionalRequestBuilder {
         // we do not support partial content so all etags are used
         final StringBuilder etags = new StringBuilder();
         boolean first = true;
-        for(final String etag : variants.keySet()) {
+        for (final String etag : variants.keySet()) {
             if (!first) {
                 etags.append(",");
             }

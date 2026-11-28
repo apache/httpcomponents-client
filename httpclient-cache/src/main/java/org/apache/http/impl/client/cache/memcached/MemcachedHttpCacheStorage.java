@@ -167,7 +167,7 @@ public class MemcachedHttpCacheStorage implements HttpCacheStorage {
     }
 
     @Override
-    public void putEntry(final String url, final HttpCacheEntry entry) throws IOException  {
+    public void putEntry(final String url, final HttpCacheEntry entry) throws IOException {
         final byte[] bytes = serializeEntry(url, entry);
         final String key = getCacheKey(url);
         if (key == null) {
@@ -267,7 +267,7 @@ public class MemcachedHttpCacheStorage implements HttpCacheStorage {
                 final CASValue<Object> v = client.gets(key);
                 MemcachedCacheEntry mce = (v == null) ? null
                         : reconstituteEntry(v.getValue());
-                if (mce != null && (!url.equals(mce.getStorageKey()))) {
+                if (mce != null && !url.equals(mce.getStorageKey())) {
                     mce = null;
                 }
                 final HttpCacheEntry existingEntry = (mce == null) ? null

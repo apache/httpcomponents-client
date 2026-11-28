@@ -290,7 +290,6 @@ public class RequestBuilder {
             }
         }
 
-        final URI originalUri;
         if (request instanceof HttpUriRequest) {
             uri = ((HttpUriRequest) request).getURI();
         } else {

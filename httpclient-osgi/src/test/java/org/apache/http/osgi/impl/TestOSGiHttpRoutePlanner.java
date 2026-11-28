@@ -28,29 +28,29 @@ package org.apache.http.osgi.impl;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
 import java.util.Hashtable;
 
 import org.apache.http.HttpHost;
 import org.apache.http.osgi.services.ProxyConfiguration;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 
 /**
  * @since 4.4.3
  */
 
-public class TestOSGiHttpRoutePlanner  {
+class TestOSGiHttpRoutePlanner {
 
     private final ProxyConfiguration pc1 = proxy("proxy1", 8080, "localhost", "127.0.0.1", ".apache.org");
     private final ProxyConfiguration pc2 = proxy("proxy2", 9090, "localhost", "127.0.0.1", ".oracle.com", "12.34.34.8");
 
     @Test
-    public void testDeterminProxy() throws Exception {
+    void testDeterminProxy() throws Exception {
         OSGiHttpRoutePlanner planner = new OSGiHttpRoutePlanner(singletonList(pc1));
 
         HttpHost proxy = planner.determineProxy(new HttpHost("localhost", 8090), null, null);
@@ -92,7 +92,7 @@ public class TestOSGiHttpRoutePlanner  {
     }
 
     @Test
-    public void testMasking() throws Exception {
+    void testMasking() throws Exception {
         final OSGiHttpRoutePlanner planner = new OSGiHttpRoutePlanner(singletonList(pc2));
 
         HttpHost proxy = planner.determineProxy(new HttpHost("12.34.34.2", 4554), null, null);

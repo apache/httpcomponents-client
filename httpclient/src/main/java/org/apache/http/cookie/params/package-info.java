@@ -29,4 +29,5 @@
  * Deprecated.
  * @deprecated (4.3).
  */
+@Deprecated
 package org.apache.http.cookie.params;

@@ -51,9 +51,9 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -62,7 +62,7 @@ import org.mockito.MockitoAnnotations;
  * {@link PoolingHttpClientConnectionManager} tests.
  */
 @SuppressWarnings({"boxing","static-access","resource"}) // test code
-public class TestPoolingHttpClientConnectionManager {
+class TestPoolingHttpClientConnectionManager {
 
     @Mock
     private ManagedHttpClientConnection conn;
@@ -84,15 +84,15 @@ public class TestPoolingHttpClientConnectionManager {
     private CPool pool;
     private PoolingHttpClientConnectionManager mgr;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         mgr = new PoolingHttpClientConnectionManager(
                 pool, socketFactoryRegistry, schemePortResolver, dnsResolver);
     }
 
     @Test
-    public void testLeaseRelease() throws Exception {
+    void testLeaseRelease() throws Exception {
         final HttpHost target = new HttpHost("localhost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -112,8 +112,8 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
-        Assert.assertNotSame(conn, conn1);
+        Assertions.assertNotNull(conn1);
+        Assertions.assertNotSame(conn, conn1);
 
         mgr.releaseConnection(conn1, null, 0, TimeUnit.MILLISECONDS);
 
@@ -121,7 +121,7 @@ public class TestPoolingHttpClientConnectionManager {
     }
 
     @Test
-    public void testReleaseRouteIncomplete() throws Exception {
+    void testReleaseRouteIncomplete() throws Exception {
         final HttpHost target = new HttpHost("localhost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -140,46 +140,50 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
-        Assert.assertNotSame(conn, conn1);
+        Assertions.assertNotNull(conn1);
+        Assertions.assertNotSame(conn, conn1);
 
         mgr.releaseConnection(conn1, null, 0, TimeUnit.MILLISECONDS);
 
         Mockito.verify(pool).release(entry, false);
     }
 
-    @Test(expected= ExecutionException.class)
-    public void testLeaseFutureCancelled() throws Exception {
-        final HttpHost target = new HttpHost("localhost", 80);
-        final HttpRoute route = new HttpRoute(target);
+    @Test
+    void testLeaseFutureCancelled() throws Exception {
+        Assertions.assertThrows(ExecutionException.class, () -> {
+            final HttpHost target = new HttpHost("localhost", 80);
+            final HttpRoute route = new HttpRoute(target);
 
-        final CPoolEntry entry = new CPoolEntry(LogFactory.getLog(getClass()), "id", route, conn,
-                -1, TimeUnit.MILLISECONDS);
-        entry.markRouteComplete();
+            final CPoolEntry entry = new CPoolEntry(LogFactory.getLog(getClass()), "id", route, conn,
+                    -1, TimeUnit.MILLISECONDS);
+            entry.markRouteComplete();
 
-        Mockito.when(future.isCancelled()).thenReturn(Boolean.TRUE);
-        Mockito.when(future.get(1, TimeUnit.SECONDS)).thenReturn(entry);
-        Mockito.when(pool.lease(route, null, null)).thenReturn(future);
+            Mockito.when(future.isCancelled()).thenReturn(Boolean.TRUE);
+            Mockito.when(future.get(1, TimeUnit.SECONDS)).thenReturn(entry);
+            Mockito.when(pool.lease(route, null, null)).thenReturn(future);
 
-        final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
-        connRequest1.get(1, TimeUnit.SECONDS);
-    }
-
-    @Test(expected=ConnectionPoolTimeoutException.class)
-    public void testLeaseFutureTimeout() throws Exception {
-        final HttpHost target = new HttpHost("localhost", 80);
-        final HttpRoute route = new HttpRoute(target);
-
-        Mockito.when(future.isCancelled()).thenReturn(Boolean.TRUE);
-        Mockito.when(future.get(1, TimeUnit.SECONDS)).thenThrow(new TimeoutException());
-        Mockito.when(pool.lease(route, null, null)).thenReturn(future);
-
-        final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
-        connRequest1.get(1, TimeUnit.SECONDS);
+            final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
+            connRequest1.get(1, TimeUnit.SECONDS);
+        });
     }
 
     @Test
-    public void testReleaseReusable() throws Exception {
+    void testLeaseFutureTimeout() throws Exception {
+        Assertions.assertThrows(ConnectionPoolTimeoutException.class, () -> {
+            final HttpHost target = new HttpHost("localhost", 80);
+            final HttpRoute route = new HttpRoute(target);
+
+            Mockito.when(future.isCancelled()).thenReturn(Boolean.TRUE);
+            Mockito.when(future.get(1, TimeUnit.SECONDS)).thenThrow(new TimeoutException());
+            Mockito.when(pool.lease(route, null, null)).thenReturn(future);
+
+            final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
+            connRequest1.get(1, TimeUnit.SECONDS);
+        });
+    }
+
+    @Test
+    void testReleaseReusable() throws Exception {
         final HttpHost target = new HttpHost("localhost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -194,8 +198,8 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
-        Assert.assertTrue(conn1.isOpen());
+        Assertions.assertNotNull(conn1);
+        Assertions.assertTrue(conn1.isOpen());
 
         mgr.releaseConnection(conn1, "some state", 0, TimeUnit.MILLISECONDS);
 
@@ -205,7 +209,7 @@ public class TestPoolingHttpClientConnectionManager {
     }
 
     @Test
-    public void testReleaseNonReusable() throws Exception {
+    void testReleaseNonReusable() throws Exception {
         final HttpHost target = new HttpHost("localhost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -220,8 +224,8 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
-        Assert.assertFalse(conn1.isOpen());
+        Assertions.assertNotNull(conn1);
+        Assertions.assertFalse(conn1.isOpen());
 
         mgr.releaseConnection(conn1, "some state", 0, TimeUnit.MILLISECONDS);
 
@@ -231,7 +235,7 @@ public class TestPoolingHttpClientConnectionManager {
     }
 
     @Test
-    public void testTargetConnect() throws Exception {
+    void testTargetConnect() throws Exception {
         final HttpHost target = new HttpHost("somehost", 443, "https");
         final InetAddress remote = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
         final InetAddress local = InetAddress.getByAddress(new byte[]{127, 0, 0, 1});
@@ -248,7 +252,7 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         final HttpClientContext context = HttpClientContext.create();
         final SocketConfig sconfig = SocketConfig.custom().build();
@@ -280,7 +284,7 @@ public class TestPoolingHttpClientConnectionManager {
     }
 
     @Test
-    public void testProxyConnectAndUpgrade() throws Exception {
+    void testProxyConnectAndUpgrade() throws Exception {
         final HttpHost target = new HttpHost("somehost", 443, "https");
         final HttpHost proxy = new HttpHost("someproxy", 8080);
         final InetAddress remote = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
@@ -298,7 +302,7 @@ public class TestPoolingHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(1, TimeUnit.SECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         final ConnectionSocketFactory plainsf = Mockito.mock(ConnectionSocketFactory.class);
         final LayeredConnectionSocketFactory sslsf = Mockito.mock(LayeredConnectionSocketFactory.class);

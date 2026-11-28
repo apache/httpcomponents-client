@@ -82,9 +82,9 @@ public final class HttpRoute implements RouteInfo, Cloneable {
         if (tunnelled == TunnelType.TUNNELLED) {
             Args.check(this.proxyChain != null, "Proxy required if tunnelled");
         }
-        this.secure       = secure;
-        this.tunnelled    = tunnelled != null ? tunnelled : TunnelType.PLAIN;
-        this.layered      = layered != null ? layered : LayerType.PLAIN;
+        this.secure = secure;
+        this.tunnelled = tunnelled != null ? tunnelled : TunnelType.PLAIN;
+        this.layered = layered != null ? layered : LayerType.PLAIN;
     }
 
     //TODO: to be removed in 5.0
@@ -196,7 +196,7 @@ public final class HttpRoute implements RouteInfo, Cloneable {
                      final boolean secure) {
         this(target, local, Collections.singletonList(Args.notNull(proxy, "Proxy host")), secure,
              secure ? TunnelType.TUNNELLED : TunnelType.PLAIN,
-             secure ? LayerType.LAYERED    : LayerType.PLAIN);
+             secure ? LayerType.LAYERED : LayerType.PLAIN);
     }
 
     /**
@@ -250,7 +250,7 @@ public final class HttpRoute implements RouteInfo, Cloneable {
 
     @Override
     public boolean isTunnelled() {
-        return (this.tunnelled == TunnelType.TUNNELLED);
+        return this.tunnelled == TunnelType.TUNNELLED;
     }
 
     @Override
@@ -260,7 +260,7 @@ public final class HttpRoute implements RouteInfo, Cloneable {
 
     @Override
     public boolean isLayered() {
-        return (this.layered == LayerType.LAYERED);
+        return this.layered == LayerType.LAYERED;
     }
 
     @Override
@@ -285,9 +285,9 @@ public final class HttpRoute implements RouteInfo, Cloneable {
             final HttpRoute that = (HttpRoute) obj;
             return
                 // Do the cheapest tests first
-                (this.secure    == that.secure) &&
-                (this.tunnelled == that.tunnelled) &&
-                (this.layered   == that.layered) &&
+                this.secure == that.secure &&
+                this.tunnelled == that.tunnelled &&
+                this.layered == that.layered &&
                 LangUtils.equals(this.targetHost, that.targetHost) &&
                 LangUtils.equals(this.localAddress, that.localAddress) &&
                 LangUtils.equals(this.proxyChain, that.proxyChain);
@@ -324,7 +324,7 @@ public final class HttpRoute implements RouteInfo, Cloneable {
      */
     @Override
     public String toString() {
-        final StringBuilder cab = new StringBuilder(50 + getHopCount()*30);
+        final StringBuilder cab = new StringBuilder(50 + getHopCount() * 30);
         if (this.localAddress != null) {
             cab.append(this.localAddress);
             cab.append("->");

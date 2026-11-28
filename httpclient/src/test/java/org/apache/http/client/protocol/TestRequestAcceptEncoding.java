@@ -32,25 +32,25 @@ import org.apache.http.HttpRequestInterceptor;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestAcceptEncoding {
+class TestRequestAcceptEncoding {
 
     @Test
-    public void testAcceptEncoding() throws Exception {
+    void testAcceptEncoding() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         final HttpContext context = new BasicHttpContext();
 
         final HttpRequestInterceptor interceptor = new RequestAcceptEncoding();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader("Accept-Encoding");
-        Assert.assertNotNull(header);
-        Assert.assertEquals("gzip,deflate", header.getValue());
+        Assertions.assertNotNull(header);
+        Assertions.assertEquals("gzip,deflate", header.getValue());
     }
 
     @Test
-    public void testAcceptEncodingAlreadyPResent() throws Exception {
+    void testAcceptEncodingAlreadyPResent() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         request.addHeader("Accept-Encoding", "stuff");
         final HttpContext context = new BasicHttpContext();
@@ -58,8 +58,8 @@ public class TestRequestAcceptEncoding {
         final HttpRequestInterceptor interceptor = new RequestAcceptEncoding();
         interceptor.process(request, context);
         final Header header = request.getFirstHeader("Accept-Encoding");
-        Assert.assertNotNull(header);
-        Assert.assertEquals("stuff", header.getValue());
+        Assertions.assertNotNull(header);
+        Assertions.assertEquals("stuff", header.getValue());
     }
 
 }

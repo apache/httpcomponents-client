@@ -30,4 +30,5 @@
  *
  * @deprecated (4.3)
  */
+@Deprecated
 package org.apache.http.impl.conn.tsccm;

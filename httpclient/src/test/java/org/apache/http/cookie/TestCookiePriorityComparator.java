@@ -31,82 +31,82 @@ import java.util.Comparator;
 import java.util.Date;
 
 import org.apache.http.impl.cookie.BasicClientCookie;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test cases for {@link org.apache.http.cookie.CookiePriorityComparator}.
  */
-public class TestCookiePriorityComparator {
+class TestCookiePriorityComparator {
 
     private Comparator<Cookie> comparator;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         comparator = CookiePriorityComparator.INSTANCE;
     }
 
     @Test
-    public void testUnequality() {
+    void testUnequality() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath("/a/b/");
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/a/");
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) < 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) > 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) < 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) > 0);
     }
 
     @Test
-    public void testEquality() {
+    void testEquality() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath("/a");
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/a");
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) == 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) == 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) == 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) == 0);
     }
 
     @Test
-    public void testUnequalityTrailingSlash() {
+    void testUnequalityTrailingSlash() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath("/a/");
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/a");
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) < 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) > 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) < 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) > 0);
     }
 
     @Test
-    public void testEqualityNullPath() {
+    void testEqualityNullPath() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath(null);
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/");
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) == 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) == 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) == 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) == 0);
     }
 
     @Test
-    public void testEqualitySameLength() {
+    void testEqualitySameLength() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath("/this");
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/that");
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) == 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) == 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) == 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) == 0);
     }
 
     @Test
-    public void testUnequalityCreationDate() {
+    void testUnequalityCreationDate() {
         final BasicClientCookie cookie1 = new BasicClientCookie("name1", "value");
         cookie1.setPath("/blah");
         cookie1.setCreationDate(new Date(System.currentTimeMillis() - 200000));
         final BasicClientCookie cookie2 = new BasicClientCookie("name1", "value");
         cookie2.setPath("/blah");
         cookie2.setCreationDate(new Date(System.currentTimeMillis()));
-        Assert.assertTrue(comparator.compare(cookie1, cookie2) < 0);
-        Assert.assertTrue(comparator.compare(cookie2, cookie1) > 0);
+        Assertions.assertTrue(comparator.compare(cookie1, cookie2) < 0);
+        Assertions.assertTrue(comparator.compare(cookie2, cookie1) > 0);
     }
 
 }

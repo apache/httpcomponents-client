@@ -41,18 +41,18 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestConditionalRequestBuilder {
+class TestConditionalRequestBuilder {
 
     private ConditionalRequestBuilder impl;
     private HttpRequestWrapper request;
     private HttpCacheEntry entry;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         impl = new ConditionalRequestBuilder();
         request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
@@ -60,7 +60,7 @@ public class TestConditionalRequestBuilder {
     }
 
     @Test
-    public void testBuildConditionalRequestWithLastModified() throws ProtocolException {
+    void testBuildConditionalRequestWithLastModified() throws ProtocolException {
         final String theMethod = "GET";
         final String theUri = "/theuri";
         final String lastModified = "this is my last modified date";
@@ -76,23 +76,23 @@ public class TestConditionalRequestBuilder {
         final HttpCacheEntry cacheEntry = HttpTestUtils.makeCacheEntry(headers);
         final HttpRequestWrapper newRequest = impl.buildConditionalRequest(requestWrapper, cacheEntry);
 
-        Assert.assertNotSame(basicRequest, newRequest);
+        Assertions.assertNotSame(basicRequest, newRequest);
 
-        Assert.assertEquals(theMethod, newRequest.getRequestLine().getMethod());
-        Assert.assertEquals(theUri, newRequest.getRequestLine().getUri());
-        Assert.assertEquals(basicRequest.getRequestLine().getProtocolVersion(), newRequest
+        Assertions.assertEquals(theMethod, newRequest.getRequestLine().getMethod());
+        Assertions.assertEquals(theUri, newRequest.getRequestLine().getUri());
+        Assertions.assertEquals(basicRequest.getRequestLine().getProtocolVersion(), newRequest
                 .getRequestLine().getProtocolVersion());
-        Assert.assertEquals(2, newRequest.getAllHeaders().length);
+        Assertions.assertEquals(2, newRequest.getAllHeaders().length);
 
-        Assert.assertEquals("Accept-Encoding", newRequest.getAllHeaders()[0].getName());
-        Assert.assertEquals("gzip", newRequest.getAllHeaders()[0].getValue());
+        Assertions.assertEquals("Accept-Encoding", newRequest.getAllHeaders()[0].getName());
+        Assertions.assertEquals("gzip", newRequest.getAllHeaders()[0].getValue());
 
-        Assert.assertEquals("If-Modified-Since", newRequest.getAllHeaders()[1].getName());
-        Assert.assertEquals(lastModified, newRequest.getAllHeaders()[1].getValue());
+        Assertions.assertEquals("If-Modified-Since", newRequest.getAllHeaders()[1].getName());
+        Assertions.assertEquals(lastModified, newRequest.getAllHeaders()[1].getValue());
     }
 
     @Test
-    public void testConditionalRequestForEntryWithLastModifiedAndEtagIncludesBothAsValidators()
+    void testConditionalRequestForEntryWithLastModifiedAndEtagIncludesBothAsValidators()
             throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -108,14 +108,14 @@ public class TestConditionalRequestBuilder {
         final HttpRequestWrapper requestWrapper = HttpRequestWrapper.wrap(basicRequest);
         final HttpCacheEntry cacheEntry = HttpTestUtils.makeCacheEntry(headers);
         final HttpRequest result = impl.buildConditionalRequest(requestWrapper, cacheEntry);
-        Assert.assertEquals(lmDate,
+        Assertions.assertEquals(lmDate,
                 result.getFirstHeader("If-Modified-Since").getValue());
-        Assert.assertEquals(etag,
+        Assertions.assertEquals(etag,
                 result.getFirstHeader("If-None-Match").getValue());
     }
 
     @Test
-    public void testBuildConditionalRequestWithETag() throws ProtocolException {
+    void testBuildConditionalRequestWithETag() throws ProtocolException {
         final String theMethod = "GET";
         final String theUri = "/theuri";
         final String theETag = "this is my eTag";
@@ -133,24 +133,24 @@ public class TestConditionalRequestBuilder {
 
         final HttpRequest newRequest = impl.buildConditionalRequest(requestWrapper, cacheEntry);
 
-        Assert.assertNotSame(basicRequest, newRequest);
+        Assertions.assertNotSame(basicRequest, newRequest);
 
-        Assert.assertEquals(theMethod, newRequest.getRequestLine().getMethod());
-        Assert.assertEquals(theUri, newRequest.getRequestLine().getUri());
-        Assert.assertEquals(basicRequest.getRequestLine().getProtocolVersion(), newRequest
+        Assertions.assertEquals(theMethod, newRequest.getRequestLine().getMethod());
+        Assertions.assertEquals(theUri, newRequest.getRequestLine().getUri());
+        Assertions.assertEquals(basicRequest.getRequestLine().getProtocolVersion(), newRequest
                 .getRequestLine().getProtocolVersion());
 
-        Assert.assertEquals(3, newRequest.getAllHeaders().length);
+        Assertions.assertEquals(3, newRequest.getAllHeaders().length);
 
-        Assert.assertEquals("Accept-Encoding", newRequest.getAllHeaders()[0].getName());
-        Assert.assertEquals("gzip", newRequest.getAllHeaders()[0].getValue());
+        Assertions.assertEquals("Accept-Encoding", newRequest.getAllHeaders()[0].getName());
+        Assertions.assertEquals("gzip", newRequest.getAllHeaders()[0].getValue());
 
-        Assert.assertEquals("If-None-Match", newRequest.getAllHeaders()[1].getName());
-        Assert.assertEquals(theETag, newRequest.getAllHeaders()[1].getValue());
+        Assertions.assertEquals("If-None-Match", newRequest.getAllHeaders()[1].getName());
+        Assertions.assertEquals(theETag, newRequest.getAllHeaders()[1].getValue());
     }
 
     @Test
-    public void testCacheEntryWithMustRevalidateDoesEndToEndRevalidation() throws Exception {
+    void testCacheEntryWithMustRevalidateDoesEndToEndRevalidation() throws Exception {
         final HttpRequest basicRequest = new BasicHttpRequest("GET","/",HttpVersion.HTTP_1_1);
         final HttpRequestWrapper requestWrapper = HttpRequestWrapper.wrap(basicRequest);
         final Date now = new Date();
@@ -167,19 +167,19 @@ public class TestConditionalRequestBuilder {
         final HttpRequest result = impl.buildConditionalRequest(requestWrapper, cacheEntry);
 
         boolean foundMaxAge0 = false;
-        for(final Header h : result.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : result.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("max-age".equalsIgnoreCase(elt.getName())
                     && "0".equals(elt.getValue())) {
                     foundMaxAge0 = true;
                 }
             }
         }
-        Assert.assertTrue(foundMaxAge0);
+        Assertions.assertTrue(foundMaxAge0);
     }
 
     @Test
-    public void testCacheEntryWithProxyRevalidateDoesEndToEndRevalidation() throws Exception {
+    void testCacheEntryWithProxyRevalidateDoesEndToEndRevalidation() throws Exception {
         final HttpRequest basicRequest = new BasicHttpRequest("GET","/",HttpVersion.HTTP_1_1);
         final HttpRequestWrapper requestWrapper = HttpRequestWrapper.wrap(basicRequest);
         final Date now = new Date();
@@ -196,121 +196,121 @@ public class TestConditionalRequestBuilder {
         final HttpRequest result = impl.buildConditionalRequest(requestWrapper, cacheEntry);
 
         boolean foundMaxAge0 = false;
-        for(final Header h : result.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : result.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("max-age".equalsIgnoreCase(elt.getName())
                     && "0".equals(elt.getValue())) {
                     foundMaxAge0 = true;
                 }
             }
         }
-        Assert.assertTrue(foundMaxAge0);
+        Assertions.assertTrue(foundMaxAge0);
     }
 
     @Test
-    public void testBuildUnconditionalRequestUsesGETMethod()
+    void testBuildUnconditionalRequestUsesGETMethod()
         throws Exception {
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertEquals("GET", result.getRequestLine().getMethod());
+        Assertions.assertEquals("GET", result.getRequestLine().getMethod());
     }
 
     @Test
-    public void testBuildUnconditionalRequestUsesRequestUri()
+    void testBuildUnconditionalRequestUsesRequestUri()
         throws Exception {
         final String uri = "/theURI";
         request = HttpRequestWrapper.wrap(new BasicHttpRequest("GET", uri, HttpVersion.HTTP_1_1));
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertEquals(uri, result.getRequestLine().getUri());
+        Assertions.assertEquals(uri, result.getRequestLine().getUri());
     }
 
     @Test
-    public void testBuildUnconditionalRequestUsesHTTP_1_1()
+    void testBuildUnconditionalRequestUsesHTTP_1_1()
         throws Exception {
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, result.getProtocolVersion());
     }
 
     @Test
-    public void testBuildUnconditionalRequestAddsCacheControlNoCache()
+    void testBuildUnconditionalRequestAddsCacheControlNoCache()
         throws Exception {
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
         boolean ccNoCacheFound = false;
-        for(final Header h : result.getHeaders("Cache-Control")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : result.getHeaders("Cache-Control")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("no-cache".equals(elt.getName())) {
                     ccNoCacheFound = true;
                 }
             }
         }
-        Assert.assertTrue(ccNoCacheFound);
+        Assertions.assertTrue(ccNoCacheFound);
     }
 
     @Test
-    public void testBuildUnconditionalRequestAddsPragmaNoCache()
+    void testBuildUnconditionalRequestAddsPragmaNoCache()
         throws Exception {
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
         boolean ccNoCacheFound = false;
-        for(final Header h : result.getHeaders("Pragma")) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : result.getHeaders("Pragma")) {
+            for (final HeaderElement elt : h.getElements()) {
                 if ("no-cache".equals(elt.getName())) {
                     ccNoCacheFound = true;
                 }
             }
         }
-        Assert.assertTrue(ccNoCacheFound);
+        Assertions.assertTrue(ccNoCacheFound);
     }
 
     @Test
-    public void testBuildUnconditionalRequestDoesNotUseIfRange()
+    void testBuildUnconditionalRequestDoesNotUseIfRange()
         throws Exception {
         request.addHeader("If-Range","\"etag\"");
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertNull(result.getFirstHeader("If-Range"));
+        Assertions.assertNull(result.getFirstHeader("If-Range"));
     }
 
     @Test
-    public void testBuildUnconditionalRequestDoesNotUseIfMatch()
+    void testBuildUnconditionalRequestDoesNotUseIfMatch()
         throws Exception {
         request.addHeader("If-Match","\"etag\"");
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertNull(result.getFirstHeader("If-Match"));
+        Assertions.assertNull(result.getFirstHeader("If-Match"));
     }
 
     @Test
-    public void testBuildUnconditionalRequestDoesNotUseIfNoneMatch()
+    void testBuildUnconditionalRequestDoesNotUseIfNoneMatch()
         throws Exception {
         request.addHeader("If-None-Match","\"etag\"");
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertNull(result.getFirstHeader("If-None-Match"));
+        Assertions.assertNull(result.getFirstHeader("If-None-Match"));
     }
 
     @Test
-    public void testBuildUnconditionalRequestDoesNotUseIfUnmodifiedSince()
+    void testBuildUnconditionalRequestDoesNotUseIfUnmodifiedSince()
         throws Exception {
         request.addHeader("If-Unmodified-Since", DateUtils.formatDate(new Date()));
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertNull(result.getFirstHeader("If-Unmodified-Since"));
+        Assertions.assertNull(result.getFirstHeader("If-Unmodified-Since"));
     }
 
     @Test
-    public void testBuildUnconditionalRequestDoesNotUseIfModifiedSince()
+    void testBuildUnconditionalRequestDoesNotUseIfModifiedSince()
         throws Exception {
         request.addHeader("If-Modified-Since", DateUtils.formatDate(new Date()));
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertNull(result.getFirstHeader("If-Modified-Since"));
+        Assertions.assertNull(result.getFirstHeader("If-Modified-Since"));
     }
 
     @Test
-    public void testBuildUnconditionalRequestCarriesOtherRequestHeaders()
+    void testBuildUnconditionalRequestCarriesOtherRequestHeaders()
         throws Exception {
         request.addHeader("User-Agent","MyBrowser/1.0");
         final HttpRequest result = impl.buildUnconditionalRequest(request, entry);
-        Assert.assertEquals("MyBrowser/1.0",
+        Assertions.assertEquals("MyBrowser/1.0",
                 result.getFirstHeader("User-Agent").getValue());
     }
 
     @Test
-    public void testBuildConditionalRequestFromVariants() throws Exception {
+    void testBuildConditionalRequestFromVariants() throws Exception {
         final String etag1 = "\"123\"";
         final String etag2 = "\"456\"";
         final String etag3 = "\"789\"";
@@ -324,15 +324,15 @@ public class TestConditionalRequestBuilder {
 
         // seems like a lot of work, but necessary, check for existence and exclusiveness
         String ifNoneMatch = conditional.getFirstHeader(HeaderConstants.IF_NONE_MATCH).getValue();
-        Assert.assertTrue(ifNoneMatch.contains(etag1));
-        Assert.assertTrue(ifNoneMatch.contains(etag2));
-        Assert.assertTrue(ifNoneMatch.contains(etag3));
+        Assertions.assertTrue(ifNoneMatch.contains(etag1));
+        Assertions.assertTrue(ifNoneMatch.contains(etag2));
+        Assertions.assertTrue(ifNoneMatch.contains(etag3));
         ifNoneMatch = ifNoneMatch.replace(etag1, "");
         ifNoneMatch = ifNoneMatch.replace(etag2, "");
         ifNoneMatch = ifNoneMatch.replace(etag3, "");
         ifNoneMatch = ifNoneMatch.replace(",","");
         ifNoneMatch = ifNoneMatch.replace(" ", "");
-        Assert.assertEquals(ifNoneMatch, "");
+        Assertions.assertEquals(ifNoneMatch, "");
     }
 
 }

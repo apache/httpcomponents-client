@@ -56,15 +56,15 @@ import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test case for how Content Codings are processed. By default, we want to do the right thing and
  * require no intervention from the user of HttpClient, but we still want to let clients do their
  * own thing if they so wish.
  */
-public class TestContentCodings extends LocalServerTestBase {
+class TestContentCodings extends LocalServerTestBase {
 
     /**
      * Test for when we don't get an entity back; e.g. for a 204 or 304 response; nothing blows
@@ -74,7 +74,7 @@ public class TestContentCodings extends LocalServerTestBase {
      *             if there was a problem
      */
     @Test
-    public void testResponseWithNoContent() throws Exception {
+    void testResponseWithNoContent() throws Exception {
         this.serverBootstrap.registerHandler("*", new HttpRequestHandler() {
 
             /**
@@ -93,8 +93,8 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final HttpResponse response = this.httpclient.execute(target, request);
-        Assert.assertEquals(HttpStatus.SC_NO_CONTENT, response.getStatusLine().getStatusCode());
-        Assert.assertNull(response.getEntity());
+        Assertions.assertEquals(HttpStatus.SC_NO_CONTENT, response.getStatusLine().getStatusCode());
+        Assertions.assertNull(response.getEntity());
     }
 
     /**
@@ -104,7 +104,7 @@ public class TestContentCodings extends LocalServerTestBase {
      * @throws Exception
      */
     @Test
-    public void testDeflateSupportForServerReturningRfc1950Stream() throws Exception {
+    void testDeflateSupportForServerReturningRfc1950Stream() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createDeflateEncodingRequestHandler(entityText, false));
@@ -113,8 +113,8 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final HttpResponse response = this.httpclient.execute(target, request);
-        Assert.assertEquals("The entity text is correctly transported", entityText,
-                EntityUtils.toString(response.getEntity()));
+        Assertions.assertEquals(entityText, EntityUtils.toString(response.getEntity()),
+                "The entity text is correctly transported");
     }
 
     /**
@@ -124,7 +124,7 @@ public class TestContentCodings extends LocalServerTestBase {
      * @throws Exception
      */
     @Test
-    public void testDeflateSupportForServerReturningRfc1951Stream() throws Exception {
+    void testDeflateSupportForServerReturningRfc1951Stream() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createDeflateEncodingRequestHandler(entityText, true));
@@ -133,8 +133,8 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final HttpResponse response = this.httpclient.execute(target, request);
-        Assert.assertEquals("The entity text is correctly transported", entityText,
-                EntityUtils.toString(response.getEntity()));
+        Assertions.assertEquals(entityText, EntityUtils.toString(response.getEntity()),
+                "The entity text is correctly transported");
     }
 
     /**
@@ -143,7 +143,7 @@ public class TestContentCodings extends LocalServerTestBase {
      * @throws Exception
      */
     @Test
-    public void testGzipSupport() throws Exception {
+    void testGzipSupport() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createGzipEncodingRequestHandler(entityText));
@@ -152,8 +152,8 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final HttpResponse response = this.httpclient.execute(target, request);
-        Assert.assertEquals("The entity text is correctly transported", entityText,
-                EntityUtils.toString(response.getEntity()));
+        Assertions.assertEquals(entityText, EntityUtils.toString(response.getEntity()),
+                "The entity text is correctly transported");
     }
 
     /**
@@ -163,7 +163,7 @@ public class TestContentCodings extends LocalServerTestBase {
      *             if there was a problem
      */
     @Test
-    public void testThreadSafetyOfContentCodings() throws Exception {
+    void testThreadSafetyOfContentCodings() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createGzipEncodingRequestHandler(entityText));
@@ -202,14 +202,14 @@ public class TestContentCodings extends LocalServerTestBase {
 
         for (final WorkerTask workerTask : workers) {
             if (workerTask.isFailed()) {
-                Assert.fail("A worker failed");
+                Assertions.fail("A worker failed");
             }
-            Assert.assertEquals(entityText, workerTask.getText());
+            Assertions.assertEquals(entityText, workerTask.getText());
         }
     }
 
     @Test
-    public void testHttpEntityWriteToForGzip() throws Exception {
+    void testHttpEntityWriteToForGzip() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createGzipEncodingRequestHandler(entityText));
@@ -222,11 +222,11 @@ public class TestContentCodings extends LocalServerTestBase {
 
         response.getEntity().writeTo(out);
 
-        Assert.assertEquals(entityText, out.toString("utf-8"));
+        Assertions.assertEquals(entityText, out.toString("utf-8"));
     }
 
     @Test
-    public void testHttpEntityWriteToForDeflate() throws Exception {
+    void testHttpEntityWriteToForDeflate() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createDeflateEncodingRequestHandler(entityText, true));
@@ -239,11 +239,11 @@ public class TestContentCodings extends LocalServerTestBase {
 
         response.getEntity().writeTo(out);
 
-        Assert.assertEquals(entityText, out.toString("utf-8"));
+        Assertions.assertEquals(entityText, out.toString("utf-8"));
     }
 
     @Test
-    public void gzipResponsesWorkWithBasicResponseHandler() throws Exception {
+    void gzipResponsesWorkWithBasicResponseHandler() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createGzipEncodingRequestHandler(entityText));
@@ -252,11 +252,11 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final String response = this.httpclient.execute(target, request, new BasicResponseHandler());
-        Assert.assertEquals("The entity text is correctly transported", entityText, response);
+        Assertions.assertEquals(entityText, response, "The entity text is correctly transported");
     }
 
     @Test
-    public void deflateResponsesWorkWithBasicResponseHandler() throws Exception {
+    void deflateResponsesWorkWithBasicResponseHandler() throws Exception {
         final String entityText = "Hello, this is some plain text coming back.";
 
         this.serverBootstrap.registerHandler("*", createDeflateEncodingRequestHandler(entityText, false));
@@ -265,7 +265,7 @@ public class TestContentCodings extends LocalServerTestBase {
 
         final HttpGet request = new HttpGet("/some-resource");
         final String response = this.httpclient.execute(target, request, new BasicResponseHandler());
-        Assert.assertEquals("The entity text is correctly transported", entityText, response);
+        Assertions.assertEquals(entityText, response, "The entity text is correctly transported");
     }
 
     /**

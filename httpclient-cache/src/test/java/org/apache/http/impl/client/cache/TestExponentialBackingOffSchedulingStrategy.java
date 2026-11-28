@@ -36,19 +36,19 @@ import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.impl.execchain.ClientExecChain;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class TestExponentialBackingOffSchedulingStrategy {
+class TestExponentialBackingOffSchedulingStrategy {
 
     private ScheduledExecutorService mockExecutor;
     private ExponentialBackOffSchedulingStrategy impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         mockExecutor = mock(ScheduledExecutorService.class);
 
         impl = new ExponentialBackOffSchedulingStrategy(
@@ -60,7 +60,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithoutPreviousError() {
+    void testScheduleWithoutPreviousError() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(0));
 
         expectRequestScheduledWithoutDelay(request);
@@ -71,7 +71,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithOneFailedAttempt() {
+    void testScheduleWithOneFailedAttempt() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(1));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(6));
@@ -82,7 +82,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithTwoFailedAttempts() {
+    void testScheduleWithTwoFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(2));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(60));
@@ -93,7 +93,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithThreeFailedAttempts() {
+    void testScheduleWithThreeFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(3));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(600));
@@ -104,7 +104,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithFourFailedAttempts() {
+    void testScheduleWithFourFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(4));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(6000));
@@ -115,7 +115,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithFiveFailedAttempts() {
+    void testScheduleWithFiveFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(5));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(60000));
@@ -126,7 +126,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithSixFailedAttempts() {
+    void testScheduleWithSixFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(6));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(86400));
@@ -137,7 +137,7 @@ public class TestExponentialBackingOffSchedulingStrategy {
     }
 
     @Test
-    public void testScheduleWithMaxNumberOfFailedAttempts() {
+    void testScheduleWithMaxNumberOfFailedAttempts() {
         final AsynchronousValidationRequest request = createAsynchronousValidationRequest(withErrorCount(Integer.MAX_VALUE));
 
         expectRequestScheduledWithDelay(request, TimeUnit.SECONDS.toMillis(86400));

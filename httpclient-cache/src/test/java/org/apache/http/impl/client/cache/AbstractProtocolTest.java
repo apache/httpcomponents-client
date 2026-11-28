@@ -43,7 +43,7 @@ import org.apache.http.impl.execchain.ClientExecChain;
 import org.apache.http.message.BasicHttpRequest;
 import org.easymock.IExpectationSetters;
 import org.easymock.EasyMock;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 
 public abstract class AbstractProtocolTest {
 
@@ -77,8 +77,8 @@ public abstract class AbstractProtocolTest {
         return null;
     }
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    protected void setUp() {
         host = new HttpHost("foo.example.com", 80);
 
         route = new HttpRoute(host);

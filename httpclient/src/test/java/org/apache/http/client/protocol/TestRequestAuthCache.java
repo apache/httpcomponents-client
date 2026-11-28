@@ -42,11 +42,11 @@ import org.apache.http.impl.client.BasicAuthCache;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.HttpCoreContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestAuthCache {
+class TestRequestAuthCache {
 
     private HttpHost target;
     private HttpHost proxy;
@@ -62,8 +62,8 @@ public class TestRequestAuthCache {
     private AuthState targetState;
     private AuthState proxyState;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         this.target = new HttpHost("localhost", 80);
         this.proxy = new HttpHost("localhost", 8080);
 
@@ -84,22 +84,26 @@ public class TestRequestAuthCache {
         this.proxyState = new AuthState();
     }
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testRequestParameterCheck() throws Exception {
-        final HttpClientContext context = HttpClientContext.create();
-        final HttpRequestInterceptor interceptor = new RequestAuthCache();
-        interceptor.process(null, context);
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testContextParameterCheck() throws Exception {
-        final HttpRequest request = new BasicHttpRequest("GET", "/");
-        final HttpRequestInterceptor interceptor = new RequestAuthCache();
-        interceptor.process(request, null);
+    @Test
+    void testRequestParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpClientContext context = HttpClientContext.create();
+            final HttpRequestInterceptor interceptor = new RequestAuthCache();
+            interceptor.process(null, context);
+        });
     }
 
     @Test
-    public void testPreemptiveTargetAndProxyAuth() throws Exception {
+    void testContextParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpRequest request = new BasicHttpRequest("GET", "/");
+            final HttpRequestInterceptor interceptor = new RequestAuthCache();
+            interceptor.process(request, null);
+        });
+    }
+
+    @Test
+    void testPreemptiveTargetAndProxyAuth() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -117,14 +121,14 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNotNull(this.targetState.getAuthScheme());
-        Assert.assertSame(this.creds1, this.targetState.getCredentials());
-        Assert.assertNotNull(this.proxyState.getAuthScheme());
-        Assert.assertSame(this.creds2, this.proxyState.getCredentials());
+        Assertions.assertNotNull(this.targetState.getAuthScheme());
+        Assertions.assertSame(this.creds1, this.targetState.getCredentials());
+        Assertions.assertNotNull(this.proxyState.getAuthScheme());
+        Assertions.assertSame(this.creds2, this.proxyState.getCredentials());
     }
 
     @Test
-    public void testCredentialsProviderNotSet() throws Exception {
+    void testCredentialsProviderNotSet() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -142,14 +146,14 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNull(this.targetState.getAuthScheme());
-        Assert.assertNull(this.targetState.getCredentials());
-        Assert.assertNull(this.proxyState.getAuthScheme());
-        Assert.assertNull(this.proxyState.getCredentials());
+        Assertions.assertNull(this.targetState.getAuthScheme());
+        Assertions.assertNull(this.targetState.getCredentials());
+        Assertions.assertNull(this.proxyState.getAuthScheme());
+        Assertions.assertNull(this.proxyState.getCredentials());
     }
 
     @Test
-    public void testAuthCacheNotSet() throws Exception {
+    void testAuthCacheNotSet() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -162,14 +166,14 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNull(this.targetState.getAuthScheme());
-        Assert.assertNull(this.targetState.getCredentials());
-        Assert.assertNull(this.proxyState.getAuthScheme());
-        Assert.assertNull(this.proxyState.getCredentials());
+        Assertions.assertNull(this.targetState.getAuthScheme());
+        Assertions.assertNull(this.targetState.getCredentials());
+        Assertions.assertNull(this.proxyState.getAuthScheme());
+        Assertions.assertNull(this.proxyState.getCredentials());
     }
 
     @Test
-    public void testAuthCacheEmpty() throws Exception {
+    void testAuthCacheEmpty() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -184,14 +188,14 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNull(this.targetState.getAuthScheme());
-        Assert.assertNull(this.targetState.getCredentials());
-        Assert.assertNull(this.proxyState.getAuthScheme());
-        Assert.assertNull(this.proxyState.getCredentials());
+        Assertions.assertNull(this.targetState.getAuthScheme());
+        Assertions.assertNull(this.targetState.getCredentials());
+        Assertions.assertNull(this.proxyState.getAuthScheme());
+        Assertions.assertNull(this.proxyState.getCredentials());
     }
 
     @Test
-    public void testNoMatchingCredentials() throws Exception {
+    void testNoMatchingCredentials() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         this.credProvider.clear();
@@ -211,14 +215,14 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNull(this.targetState.getAuthScheme());
-        Assert.assertNull(this.targetState.getCredentials());
-        Assert.assertNull(this.proxyState.getAuthScheme());
-        Assert.assertNull(this.proxyState.getCredentials());
+        Assertions.assertNull(this.targetState.getAuthScheme());
+        Assertions.assertNull(this.targetState.getCredentials());
+        Assertions.assertNull(this.proxyState.getAuthScheme());
+        Assertions.assertNull(this.proxyState.getCredentials());
     }
 
     @Test
-    public void testAuthSchemeAlreadySet() throws Exception {
+    void testAuthSchemeAlreadySet() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
 
         final HttpClientContext context = HttpClientContext.create();
@@ -241,10 +245,10 @@ public class TestRequestAuthCache {
 
         final HttpRequestInterceptor interceptor = new RequestAuthCache();
         interceptor.process(request, context);
-        Assert.assertNotSame(this.authscheme1, this.targetState.getAuthScheme());
-        Assert.assertNotSame(this.creds1, this.targetState.getCredentials());
-        Assert.assertNotSame(this.authscheme2, this.proxyState.getAuthScheme());
-        Assert.assertNotSame(this.creds2, this.proxyState.getCredentials());
+        Assertions.assertNotSame(this.authscheme1, this.targetState.getAuthScheme());
+        Assertions.assertNotSame(this.creds1, this.targetState.getCredentials());
+        Assertions.assertNotSame(this.authscheme2, this.proxyState.getAuthScheme());
+        Assertions.assertNotSame(this.creds2, this.proxyState.getCredentials());
     }
 
 }

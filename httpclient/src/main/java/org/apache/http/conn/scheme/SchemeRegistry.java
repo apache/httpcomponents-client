@@ -49,7 +49,7 @@ import org.apache.http.util.Args;
 public final class SchemeRegistry {
 
     /** The available schemes in this registry. */
-    private final ConcurrentHashMap<String,Scheme> registeredSchemes;
+    private final Map<String,Scheme> registeredSchemes;
 
     /**
      * Creates a new, empty scheme registry.
@@ -73,7 +73,7 @@ public final class SchemeRegistry {
         final Scheme found = get(name);
         if (found == null) {
             throw new IllegalStateException
-                ("Scheme '"+name+"' not registered.");
+                ("Scheme '" + name + "' not registered.");
         }
         return found;
     }
