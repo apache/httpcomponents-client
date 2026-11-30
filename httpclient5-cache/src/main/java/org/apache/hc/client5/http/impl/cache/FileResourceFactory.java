@@ -27,8 +27,16 @@
 package org.apache.hc.client5.http.impl.cache;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -48,6 +56,13 @@ import org.apache.hc.core5.util.TextUtils;
  */
 @Contract(threading = ThreadingBehavior.STATELESS)
 public class FileResourceFactory implements ResourceFactory {
+
+    /**
+     * Permissions of the cache files created by this factory. A cache file holds a response
+     * body verbatim, so it must not be readable by other users of the system. Empty on file
+     * systems without POSIX file permissions, where the file inherits the directory's ACL.
+     */
+    private static final FileAttribute<?>[] OWNER_ONLY = ownerOnlyAttributes();
 
     private final File cacheDir;
 
@@ -87,14 +102,35 @@ public class FileResourceFactory implements ResourceFactory {
         Args.notNull(requestId, "Request id");
         final String filename = generateUniqueCacheFileName(requestId, eTag, content, off, len);
         final File file = new File(cacheDir, filename);
-        try (FileOutputStream outStream = new FileOutputStream(file, false)) {
-            if (content != null) {
-                outStream.write(content, off, len);
-            }
+        try {
+            writeCacheFile(file.toPath(), content, off, len);
         } catch (final IOException ex) {
             throw new ResourceIOException(ex.getMessage(), ex);
         }
         return new FileResource(file);
+    }
+
+    private static FileAttribute<?>[] ownerOnlyAttributes() {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            return new FileAttribute<?>[] {
+                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")) };
+        }
+        return new FileAttribute<?>[0];
+    }
+
+    private static void writeCacheFile(
+            final Path file, final byte[] content, final int off, final int len) throws IOException {
+        try {
+            Files.createFile(file, OWNER_ONLY);
+        } catch (final FileAlreadyExistsException ignore) {
+            // The entry is being regenerated; the file is rewritten below.
+        }
+        try (OutputStream outStream = Files.newOutputStream(file,
+                StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS)) {
+            if (content != null) {
+                outStream.write(content, off, len);
+            }
+        }
     }
 
     @Override
