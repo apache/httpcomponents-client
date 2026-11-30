@@ -27,17 +27,14 @@
 package org.apache.hc.client5.testing.sync;
 
 import java.io.IOException;
-import java.io.InterruptedIOException;
-import java.net.ConnectException;
 import java.net.InetSocketAddress;
-import java.net.NoRouteToHostException;
 import java.net.URI;
-import java.net.UnknownHostException;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
+
+import javax.net.ssl.SSLException;
 
 import org.apache.hc.client5.http.CircularRedirectException;
 import org.apache.hc.client5.http.ClientProtocolException;
@@ -47,7 +44,7 @@ import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.cookie.BasicCookieStore;
 import org.apache.hc.client5.http.cookie.CookieStore;
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.client5.http.impl.LaxRedirectStrategy;
 import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
@@ -63,7 +60,6 @@ import org.apache.hc.client5.testing.extension.sync.TestServerBootstrap;
 import org.apache.hc.client5.testing.redirect.Redirect;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ClassicHttpResponse;
-import org.apache.hc.core5.http.ConnectionClosedException;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.HttpHeaders;
@@ -652,19 +648,19 @@ abstract class TestRedirects extends AbstractIntegrationTestBase {
     @Test
     void testRetryUponRedirect() throws Exception {
         configureClient(builder -> builder
-                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(
+                .setRequestRetryStrategy(new DefaultRequestRetryStrategy(
                         3,
-                        TimeValue.ofSeconds(1),
-                        Arrays.asList(
-                                InterruptedIOException.class,
-                                UnknownHostException.class,
-                                ConnectException.class,
-                                ConnectionClosedException.class,
-                                NoRouteToHostException.class),
-                        Arrays.asList(
-                                HttpStatus.SC_TOO_MANY_REQUESTS,
-                                HttpStatus.SC_SERVICE_UNAVAILABLE)) {
+                        TimeValue.ofSeconds(1)) {
+
+                    @Override
+                    protected boolean isRetriable(final Exception exception) {
+                        if (exception instanceof SSLException) {
+                            return true;
+                        }
+                        return super.isRetriable(exception);
+                    }
                 })
+
         );
 
         configureServer(bootstrap -> bootstrap

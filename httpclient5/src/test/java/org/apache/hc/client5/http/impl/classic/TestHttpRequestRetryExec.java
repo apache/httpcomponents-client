@@ -29,9 +29,10 @@ package org.apache.hc.client5.http.impl.classic;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Optional;
 
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
 import org.apache.hc.client5.http.HttpRoute;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.classic.ExecChain;
 import org.apache.hc.client5.http.classic.ExecRuntime;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
@@ -43,6 +44,8 @@ import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.HttpRequest;
+import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.apache.hc.core5.util.TimeValue;
 import org.junit.jupiter.api.Assertions;
@@ -58,7 +61,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class TestHttpRequestRetryExec {
 
     @Mock
-    private HttpRequestRetryStrategy retryStrategy;
+    private RequestRetryStrategy retryStrategy;
     @Mock
     private ExecChain chain;
     @Mock
@@ -88,13 +91,10 @@ class TestHttpRequestRetryExec {
                 Mockito.same(request),
                 Mockito.any())).thenReturn(response);
         Mockito.when(retryStrategy.retryRequest(
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(HttpResponse.class),
                 Mockito.anyInt(),
-                Mockito.any())).thenReturn(Boolean.TRUE, Boolean.FALSE);
-        Mockito.when(retryStrategy.getRetryInterval(
-                Mockito.any(),
-                Mockito.anyInt(),
-                Mockito.any())).thenReturn(TimeValue.ZERO_MILLISECONDS);
+                Mockito.any())).thenReturn(Optional.of(TimeValue.ZERO_MILLISECONDS), Optional.empty());
 
         final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, endpoint, context);
         retryExec.execute(request, scope, chain);
@@ -117,15 +117,10 @@ class TestHttpRequestRetryExec {
                 Mockito.same(request),
                 Mockito.any())).thenThrow(new IOException("Ka-boom"));
         Mockito.when(retryStrategy.retryRequest(
-                Mockito.any(),
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(IOException.class),
                 Mockito.anyInt(),
-                Mockito.any())).thenReturn(Boolean.TRUE, Boolean.FALSE);
-        Mockito.when(retryStrategy.getRetryInterval(
-                Mockito.any(),
-                Mockito.any(),
-                Mockito.anyInt(),
-                Mockito.any())).thenReturn(nextInterval);
+                Mockito.any())).thenReturn(Optional.of(nextInterval), Optional.empty());
         Mockito.when(nextInterval.getDuration()).thenReturn(100L);
 
         final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, endpoint, context);
@@ -152,13 +147,10 @@ class TestHttpRequestRetryExec {
                 Mockito.same(request),
                 Mockito.any())).thenReturn(response);
         Mockito.when(retryStrategy.retryRequest(
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(HttpResponse.class),
                 Mockito.anyInt(),
-                Mockito.any())).thenReturn(Boolean.TRUE, Boolean.FALSE);
-        Mockito.when(retryStrategy.getRetryInterval(
-                Mockito.any(),
-                Mockito.anyInt(),
-                Mockito.any())).thenReturn(TimeValue.ofSeconds(1));
+                Mockito.any())).thenReturn(Optional.of(TimeValue.ofSeconds(1)), Optional.empty());
 
         final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, endpoint, context);
         retryExec.execute(request, scope, chain);
@@ -180,7 +172,8 @@ class TestHttpRequestRetryExec {
                 Mockito.any(),
                 Mockito.any())).thenReturn(response);
         Mockito.doThrow(new RuntimeException("Ooopsie")).when(retryStrategy).retryRequest(
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(HttpResponse.class),
                 Mockito.anyInt(),
                 Mockito.any());
         final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, endpoint, context);
@@ -232,10 +225,10 @@ class TestHttpRequestRetryExec {
                     throw new IOException("Ka-boom");
                 });
         Mockito.when(retryStrategy.retryRequest(
-                Mockito.any(),
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(IOException.class),
                 Mockito.eq(1),
-                Mockito.any())).thenReturn(Boolean.TRUE);
+                Mockito.any())).thenReturn(Optional.of(TimeValue.ofSeconds(1)));
         final ExecChain.Scope scope = new ExecChain.Scope("test", route, originalRequest, endpoint, context);
         final ClassicHttpRequest request = ClassicRequestBuilder.copy(originalRequest).build();
         Assertions.assertThrows(IOException.class, () ->
@@ -265,8 +258,8 @@ class TestHttpRequestRetryExec {
                 Mockito.same(request),
                 Mockito.same(scope));
         Mockito.verify(retryStrategy, Mockito.never()).retryRequest(
-                Mockito.any(),
-                Mockito.any(),
+                Mockito.any(HttpRequest.class),
+                Mockito.any(IOException.class),
                 Mockito.anyInt(),
                 Mockito.any());
     }

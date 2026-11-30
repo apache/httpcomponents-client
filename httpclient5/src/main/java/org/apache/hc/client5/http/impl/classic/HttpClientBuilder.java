@@ -40,7 +40,7 @@ import java.util.function.UnaryOperator;
 
 import org.apache.hc.client5.http.AuthenticationStrategy;
 import org.apache.hc.client5.http.ConnectionKeepAliveStrategy;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.UserTokenHandler;
 import org.apache.hc.client5.http.auth.AuthSchemeFactory;
@@ -61,10 +61,11 @@ import org.apache.hc.client5.http.impl.DefaultAuthenticationStrategy;
 import org.apache.hc.client5.http.impl.DefaultClientConnectionReuseStrategy;
 import org.apache.hc.client5.http.impl.DefaultConnectionKeepAliveStrategy;
 import org.apache.hc.client5.http.impl.DefaultExchangeIdGenerator;
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
 import org.apache.hc.client5.http.impl.DefaultRedirectStrategy;
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
 import org.apache.hc.client5.http.impl.DefaultUserTokenHandler;
+import org.apache.hc.client5.http.impl.HttpRequestRetryStrategyAdaptor;
 import org.apache.hc.client5.http.impl.IdleConnectionEvictor;
 import org.apache.hc.client5.http.impl.NoopUserTokenHandler;
 import org.apache.hc.client5.http.impl.auth.BasicSchemeFactory;
@@ -187,7 +188,7 @@ public class HttpClientBuilder {
     private LinkedList<ResponseInterceptorEntry> responseInterceptors;
     private LinkedList<ExecInterceptorEntry> execInterceptors;
 
-    private HttpRequestRetryStrategy retryStrategy;
+    private RequestRetryStrategy retryStrategy;
     private HttpRoutePlanner routePlanner;
     private RedirectStrategy redirectStrategy;
     private ConnectionBackoffStrategy connectionBackoffStrategy;
@@ -544,15 +545,34 @@ public class HttpClientBuilder {
     }
 
     /**
-     * Sets {@link HttpRequestRetryStrategy} instance.
+     * Sets {@link org.apache.hc.client5.http.HttpRequestRetryStrategy} instance.
      * <p>
      * Please note this value can be overridden by the {@link #disableAutomaticRetries()}
      * method.
      * </p>
      *
      * @return this instance.
+     *
+     * @deprecated Use {@link #setRequestRetryStrategy(RequestRetryStrategy)}
      */
-    public final HttpClientBuilder setRetryStrategy(final HttpRequestRetryStrategy retryStrategy) {
+    @Deprecated
+    public final HttpClientBuilder setRetryStrategy(final org.apache.hc.client5.http.HttpRequestRetryStrategy retryStrategy) {
+        this.retryStrategy = retryStrategy != null ? new HttpRequestRetryStrategyAdaptor(retryStrategy) : null;
+        return this;
+    }
+
+    /**
+     * Sets {@link RequestRetryStrategy} instance.
+     * <p>
+     * Please note this value can be overridden by the {@link #disableAutomaticRetries()}
+     * method.
+     * </p>
+     *
+     * @return this instance.
+     *
+     * @since 5.7
+     */
+    public final HttpClientBuilder setRequestRetryStrategy(final RequestRetryStrategy retryStrategy) {
         this.retryStrategy = retryStrategy;
         return this;
     }
@@ -999,9 +1019,9 @@ public class HttpClientBuilder {
 
         // Add request retry executor, if not disabled
         if (!automaticRetriesDisabled) {
-            HttpRequestRetryStrategy retryStrategyCopy = this.retryStrategy;
+            RequestRetryStrategy retryStrategyCopy = this.retryStrategy;
             if (retryStrategyCopy == null) {
-                retryStrategyCopy = DefaultHttpRequestRetryStrategy.INSTANCE;
+                retryStrategyCopy = DefaultRequestRetryStrategy.INSTANCE;
             }
             execChainDefinition.addFirst(
                     new HttpRequestRetryExec(retryStrategyCopy),
