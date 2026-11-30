@@ -29,12 +29,13 @@ package org.apache.hc.client5.testing.sync;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
@@ -141,31 +142,16 @@ abstract class TestClientRequestExecution extends AbstractIntegrationTestBase {
 
         final HttpRequestInterceptor interceptor = (request, entityDetails, context) -> request.addHeader("my-header", "stuff");
 
-        final HttpRequestRetryStrategy requestRetryStrategy = new HttpRequestRetryStrategy() {
+        final RequestRetryStrategy requestRetryStrategy = new RequestRetryStrategy() {
 
             @Override
-            public boolean retryRequest(
-                    final HttpRequest request,
-                    final IOException exception,
-                    final int executionCount,
-                    final HttpContext context) {
-                return true;
+            public Optional<TimeValue> retryRequest(final HttpRequest request, final HttpResponse response, final int execCount, final HttpContext context) {
+                return Optional.empty();
             }
 
             @Override
-            public boolean retryRequest(
-                    final HttpResponse response,
-                    final int executionCount,
-                    final HttpContext context) {
-                return false;
-            }
-
-            @Override
-            public TimeValue getRetryInterval(
-                    final HttpResponse response,
-                    final int executionCount,
-                    final HttpContext context) {
-                return TimeValue.ofSeconds(1L);
+            public Optional<TimeValue> retryRequest(final HttpRequest request, final IOException exception, final int execCount, final HttpContext context) {
+                return Optional.of(TimeValue.ofSeconds(1));
             }
 
         };
@@ -173,7 +159,7 @@ abstract class TestClientRequestExecution extends AbstractIntegrationTestBase {
         configureClient(builder -> builder
                 .addRequestInterceptorFirst(interceptor)
                 .setRequestExecutor(new FaultyHttpRequestExecutor("Oppsie"))
-                .setRetryStrategy(requestRetryStrategy)
+                .setRequestRetryStrategy(requestRetryStrategy)
         );
         final TestClient client = client();
 
@@ -199,38 +185,23 @@ abstract class TestClientRequestExecution extends AbstractIntegrationTestBase {
         configureServer(bootstrap -> bootstrap.register("*", new SimpleService()));
         final HttpHost target = startServer();
 
-        final HttpRequestRetryStrategy requestRetryStrategy = new HttpRequestRetryStrategy() {
+        final RequestRetryStrategy requestRetryStrategy = new RequestRetryStrategy() {
 
             @Override
-            public boolean retryRequest(
-                    final HttpRequest request,
-                    final IOException exception,
-                    final int executionCount,
-                    final HttpContext context) {
-                return true;
+            public Optional<TimeValue> retryRequest(final HttpRequest request, final HttpResponse response, final int execCount, final HttpContext context) {
+                return Optional.empty();
             }
 
             @Override
-            public boolean retryRequest(
-                    final HttpResponse response,
-                    final int executionCount,
-                    final HttpContext context) {
-                return false;
-            }
-
-            @Override
-            public TimeValue getRetryInterval(
-                    final HttpResponse response,
-                    final int executionCount,
-                    final HttpContext context) {
-                return TimeValue.ofSeconds(1L);
+            public Optional<TimeValue> retryRequest(final HttpRequest request, final IOException exception, final int execCount, final HttpContext context) {
+                return Optional.of(TimeValue.ofSeconds(1));
             }
 
         };
 
         configureClient(builder -> builder
                 .setRequestExecutor(new FaultyHttpRequestExecutor("a message showing that this failed"))
-                .setRetryStrategy(requestRetryStrategy)
+                .setRequestRetryStrategy(requestRetryStrategy)
         );
         final TestClient client = client();
 

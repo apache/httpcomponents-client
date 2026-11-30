@@ -40,7 +40,6 @@ import java.util.Set;
 
 import javax.net.ssl.SSLException;
 
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.client5.http.utils.DateUtils;
@@ -60,12 +59,15 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 
 /**
- * Default implementation of the {@link HttpRequestRetryStrategy} interface.
+ * Default implementation of the {@link org.apache.hc.client5.http.HttpRequestRetryStrategy} interface.
  *
  * @since 5.0
+ *
+ * @deprecated Use {@link DefaultRequestRetryStrategy}
  */
+@Deprecated
 @Contract(threading = ThreadingBehavior.STATELESS)
-public class DefaultHttpRequestRetryStrategy implements HttpRequestRetryStrategy {
+public class DefaultHttpRequestRetryStrategy implements org.apache.hc.client5.http.HttpRequestRetryStrategy {
 
     /**
      * Default instance of {@link DefaultHttpRequestRetryStrategy}.

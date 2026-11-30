@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.hc.client5.http.async.methods.SimpleHttpResponse;
 import org.apache.hc.client5.http.async.methods.SimpleRequestBuilder;
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.client5.testing.extension.async.ClientProtocolLevel;
 import org.apache.hc.client5.testing.extension.async.ServerProtocolLevel;
 import org.apache.hc.client5.testing.extension.async.TestAsyncClient;
@@ -79,7 +79,7 @@ abstract class TestHttp1RequestReExecution extends AbstractIntegrationTestBase {
         final HttpHost target = startServer();
 
         configureClient(builder -> builder
-                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(1, TimeValue.ofSeconds(1))));
+                .setRequestRetryStrategy(new DefaultRequestRetryStrategy(1, TimeValue.ofSeconds(1))));
         final TestAsyncClient client = startClient();
 
         final Future<SimpleHttpResponse> future = client.execute(
@@ -98,7 +98,7 @@ abstract class TestHttp1RequestReExecution extends AbstractIntegrationTestBase {
         final HttpHost target = startServer();
 
         configureClient(builder -> builder
-                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(5, TimeValue.ofSeconds(1))));
+                .setRequestRetryStrategy(new DefaultRequestRetryStrategy(5, TimeValue.ofSeconds(1))));
         final TestAsyncClient client = startClient();
 
         final Future<SimpleHttpResponse> future = client.execute(
