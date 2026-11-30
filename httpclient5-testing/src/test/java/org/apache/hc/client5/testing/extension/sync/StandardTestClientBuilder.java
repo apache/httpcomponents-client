@@ -31,7 +31,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 
 import org.apache.hc.client5.http.AuthenticationStrategy;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.UserTokenHandler;
 import org.apache.hc.client5.http.auth.AuthSchemeFactory;
 import org.apache.hc.client5.http.auth.CredentialsProvider;
@@ -119,8 +119,8 @@ final class StandardTestClientBuilder implements TestClientBuilder {
     }
 
     @Override
-    public TestClientBuilder setRetryStrategy(final HttpRequestRetryStrategy retryStrategy) {
-        this.clientBuilder.setRetryStrategy(retryStrategy);
+    public TestClientBuilder setRequestRetryStrategy(final RequestRetryStrategy retryStrategy) {
+        this.clientBuilder.setRequestRetryStrategy(retryStrategy);
         return this;
     }
 

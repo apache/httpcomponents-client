@@ -27,7 +27,8 @@
 package org.apache.hc.client5.testing.sync;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
+
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.client5.testing.classic.RandomHandler;
 import org.apache.hc.client5.testing.classic.ServiceUnavailableDecorator;
@@ -77,7 +78,7 @@ abstract class TestClientRequestReExecution extends AbstractIntegrationTestBase 
         final HttpHost target = startServer();
 
         configureClient(builder -> builder
-                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(1, TimeValue.ofSeconds(1))));
+                .setRequestRetryStrategy(new DefaultRequestRetryStrategy(1, TimeValue.ofSeconds(1))));
         final TestClient client = client();
 
         final HttpClientContext context = HttpClientContext.create();
@@ -98,7 +99,7 @@ abstract class TestClientRequestReExecution extends AbstractIntegrationTestBase 
         final HttpHost target = startServer();
 
         configureClient(builder -> builder
-                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(5, TimeValue.ofSeconds(1))));
+                .setRequestRetryStrategy(new DefaultRequestRetryStrategy(5, TimeValue.ofSeconds(1))));
         final TestClient client = client();
 
         final HttpClientContext context = HttpClientContext.create();

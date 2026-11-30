@@ -40,7 +40,7 @@ import java.util.concurrent.ThreadFactory;
 
 import org.apache.hc.client5.http.AuthenticationStrategy;
 import org.apache.hc.client5.http.DnsResolver;
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.async.AsyncExecChainHandler;
 import org.apache.hc.client5.http.auth.AuthSchemeFactory;
@@ -55,9 +55,10 @@ import org.apache.hc.client5.http.impl.ChainElement;
 import org.apache.hc.client5.http.impl.CookieSpecSupport;
 import org.apache.hc.client5.http.impl.DefaultAuthenticationStrategy;
 import org.apache.hc.client5.http.impl.DefaultExchangeIdGenerator;
-import org.apache.hc.client5.http.impl.DefaultHttpRequestRetryStrategy;
 import org.apache.hc.client5.http.impl.DefaultRedirectStrategy;
+import org.apache.hc.client5.http.impl.DefaultRequestRetryStrategy;
 import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
+import org.apache.hc.client5.http.impl.HttpRequestRetryStrategyAdaptor;
 import org.apache.hc.client5.http.impl.auth.BasicSchemeFactory;
 import org.apache.hc.client5.http.impl.auth.BearerSchemeFactory;
 import org.apache.hc.client5.http.impl.auth.DigestSchemeFactory;
@@ -191,7 +192,7 @@ public class H2AsyncClientBuilder {
     private Supplier<String> exchangeIdGenerator;
     private HttpRoutePlanner routePlanner;
     private RedirectStrategy redirectStrategy;
-    private HttpRequestRetryStrategy retryStrategy;
+    private RequestRetryStrategy retryStrategy;
 
     private Lookup<AuthSchemeFactory> authSchemeRegistry;
     private Lookup<CookieSpecFactory> cookieSpecRegistry;
@@ -493,15 +494,34 @@ public class H2AsyncClientBuilder {
     }
 
     /**
-     * Sets {@link HttpRequestRetryStrategy} instance.
+     * Sets {@link org.apache.hc.client5.http.HttpRequestRetryStrategy} instance.
      * <p>
      * Please note this value can be overridden by the {@link #disableAutomaticRetries()}
      * method.
      * </p>
      *
      * @return this instance.
+     *
+     * @deprecated Use {@link #setRequestRetryStrategy(RequestRetryStrategy)}
      */
-    public final H2AsyncClientBuilder setRetryStrategy(final HttpRequestRetryStrategy retryStrategy) {
+    @Deprecated
+    public final H2AsyncClientBuilder setRetryStrategy(final org.apache.hc.client5.http.HttpRequestRetryStrategy retryStrategy) {
+        this.retryStrategy = retryStrategy != null ? new HttpRequestRetryStrategyAdaptor(retryStrategy) : null;
+        return this;
+    }
+
+    /**
+     * Sets {@link RequestRetryStrategy} instance.
+     * <p>
+     * Please note this value can be overridden by the {@link #disableAutomaticRetries()}
+     * method.
+     * </p>
+     *
+     * @return this instance.
+     *
+     * @since 5.7
+     */
+    public final H2AsyncClientBuilder setRequestRetryStrategy(final RequestRetryStrategy retryStrategy) {
         this.retryStrategy = retryStrategy;
         return this;
     }
@@ -884,9 +904,9 @@ public class H2AsyncClientBuilder {
 
         // Add request retry executor, if not disabled
         if (!automaticRetriesDisabled) {
-            HttpRequestRetryStrategy retryStrategyCopy = this.retryStrategy;
+            RequestRetryStrategy retryStrategyCopy = this.retryStrategy;
             if (retryStrategyCopy == null) {
-                retryStrategyCopy = DefaultHttpRequestRetryStrategy.INSTANCE;
+                retryStrategyCopy = DefaultRequestRetryStrategy.INSTANCE;
             }
             execChainDefinition.addFirst(
                     new AsyncHttpRequestRetryExec(retryStrategyCopy),

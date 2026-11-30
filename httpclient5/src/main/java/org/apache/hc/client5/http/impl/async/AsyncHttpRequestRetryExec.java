@@ -27,8 +27,9 @@
 package org.apache.hc.client5.http.impl.async;
 
 import java.io.IOException;
+import java.util.Optional;
 
-import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.RequestRetryStrategy;
 import org.apache.hc.client5.http.async.AsyncExecCallback;
 import org.apache.hc.client5.http.async.AsyncExecChain;
 import org.apache.hc.client5.http.async.AsyncExecChainHandler;
@@ -86,9 +87,9 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(AsyncHttpRequestRetryExec.class);
 
-    private final HttpRequestRetryStrategy retryStrategy;
+    private final RequestRetryStrategy retryStrategy;
 
-    public AsyncHttpRequestRetryExec(final HttpRequestRetryStrategy retryStrategy) {
+    public AsyncHttpRequestRetryExec(final RequestRetryStrategy retryStrategy) {
         Args.notNull(retryStrategy, "retryStrategy");
         this.retryStrategy = retryStrategy;
     }
@@ -124,13 +125,16 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
                     }
                     return asyncExecCallback.handleResponse(response, entityDetails);
                 }
-                state.retrying = retryStrategy.retryRequest(response, scope.execCount.get(), clientContext);
-                if (state.retrying) {
+                final Optional<TimeValue> retryPeriod = retryStrategy.retryRequest(request, response, scope.execCount.get(), clientContext);
+                if (retryPeriod.isPresent()) {
+                    state.retrying = true;
                     state.status = response.getCode();
-                    state.delay = retryStrategy.getRetryInterval(response, scope.execCount.get(), clientContext);
+                    state.delay = retryPeriod.get();
                     return new DiscardingEntityConsumer<>();
+                } else {
+                    state.retrying = false;
+                    return asyncExecCallback.handleResponse(response, entityDetails);
                 }
-                return asyncExecCallback.handleResponse(response, entityDetails);
             }
 
             @Override
@@ -173,31 +177,36 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
                         if (LOG.isDebugEnabled()) {
                             LOG.debug("{} cannot retry non-repeatable request", exchangeId);
                         }
-                    } else if (retryStrategy.retryRequest(request, (IOException) cause, scope.execCount.get(), clientContext)) {
-                        if (LOG.isDebugEnabled()) {
-                            LOG.debug("{} {}", exchangeId, cause.getMessage(), cause);
+                    } else {
+                        final Optional<TimeValue> retryPeriod = retryStrategy.retryRequest(request, (IOException) cause, scope.execCount.get(), clientContext);
+                        if (retryPeriod.isPresent()) {
+                            if (LOG.isDebugEnabled()) {
+                                LOG.debug("{} {}", exchangeId, cause.getMessage(), cause);
+                            }
+                            scope.execRuntime.discardEndpoint();
+                            if (entityProducer != null) {
+                                entityProducer.releaseResources();
+                            }
+                            state.retrying = true;
+                            final int execCount = scope.execCount.incrementAndGet();
+                            state.delay = retryPeriod.get();
+                            final TimeValue delay = TimeValue.isPositive(state.delay) ? state.delay : TimeValue.ZERO_MILLISECONDS;
+                            if (LOG.isInfoEnabled()) {
+                                LOG.info("{} recoverable I/O exception ({}) caught when sending request to {};" +
+                                                "request will be automatically re-executed in {} (exec count {})",
+                                        exchangeId, cause.getClass().getName(), target, delay, execCount);
+                            }
+                            scope.scheduler.scheduleExecution(
+                                    request,
+                                    entityProducer,
+                                    scope,
+                                    (r, e, s, c) -> execute(r, e, s, chain, c),
+                                    asyncExecCallback,
+                                    delay);
+                            return;
+                        } else {
+                            state.retrying = false;
                         }
-                        scope.execRuntime.discardEndpoint();
-                        if (entityProducer != null) {
-                            entityProducer.releaseResources();
-                        }
-                        state.retrying = true;
-                        final int execCount = scope.execCount.incrementAndGet();
-                        state.delay = retryStrategy.getRetryInterval(request, (IOException) cause, execCount - 1, clientContext);
-                        final TimeValue delay = TimeValue.isPositive(state.delay) ? state.delay : TimeValue.ZERO_MILLISECONDS;
-                        if (LOG.isInfoEnabled()) {
-                            LOG.info("{} recoverable I/O exception ({}) caught when sending request to {};" +
-                                            "request will be automatically re-executed in {} (exec count {})",
-                                    exchangeId, cause.getClass().getName(), target, delay, execCount);
-                        }
-                        scope.scheduler.scheduleExecution(
-                                request,
-                                entityProducer,
-                                scope,
-                                (r, e, s, c) -> execute(r, e, s, chain, c),
-                                asyncExecCallback,
-                                delay);
-                        return;
                     }
                 }
                 asyncExecCallback.failed(cause);

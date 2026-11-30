@@ -42,7 +42,10 @@ import org.apache.hc.core5.util.TimeValue;
  * it should be done and so on.
  *
  * @since 5.0
+ *
+ * @deprecated Use {@link RequestRetryStrategy}.
  */
+@Deprecated
 @Contract(threading = ThreadingBehavior.STATELESS)
 public interface HttpRequestRetryStrategy {
 
