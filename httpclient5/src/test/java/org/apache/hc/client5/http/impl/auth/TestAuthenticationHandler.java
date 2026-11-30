@@ -209,6 +209,30 @@ class TestAuthenticationHandler {
     }
 
     @Test
+    void testAuthenticationMalformedChallengeIgnored() throws AuthenticationException, MalformedChallengeException {
+        final HttpHost host = new HttpHost("somehost", 80);
+        final HttpResponse response = new BasicHttpResponse(HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
+        response.addHeader(new BasicHeader(HttpHeaders.WWW_AUTHENTICATE, StandardAuthScheme.BASIC + " realm=\"test\""));
+        response.addHeader(new BasicHeader(HttpHeaders.WWW_AUTHENTICATE, ""));
+
+        final Credentials credentials = new UsernamePasswordCredentials("user", "pass".toCharArray());
+        Mockito.when(this.credentialsProvider.getCredentials(Mockito.any(), Mockito.any())).thenReturn(credentials);
+
+        final DefaultAuthenticationStrategy authStrategy = new DefaultAuthenticationStrategy();
+
+        Assertions.assertTrue(this.httpAuthenticator.handleResponse(host, ChallengeType.TARGET, response, authStrategy,
+                                                                     this.authExchange, this.context));
+        Assertions.assertEquals(AuthExchange.State.CHALLENGED, this.authExchange.getState());
+
+        final Queue<AuthScheme> options = this.authExchange.getAuthOptions();
+        Assertions.assertNotNull(options);
+        final AuthScheme authScheme1 = options.poll();
+        Assertions.assertNotNull(authScheme1);
+        Assertions.assertEquals(StandardAuthScheme.BASIC, authScheme1.getName());
+        Assertions.assertNull(options.poll());
+    }
+
+    @Test
     void testAuthenticationNoChallenges() throws AuthenticationException, MalformedChallengeException {
         final HttpHost host = new HttpHost("somehost", 80);
         final HttpResponse response = new BasicHttpResponse(HttpStatus.SC_UNAUTHORIZED, "UNAUTHORIZED");
@@ -527,6 +551,35 @@ class TestAuthenticationHandler {
         Assertions.assertEquals(StandardAuthScheme.SCRAM_SHA_256, challenge.getSchemeName());
         Assertions.assertEquals("sid-1", getParam(challenge, "sid"));
         Assertions.assertEquals("dj1hYmM", getParam(challenge, "data"));
+    }
+
+    @Test
+    void testAuthenticationInfoProcessedWithMalformedChallenge() throws Exception {
+        final HttpHost host = new HttpHost("somehost", 80);
+        final HttpResponse response = new BasicHttpResponse(HttpStatus.SC_OK, "OK");
+        response.addHeader(new BasicHeader(HttpHeaders.WWW_AUTHENTICATE, ""));
+        response.addHeader(new BasicHeader("Authentication-Info", "rspauth=\"abc\""));
+
+        final AuthScheme authScheme = Mockito.mock(AuthScheme.class);
+        Mockito.when(authScheme.getName()).thenReturn(StandardAuthScheme.DIGEST);
+        Mockito.when(authScheme.isChallengeExpected()).thenReturn(Boolean.TRUE);
+        Mockito.when(authScheme.isChallengeComplete()).thenReturn(Boolean.FALSE);
+
+        this.authExchange.select(authScheme);
+        this.authExchange.setState(AuthExchange.State.HANDSHAKE);
+
+        final DefaultAuthenticationStrategy authStrategy = new DefaultAuthenticationStrategy();
+
+        this.httpAuthenticator.handleResponse(
+                host, ChallengeType.TARGET, response, authStrategy, this.authExchange, this.context);
+
+        final ArgumentCaptor<AuthChallenge> challengeCaptor = ArgumentCaptor.forClass(AuthChallenge.class);
+        Mockito.verify(authScheme).processChallenge(
+                Mockito.eq(host),
+                Mockito.eq(false),
+                challengeCaptor.capture(),
+                Mockito.same(this.context));
+        Assertions.assertEquals("abc", getParam(challengeCaptor.getValue(), "rspauth"));
     }
 
     @Test
