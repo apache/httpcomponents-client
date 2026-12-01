@@ -106,7 +106,7 @@ public class EofSensorInputStream extends InputStream implements ConnectionRelea
         if (selfClosed) {
             throw new IOException("Attempted read on closed stream.");
         }
-        return (wrappedStream != null);
+        return wrappedStream != null;
     }
 
     @Override
@@ -132,7 +132,7 @@ public class EofSensorInputStream extends InputStream implements ConnectionRelea
 
         if (isReadAllowed()) {
             try {
-                readLen = wrappedStream.read(b,  off,  len);
+                readLen = wrappedStream.read(b, off, len);
                 checkEOF(readLen);
             } catch (final IOException ex) {
                 checkAbort();
@@ -192,7 +192,7 @@ public class EofSensorInputStream extends InputStream implements ConnectionRelea
     protected void checkEOF(final int eof) throws IOException {
 
         final InputStream toCheckStream = wrappedStream;
-        if ((toCheckStream != null) && (eof < 0)) {
+        if (toCheckStream != null && eof < 0) {
             try {
                 boolean scws = true; // should close wrapped stream?
                 if (eofWatcher != null) {

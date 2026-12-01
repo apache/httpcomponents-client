@@ -34,62 +34,64 @@ import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.message.BasicStatusLine;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  *  Simple tests for {@link DefaultConnectionKeepAliveStrategy}.
  */
-public class TestDefaultConnKeepAliveStrategy {
+class TestDefaultConnKeepAliveStrategy {
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testIllegalResponseArg() throws Exception {
-        final HttpContext context = new BasicHttpContext(null);
-        final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
-        keepAliveStrat.getKeepAliveDuration(null, context);
+    @Test
+    void testIllegalResponseArg() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpContext context = new BasicHttpContext(null);
+            final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
+            keepAliveStrat.getKeepAliveDuration(null, context);
+        });
     }
 
     @Test
-    public void testNoKeepAliveHeader() throws Exception {
+    void testNoKeepAliveHeader() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final HttpResponse response = new BasicHttpResponse(
                 new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK"));
         final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
         final long d = keepAliveStrat.getKeepAliveDuration(response, context);
-        Assert.assertEquals(-1, d);
+        Assertions.assertEquals(-1, d);
     }
 
     @Test
-    public void testEmptyKeepAliveHeader() throws Exception {
+    void testEmptyKeepAliveHeader() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final HttpResponse response = new BasicHttpResponse(
                 new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK"));
         response.addHeader("Keep-Alive", "timeout, max=20");
         final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
         final long d = keepAliveStrat.getKeepAliveDuration(response, context);
-        Assert.assertEquals(-1, d);
+        Assertions.assertEquals(-1, d);
     }
 
     @Test
-    public void testInvalidKeepAliveHeader() throws Exception {
+    void testInvalidKeepAliveHeader() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final HttpResponse response = new BasicHttpResponse(
                 new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK"));
         response.addHeader("Keep-Alive", "timeout=whatever, max=20");
         final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
         final long d = keepAliveStrat.getKeepAliveDuration(response, context);
-        Assert.assertEquals(-1, d);
+        Assertions.assertEquals(-1, d);
     }
 
     @Test
-    public void testKeepAliveHeader() throws Exception {
+    void testKeepAliveHeader() throws Exception {
         final HttpContext context = new BasicHttpContext(null);
         final HttpResponse response = new BasicHttpResponse(
                 new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK"));
         response.addHeader("Keep-Alive", "timeout=300, max=20");
         final ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy();
         final long d = keepAliveStrat.getKeepAliveDuration(response, context);
-        Assert.assertEquals(300000, d);
+        Assertions.assertEquals(300000, d);
     }
 
 }

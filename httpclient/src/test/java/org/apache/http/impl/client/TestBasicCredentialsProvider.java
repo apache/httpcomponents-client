@@ -30,13 +30,13 @@ import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.Credentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Simple tests for {@link BasicCredentialsProvider}.
  */
-public class TestBasicCredentialsProvider {
+class TestBasicCredentialsProvider {
 
     public final static Credentials CREDS1 =
         new UsernamePasswordCredentials("user1", "pass1");
@@ -53,90 +53,90 @@ public class TestBasicCredentialsProvider {
         new AuthScope("host", AuthScope.ANY_PORT, "realm");
 
     @Test
-    public void testBasicCredentialsProviderCredentials() {
+    void testBasicCredentialsProviderCredentials() {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         state.setCredentials(SCOPE1, CREDS1);
         state.setCredentials(SCOPE2, CREDS2);
-        Assert.assertEquals(CREDS1, state.getCredentials(SCOPE1));
-        Assert.assertEquals(CREDS2, state.getCredentials(SCOPE2));
+        Assertions.assertEquals(CREDS1, state.getCredentials(SCOPE1));
+        Assertions.assertEquals(CREDS2, state.getCredentials(SCOPE2));
     }
 
     @Test
-    public void testBasicCredentialsProviderNoCredentials() {
+    void testBasicCredentialsProviderNoCredentials() {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
-        Assert.assertEquals(null, state.getCredentials(BOGUS));
+        Assertions.assertEquals(null, state.getCredentials(BOGUS));
     }
 
     @Test
-    public void testBasicCredentialsProviderDefaultCredentials() {
+    void testBasicCredentialsProviderDefaultCredentials() {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         state.setCredentials(AuthScope.ANY, CREDS1);
         state.setCredentials(SCOPE2, CREDS2);
-        Assert.assertEquals(CREDS1, state.getCredentials(BOGUS));
+        Assertions.assertEquals(CREDS1, state.getCredentials(BOGUS));
     }
 
     @Test
-    public void testDefaultCredentials() throws Exception {
+    void testDefaultCredentials() throws Exception {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials expected = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(AuthScope.ANY, expected);
         final Credentials got = state.getCredentials(DEFSCOPE);
-        Assert.assertEquals(got, expected);
+        Assertions.assertEquals(got, expected);
     }
 
     @Test
-    public void testRealmCredentials() throws Exception {
+    void testRealmCredentials() throws Exception {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials expected = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(DEFSCOPE, expected);
         final Credentials got = state.getCredentials(DEFSCOPE);
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
     }
 
     @Test
-    public void testHostCredentials() throws Exception {
+    void testHostCredentials() throws Exception {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials expected = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(
             new AuthScope("host", AuthScope.ANY_PORT, AuthScope.ANY_REALM), expected);
         final Credentials got = state.getCredentials(DEFSCOPE);
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
     }
 
     @Test
-    public void testWrongHostCredentials() throws Exception {
+    void testWrongHostCredentials() throws Exception {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials expected = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(
             new AuthScope("host1", AuthScope.ANY_PORT, "realm"), expected);
         final Credentials got = state.getCredentials(
             new AuthScope("host2", AuthScope.ANY_PORT, "realm"));
-        Assert.assertNotSame(expected, got);
+        Assertions.assertNotSame(expected, got);
     }
 
     @Test
-    public void testWrongRealmCredentials() throws Exception {
+    void testWrongRealmCredentials() throws Exception {
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials cred = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(
             new AuthScope("host", AuthScope.ANY_PORT, "realm1"), cred);
         final Credentials got = state.getCredentials(
             new AuthScope("host", AuthScope.ANY_PORT, "realm2"));
-        Assert.assertNotSame(cred, got);
+        Assertions.assertNotSame(cred, got);
     }
 
     @Test
-    public void testMixedCaseHostname() throws Exception {
+    void testMixedCaseHostname() throws Exception {
         final HttpHost httpHost = new HttpHost("hOsT", 80);
         final BasicCredentialsProvider state = new BasicCredentialsProvider();
         final Credentials expected = new UsernamePasswordCredentials("name", "pass");
         state.setCredentials(new AuthScope(httpHost), expected);
         final Credentials got = state.getCredentials(DEFSCOPE);
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
     }
 
     @Test
-    public void testCredentialsMatching() {
+    void testCredentialsMatching() {
         final Credentials creds1 = new UsernamePasswordCredentials("name1", "pass1");
         final Credentials creds2 = new UsernamePasswordCredentials("name2", "pass2");
         final Credentials creds3 = new UsernamePasswordCredentials("name3", "pass3");
@@ -153,17 +153,17 @@ public class TestBasicCredentialsProvider {
         Credentials got = state.getCredentials(
             new AuthScope("someotherhost", 80, "someotherrealm", "basic"));
         Credentials expected = creds1;
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
 
         got = state.getCredentials(
             new AuthScope("someotherhost", 80, "somerealm", "basic"));
         expected = creds2;
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
 
         got = state.getCredentials(
             new AuthScope("somehost", 80, "someotherrealm", "basic"));
         expected = creds3;
-        Assert.assertEquals(expected, got);
+        Assertions.assertEquals(expected, got);
     }
 
 }

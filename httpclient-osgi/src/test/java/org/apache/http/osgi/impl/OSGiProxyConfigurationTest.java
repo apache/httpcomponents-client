@@ -26,18 +26,17 @@
  */
 package org.apache.http.osgi.impl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Dictionary;
 import java.util.Hashtable;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class OSGiProxyConfigurationTest {
+class OSGiProxyConfigurationTest {
 
     @Test
-    public void testToString() {
+    void testToString() {
 
         final Dictionary<String, Object> config = new Hashtable<String, Object>();
         config.put("proxy.enabled", false);
@@ -51,11 +50,11 @@ public class OSGiProxyConfigurationTest {
         configuration.update(config);
 
         final String string = configuration.toString();
-        assertThat(string, containsString("enabled=false"));
-        assertThat(string, containsString("hostname=h"));
-        assertThat(string, containsString("port=1"));
-        assertThat(string, containsString("username=u"));
-        assertThat(string, containsString("password=p"));
-        assertThat(string, containsString("proxyExceptions=[e]"));
+        assertTrue(string.contains("enabled=false"));
+        assertTrue(string.contains("hostname=h"));
+        assertTrue(string.contains("port=1"));
+        assertTrue(string.contains("username=u"));
+        assertTrue(string.contains("password=p"));
+        assertTrue(string.contains("proxyExceptions=[e]"));
     }
 }

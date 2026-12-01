@@ -306,7 +306,7 @@ public class CacheConfig implements Cloneable {
     /**
      * Returns the number of times to retry a cache update on failure
      */
-    public int getMaxUpdateRetries(){
+    public int getMaxUpdateRetries() {
         return maxUpdateRetries;
     }
 
@@ -316,7 +316,7 @@ public class CacheConfig implements Cloneable {
      * @deprecated (4.3) use {@link Builder}.
      */
     @Deprecated
-    public void setMaxUpdateRetries(final int maxUpdateRetries){
+    public void setMaxUpdateRetries(final int maxUpdateRetries) {
         this.maxUpdateRetries = maxUpdateRetries;
     }
 

@@ -55,7 +55,7 @@ import org.apache.http.util.Args;
 @Deprecated
 public final class CookieSpecRegistry implements Lookup<CookieSpecProvider> {
 
-    private final ConcurrentHashMap<String,CookieSpecFactory> registeredSpecs;
+    private final Map<String,CookieSpecFactory> registeredSpecs;
 
     public CookieSpecRegistry() {
         super();
@@ -134,7 +134,7 @@ public final class CookieSpecRegistry implements Lookup<CookieSpecProvider> {
      *
      * @return list of registered cookie spec names
      */
-    public List<String> getSpecNames(){
+    public List<String> getSpecNames() {
         return new ArrayList<String>(registeredSpecs.keySet());
     }
 

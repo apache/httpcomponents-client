@@ -28,26 +28,26 @@ package org.apache.http.impl.client.cache;
 
 import static org.mockito.Mockito.mock;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.ExecutorService;
 
-public class TestImmediateSchedulingStrategy {
+class TestImmediateSchedulingStrategy {
 
     private ExecutorService mockExecutor;
     private AsynchronousValidationRequest mockRevalidationRequest;
     private SchedulingStrategy schedulingStrategy;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         mockExecutor = mock(ExecutorService.class);
         mockRevalidationRequest = mock(AsynchronousValidationRequest.class);
         schedulingStrategy = new ImmediateSchedulingStrategy(mockExecutor);
     }
 
     @Test
-    public void testRequestScheduledImmediately() {
+    void testRequestScheduledImmediately() {
         mockExecutor.execute(mockRevalidationRequest);
 
         schedulingStrategy.schedule(mockRevalidationRequest);

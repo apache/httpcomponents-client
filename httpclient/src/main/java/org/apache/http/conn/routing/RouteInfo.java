@@ -62,7 +62,7 @@ public interface RouteInfo {
      * But we don't want to exclude that use case.
      * </p>
      */
-    public enum LayerType  { PLAIN, LAYERED }
+    public enum LayerType { PLAIN, LAYERED }
 
     /**
      * Obtains the target host.

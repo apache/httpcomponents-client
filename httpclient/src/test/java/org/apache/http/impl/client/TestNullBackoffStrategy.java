@@ -26,32 +26,32 @@
  */
 package org.apache.http.impl.client;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.HttpVersion;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
-public class TestNullBackoffStrategy {
+class TestNullBackoffStrategy {
 
     private NullBackoffStrategy impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         impl = new NullBackoffStrategy();
     }
 
     @Test
-    public void doesNotBackoffForThrowables() {
+    void doesNotBackoffForThrowables() {
         assertFalse(impl.shouldBackoff(new Exception()));
     }
 
     @Test
-    public void doesNotBackoffForResponses() {
+    void doesNotBackoffForResponses() {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1,
                 HttpStatus.SC_SERVICE_UNAVAILABLE, "Service Unavailable");
         assertFalse(impl.shouldBackoff(resp));

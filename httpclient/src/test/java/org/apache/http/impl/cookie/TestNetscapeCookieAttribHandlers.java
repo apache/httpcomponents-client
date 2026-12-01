@@ -30,13 +30,13 @@ package org.apache.http.impl.cookie;
 import org.apache.http.cookie.CookieAttributeHandler;
 import org.apache.http.cookie.CookieOrigin;
 import org.apache.http.cookie.MalformedCookieException;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestNetscapeCookieAttribHandlers {
+class TestNetscapeCookieAttribHandlers {
 
     @Test
-    public void testNetscapeDomainValidate1() throws Exception {
+    void testNetscapeDomainValidate1() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("somehost", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
@@ -47,14 +47,14 @@ public class TestNetscapeCookieAttribHandlers {
         cookie.setDomain("otherhost");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testNetscapeDomainValidate2() throws Exception {
+    void testNetscapeDomainValidate2() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
@@ -65,21 +65,21 @@ public class TestNetscapeCookieAttribHandlers {
         cookie.setDomain(".otherdomain.com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
         cookie.setDomain("www.otherdomain.com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testNetscapeDomainValidate3() throws Exception {
+    void testNetscapeDomainValidate3() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.a.com", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
@@ -90,14 +90,14 @@ public class TestNetscapeCookieAttribHandlers {
         cookie.setDomain(".com");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testNetscapeDomainValidate4() throws Exception {
+    void testNetscapeDomainValidate4() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.a.b.c", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
@@ -108,47 +108,47 @@ public class TestNetscapeCookieAttribHandlers {
         cookie.setDomain(".b.c");
         try {
             h.validate(cookie, origin);
-            Assert.fail("MalformedCookieException should have been thrown");
+            Assertions.fail("MalformedCookieException should have been thrown");
         } catch (final MalformedCookieException ex) {
             // expected
         }
     }
 
     @Test
-    public void testNetscapeDomainMatch1() throws Exception {
+    void testNetscapeDomainMatch1() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
 
         cookie.setDomain(null);
-        Assert.assertFalse(h.match(cookie, origin));
+        Assertions.assertFalse(h.match(cookie, origin));
 
         cookie.setDomain(".somedomain.com");
-        Assert.assertTrue(h.match(cookie, origin));
+        Assertions.assertTrue(h.match(cookie, origin));
     }
 
     @Test
-    public void testNetscapeDomainMatch2() throws Exception {
+    void testNetscapeDomainMatch2() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieOrigin origin = new CookieOrigin("www.whatever.somedomain.com", 80, "/", false);
         final CookieAttributeHandler h = new NetscapeDomainHandler();
 
         cookie.setDomain(".somedomain.com");
-        Assert.assertTrue(h.match(cookie, origin));
+        Assertions.assertTrue(h.match(cookie, origin));
     }
 
     @Test
-    public void testNetscapeDomainInvalidInput() throws Exception {
+    void testNetscapeDomainInvalidInput() throws Exception {
         final CookieAttributeHandler h = new NetscapeDomainHandler();
         try {
             h.match(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             h.match(new BasicClientCookie("name", "value"), null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }

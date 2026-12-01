@@ -40,7 +40,7 @@ import org.apache.http.HttpRequest;
  *
  * @since 4.3
  */
-class RequestEntityProxy implements HttpEntity  {
+class RequestEntityProxy implements HttpEntity {
 
     static void enhance(final HttpEntityEnclosingRequest request) {
         final HttpEntity entity = request.getEntity();

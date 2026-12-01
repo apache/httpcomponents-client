@@ -81,7 +81,7 @@ public final class PublicSuffixMatcherLoader {
     public static PublicSuffixMatcher getDefault() {
         if (DEFAULT_INSTANCE == null) {
             synchronized (PublicSuffixMatcherLoader.class) {
-                if (DEFAULT_INSTANCE == null){
+                if (DEFAULT_INSTANCE == null) {
                     final URL url = PublicSuffixMatcherLoader.class.getResource(
                             "/mozilla/public-suffix-list.txt");
                     if (url != null) {

@@ -30,10 +30,10 @@ import static org.apache.http.impl.client.cache.memcached.MemcachedSerialization
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.assertNoCallbacks;
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.entry;
 import static org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.serialize;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Mockito.mock;
@@ -54,8 +54,8 @@ import org.apache.http.impl.client.cache.CacheConfig;
 import org.apache.http.impl.client.cache.HeapResource;
 import org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.ReadObjectProbe;
 import org.apache.http.impl.client.cache.memcached.MemcachedSerializationTestUtils.ReadObjectResource;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import net.spy.memcached.CASResponse;
@@ -72,7 +72,7 @@ import net.spy.memcached.OperationTimeoutException;
  * {@link MemcachedCacheEntryFactory} implementations.
  * </p>
  */
-public class TestMemcachedHttpCacheStorageSerialization {
+class TestMemcachedHttpCacheStorageSerialization {
 
     /**
      * Models an application-provided serializer that retains the original format
@@ -135,7 +135,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void customFactoryCanReadItsOwnResourceTypes() throws Exception {
+    void customFactoryCanReadItsOwnResourceTypes() throws Exception {
         final MemcachedCacheEntryFactory factory = new MemcachedCacheEntryFactory() {
             @Override
             public MemcachedCacheEntry getMemcachedCacheEntry(final String key, final HttpCacheEntry entry) {
@@ -161,7 +161,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void preservesTimeoutCauseDuringCas() throws Exception {
+    void preservesTimeoutCauseDuringCas() throws Exception {
         final OperationTimeoutException timeout = new OperationTimeoutException("test");
         when(client.gets(key)).thenReturn(new CASValue<Object>(7L, serialize(URL, entry(null))));
         when(client.cas(eq(key), eq(7L), any(byte[].class))).thenThrow(timeout);
@@ -174,7 +174,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void readsValidEntryUsingDefaultFactory() throws Exception {
+    void readsValidEntryUsingDefaultFactory() throws Exception {
         when(client.get(key)).thenReturn(serialize(URL, replacement));
         assertEntryEquals(replacement, storage.getEntry(URL));
     }
@@ -192,7 +192,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void replacesEntryWithMismatchedKey() throws Exception {
+    void replacesEntryWithMismatchedKey() throws Exception {
         when(client.gets(key)).thenReturn(new CASValue<Object>(1L, serialize("different-key", replacement)));
         storage.updateEntry(URL, callback);
         verify(callback).update(null);
@@ -202,7 +202,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void replacesRejectedEntriesAsCacheMisses() throws Exception {
+    void replacesRejectedEntriesAsCacheMisses() throws Exception {
         final byte[][] rejected = rejectedEntries();
         for (final byte[] bytes : rejected) {
             when(client.gets(key)).thenReturn(new CASValue<Object>(1L, bytes));
@@ -219,7 +219,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void replacesRejectedEntryEncounteredDuringCasRetry() throws Exception {
+    void replacesRejectedEntryEncounteredDuringCasRetry() throws Exception {
         when(client.gets(key)).thenReturn(new CASValue<Object>(7L, serialize(URL, entry(null))),
                 new CASValue<Object>(8L, serialize(URL, new ReadObjectProbe())));
         when(client.cas(eq(key), eq(7L), any(byte[].class))).thenReturn(CASResponse.EXISTS);
@@ -232,7 +232,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void replacesSerializedNullEntry() throws Exception {
+    void replacesSerializedNullEntry() throws Exception {
         when(client.gets(key)).thenReturn(new CASValue<Object>(1L, serialize(URL, null)));
         storage.updateEntry(URL, callback);
         verify(callback).update(null);
@@ -243,7 +243,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void retriesCasWithFreshlyDeserializedEntryAndToken() throws Exception {
+    void retriesCasWithFreshlyDeserializedEntryAndToken() throws Exception {
         final HttpCacheEntry first = entry(null);
         final HttpCacheEntry second = entry(new HeapResource(new byte[] {1}));
         when(client.gets(key)).thenReturn(new CASValue<Object>(7L, serialize(URL, first)),
@@ -260,8 +260,8 @@ public class TestMemcachedHttpCacheStorageSerialization {
         verify(client).cas(eq(key), eq(8L), any(byte[].class));
     }
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         client = mock(MemcachedClientIF.class);
         storage = new MemcachedHttpCacheStorage(client, CacheConfig.custom().setMaxUpdateRetries(1).build(),
                 new MemcachedCacheEntryFactoryImpl(), new SHA256KeyHashingScheme());
@@ -273,7 +273,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void stopsAfterConfiguredCasRetries() throws Exception {
+    void stopsAfterConfiguredCasRetries() throws Exception {
         when(client.gets(key)).thenReturn(new CASValue<Object>(7L, serialize(URL, entry(null))));
         when(client.cas(eq(key), eq(7L), any(byte[].class))).thenReturn(CASResponse.EXISTS);
         try {
@@ -287,7 +287,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void treatsDifferentAndNullKeysAsCacheMisses() throws Exception {
+    void treatsDifferentAndNullKeysAsCacheMisses() throws Exception {
         for (final String storedKey : new String[] {"different-key", null}) {
             when(client.get(key)).thenReturn(serialize(storedKey, replacement));
             assertNull(storage.getEntry(URL));
@@ -295,7 +295,7 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void treatsRejectedEntriesAsCacheMisses() throws Exception {
+    void treatsRejectedEntriesAsCacheMisses() throws Exception {
         for (final byte[] bytes : rejectedEntries()) {
             when(client.get(key)).thenReturn(bytes);
             assertNull(storage.getEntry(URL));
@@ -304,13 +304,13 @@ public class TestMemcachedHttpCacheStorageSerialization {
     }
 
     @Test
-    public void treatsSerializedNullEntryAsCacheMiss() throws Exception {
+    void treatsSerializedNullEntryAsCacheMiss() throws Exception {
         when(client.get(key)).thenReturn(serialize(URL, null));
         assertNull(storage.getEntry(URL));
     }
 
     @Test
-    public void updatesValidEntryWithCas() throws Exception {
+    void updatesValidEntryWithCas() throws Exception {
         final HttpCacheEntry old = entry(null);
         when(client.gets(key)).thenReturn(new CASValue<Object>(7L, serialize(URL, old)));
         when(client.cas(eq(key), eq(7L), any(byte[].class))).thenReturn(CASResponse.OK);

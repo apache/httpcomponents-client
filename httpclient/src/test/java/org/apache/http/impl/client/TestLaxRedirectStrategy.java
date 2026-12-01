@@ -31,26 +31,26 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpHead;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpPut;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestLaxRedirectStrategy {
+class TestLaxRedirectStrategy {
 
     @Test
-    public void testIsRedirectable() {
+    void testIsRedirectable() {
         assertLaxRedirectable(new LaxRedirectStrategy());
     }
 
     @Test
-    public void testInstance() {
+    void testInstance() {
         assertLaxRedirectable(LaxRedirectStrategy.INSTANCE);
     }
 
     private void assertLaxRedirectable(final LaxRedirectStrategy redirectStrategy) {
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpGet.METHOD_NAME));
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpHead.METHOD_NAME));
-        Assert.assertFalse(redirectStrategy.isRedirectable(HttpPut.METHOD_NAME));
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpPost.METHOD_NAME));
-        Assert.assertTrue(redirectStrategy.isRedirectable(HttpDelete.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpGet.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpHead.METHOD_NAME));
+        Assertions.assertFalse(redirectStrategy.isRedirectable(HttpPut.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpPost.METHOD_NAME));
+        Assertions.assertTrue(redirectStrategy.isRedirectable(HttpDelete.METHOD_NAME));
     }
 }

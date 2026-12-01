@@ -30,16 +30,16 @@ package org.apache.http.client.utils;
 import java.util.Calendar;
 import java.util.Date;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link DateUtils}.
  */
-public class TestDateUtils {
+class TestDateUtils {
 
     @Test
-    public void testBasicDateParse() throws Exception {
+    void testBasicDateParse() throws Exception {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeZone(DateUtils.GMT);
         calendar.set(2005, Calendar.OCTOBER, 14, 0, 0, 0);
@@ -50,42 +50,42 @@ public class TestDateUtils {
                 DateUtils.PATTERN_RFC1123
                 };
         Date date2 = DateUtils.parseDate("Fri, 14 Oct 2005 00:00:00 GMT", formats, null);
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
         date2 = DateUtils.parseDate("Fri, 14 Oct 2005 00:00:00 GMT", formats);
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
         date2 = DateUtils.parseDate("Fri, 14 Oct 2005 00:00:00 GMT");
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
     }
 
     @Test
-    public void testMalformedDate() {
-        Assert.assertNull(DateUtils.parseDate("Fri, 14 Oct 2005 00:00:00 GMT", new String[] {}, null));
+    void testMalformedDate() {
+        Assertions.assertNull(DateUtils.parseDate("Fri, 14 Oct 2005 00:00:00 GMT", new String[] {}, null));
     }
 
     @Test
-    public void testInvalidInput() throws Exception {
+    void testInvalidInput() throws Exception {
         try {
             DateUtils.parseDate(null, null, null);
-            Assert.fail("IllegalArgumentException should habe been thrown");
+            Assertions.fail("IllegalArgumentException should habe been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             DateUtils.formatDate(null);
-            Assert.fail("IllegalArgumentException should habe been thrown");
+            Assertions.fail("IllegalArgumentException should habe been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             DateUtils.formatDate(new Date(), null);
-            Assert.fail("IllegalArgumentException should habe been thrown");
+            Assertions.fail("IllegalArgumentException should habe been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
     }
 
     @Test
-    public void testTwoDigitYearDateParse() throws Exception {
+    void testTwoDigitYearDateParse() throws Exception {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeZone(DateUtils.GMT);
         calendar.set(2005, Calendar.OCTOBER, 14, 0, 0, 0);
@@ -96,7 +96,7 @@ public class TestDateUtils {
                 DateUtils.PATTERN_RFC1036
                 };
         Date date2 = DateUtils.parseDate("Friday, 14-Oct-05 00:00:00 GMT", formats, null);
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
 
         calendar.set(1900, Calendar.JANUARY, 0, 0, 0, 0);
         calendar.set(Calendar.MILLISECOND, 0);
@@ -107,11 +107,11 @@ public class TestDateUtils {
         date1 = calendar.getTime();
 
         date2 = DateUtils.parseDate("Friday, 14-Oct-05 00:00:00 GMT", formats, startDate);
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
     }
 
     @Test
-    public void testParseQuotedDate() throws Exception {
+    void testParseQuotedDate() throws Exception {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeZone(DateUtils.GMT);
         calendar.set(2005, Calendar.OCTOBER, 14, 0, 0, 0);
@@ -122,19 +122,19 @@ public class TestDateUtils {
                 DateUtils.PATTERN_RFC1123
                 };
         final Date date2 = DateUtils.parseDate("'Fri, 14 Oct 2005 00:00:00 GMT'", formats);
-        Assert.assertEquals(date1, date2);
+        Assertions.assertEquals(date1, date2);
     }
 
     @Test
-    public void testBasicDateFormat() throws Exception {
+    void testBasicDateFormat() throws Exception {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeZone(DateUtils.GMT);
         calendar.set(2005, Calendar.OCTOBER, 14, 0, 0, 0);
         calendar.set(Calendar.MILLISECOND, 0);
         final Date date = calendar.getTime();
 
-        Assert.assertEquals("Fri, 14 Oct 2005 00:00:00 GMT", DateUtils.formatDate(date));
-        Assert.assertEquals("Fri, 14 Oct 2005 00:00:00 GMT", DateUtils.formatDate(date, DateUtils.PATTERN_RFC1123));
+        Assertions.assertEquals("Fri, 14 Oct 2005 00:00:00 GMT", DateUtils.formatDate(date));
+        Assertions.assertEquals("Fri, 14 Oct 2005 00:00:00 GMT", DateUtils.formatDate(date, DateUtils.PATTERN_RFC1123));
     }
 
 }

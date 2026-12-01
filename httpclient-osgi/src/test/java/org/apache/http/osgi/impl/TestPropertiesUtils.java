@@ -27,19 +27,19 @@
 package org.apache.http.osgi.impl;
 
 import static org.apache.http.osgi.impl.PropertiesUtils.to;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @since 4.3
  */
 @SuppressWarnings("boxing") // test code
-public final class TestPropertiesUtils {
+final class TestPropertiesUtils {
 
     @Test
-    public void toBoolean() {
+    void toBoolean() {
         assertConverted(true, null, boolean.class, true);
         assertConverted(true, null, Boolean.class, true);
         assertConverted(false, "false", boolean.class, null);
@@ -50,7 +50,7 @@ public final class TestPropertiesUtils {
     }
 
     @Test
-    public void toSingleString() {
+    void toSingleString() {
         assertConverted("fallback to default value", null, String.class, "fallback to default value");
         // use an object which represents the string
         assertConverted("use the passed value", new StringBuilder("use the passed value"), String.class, null);
@@ -61,7 +61,7 @@ public final class TestPropertiesUtils {
     }
 
     @Test
-    public void toStringArray() {
+    void toStringArray() {
         assertConvertedArray(new String[]{"fallback to default value"},
                              null,
                              String[].class,
@@ -88,7 +88,7 @@ public final class TestPropertiesUtils {
     }
 
     @Test
-    public void toInt() {
+    void toInt() {
         assertConverted(123, null, int.class, 123);
         assertConverted(123, null, Integer.class, 123);
         assertConverted(456, "456", int.class, null);
@@ -98,7 +98,7 @@ public final class TestPropertiesUtils {
     }
 
     @Test
-    public void toLong() {
+    void toLong() {
         assertConverted(123L, null, long.class, 123L);
         assertConverted(123L, null, Long.class, 123L);
         assertConverted(456L, "456", long.class, null);
@@ -108,7 +108,7 @@ public final class TestPropertiesUtils {
     }
 
     @Test
-    public void toDouble() {
+    void toDouble() {
         assertConverted(123d, null, double.class, 123d);
         assertConverted(123d, null, Double.class, 123d);
         assertConverted(456d, "456", double.class, null);

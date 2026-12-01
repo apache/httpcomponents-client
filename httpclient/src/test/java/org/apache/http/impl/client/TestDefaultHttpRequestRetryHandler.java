@@ -37,29 +37,29 @@ import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.conn.ConnectTimeoutException;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpCoreContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 
 @SuppressWarnings("boxing") // test class
-public class TestDefaultHttpRequestRetryHandler {
+class TestDefaultHttpRequestRetryHandler {
 
     @Test
-    public void noRetryOnConnectTimeout() throws Exception {
+    void noRetryOnConnectTimeout() throws Exception {
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
 
         final DefaultHttpRequestRetryHandler retryHandler = new DefaultHttpRequestRetryHandler();
-        Assert.assertEquals(3, retryHandler.getRetryCount());
+        Assertions.assertEquals(3, retryHandler.getRetryCount());
 
         when(request.isAborted()).thenReturn(Boolean.FALSE);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
-        Assert.assertFalse(retryHandler.retryRequest(new ConnectTimeoutException(), 1, context));
+        Assertions.assertFalse(retryHandler.retryRequest(new ConnectTimeoutException(), 1, context));
     }
 
     @Test
-    public void noRetryOnUnknownHost() throws Exception {
+    void noRetryOnUnknownHost() throws Exception {
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
 
@@ -68,11 +68,11 @@ public class TestDefaultHttpRequestRetryHandler {
         when(request.isAborted()).thenReturn(Boolean.FALSE);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
-        Assert.assertFalse(retryHandler.retryRequest(new UnknownHostException(), 1, context));
+        Assertions.assertFalse(retryHandler.retryRequest(new UnknownHostException(), 1, context));
     }
 
     @Test
-    public void noRetryOnAbortedRequests() throws Exception{
+    void noRetryOnAbortedRequests() throws Exception {
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
 
@@ -81,11 +81,11 @@ public class TestDefaultHttpRequestRetryHandler {
         when(request.isAborted()).thenReturn(Boolean.TRUE);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
-        Assert.assertFalse(retryHandler.retryRequest(new IOException(),3,context));
+        Assertions.assertFalse(retryHandler.retryRequest(new IOException(),3,context));
     }
 
     @Test
-    public void retryOnNonAbortedRequests() throws Exception{
+    void retryOnNonAbortedRequests() throws Exception {
 
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
@@ -95,11 +95,11 @@ public class TestDefaultHttpRequestRetryHandler {
         when(request.isAborted()).thenReturn(Boolean.FALSE);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
-        Assert.assertTrue(retryHandler.retryRequest(new IOException(),3,context));
+        Assertions.assertTrue(retryHandler.retryRequest(new IOException(),3,context));
     }
 
     @Test
-    public void noRetryOnConnectionTimeout() throws Exception{
+    void noRetryOnConnectionTimeout() throws Exception {
 
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
@@ -109,7 +109,7 @@ public class TestDefaultHttpRequestRetryHandler {
         when(request.isAborted()).thenReturn(false);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
-        Assert.assertFalse(retryHandler.retryRequest(new ConnectTimeoutException(),3,context));
+        Assertions.assertFalse(retryHandler.retryRequest(new ConnectTimeoutException(),3,context));
     }
 
     /**
@@ -118,15 +118,15 @@ public class TestDefaultHttpRequestRetryHandler {
      * a connection
      */
     @Test
-    public void noRetryForNoRouteToHostException() {
+    void noRetryForNoRouteToHostException() {
         final HttpContext context = mock(HttpContext.class);
         final HttpUriRequest request = mock(HttpUriRequest.class);
         when(request.isAborted()).thenReturn(false);
         when(context.getAttribute(HttpCoreContext.HTTP_REQUEST)).thenReturn(request);
 
         final DefaultHttpRequestRetryHandler retryHandler = new DefaultHttpRequestRetryHandler();
-        Assert.assertFalse("Request was unexpectedly retried for "
-                        + NoRouteToHostException.class.getName() + " exception",
-                retryHandler.retryRequest(new NoRouteToHostException(), 1, context));
+        Assertions.assertFalse(retryHandler.retryRequest(new NoRouteToHostException(), 1, context),
+                "Request was unexpectedly retried for "
+                        + NoRouteToHostException.class.getName() + " exception");
     }
 }

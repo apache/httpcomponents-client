@@ -74,7 +74,7 @@ public abstract class AbstractVerifier implements X509HostnameVerifier {
             throws IOException {
         Args.notNull(host, "Host");
         SSLSession session = ssl.getSession();
-        if(session == null) {
+        if (session == null) {
             // In our experience this only happens under IBM 1.4.x when
             // spurious (unrelated) certificates show up in the server'
             // chain.  Hopefully this will unearth the real problem:
@@ -99,7 +99,7 @@ public abstract class AbstractVerifier implements X509HostnameVerifier {
             // If ssl.getInputStream().available() didn't cause an
             // exception, maybe at least now the session is available?
             session = ssl.getSession();
-            if(session == null) {
+            if (session == null) {
                 // If it's still null, probably a startHandshake() will
                 // unearth the real problem.
                 ssl.startHandshake();
@@ -122,7 +122,7 @@ public abstract class AbstractVerifier implements X509HostnameVerifier {
             final X509Certificate x509 = (X509Certificate) certs[0];
             verify(host, x509);
             return true;
-        } catch(final SSLException ex) {
+        } catch (final SSLException ex) {
             if (log.isDebugEnabled()) {
                 log.debug(ex.getMessage(), ex);
             }
@@ -276,8 +276,8 @@ public abstract class AbstractVerifier implements X509HostnameVerifier {
      */
     public static int countDots(final String s) {
         int count = 0;
-        for(int i = 0; i < s.length(); i++) {
-            if(s.charAt(i) == '.') {
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '.') {
                 count++;
             }
         }

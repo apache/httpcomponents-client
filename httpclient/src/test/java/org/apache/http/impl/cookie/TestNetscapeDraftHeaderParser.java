@@ -31,16 +31,16 @@ import org.apache.http.HeaderElement;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.ParserCursor;
 import org.apache.http.util.CharArrayBuffer;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link NetscapeDraftHeaderParser}.
  */
-public class TestNetscapeDraftHeaderParser {
+class TestNetscapeDraftHeaderParser {
 
     @Test
-    public void testNetscapeCookieParsing() throws Exception {
+    void testNetscapeCookieParsing() throws Exception {
         final NetscapeDraftHeaderParser parser = NetscapeDraftHeaderParser.DEFAULT;
 
         String s = "name  = value; test; test1 =  stuff,with,commas   ;" +
@@ -50,27 +50,27 @@ public class TestNetscapeDraftHeaderParser {
         ParserCursor cursor = new ParserCursor(0, s.length());
 
         HeaderElement he = parser.parseHeader(buffer, cursor);
-        Assert.assertEquals("name", he.getName());
-        Assert.assertEquals("value", he.getValue());
+        Assertions.assertEquals("name", he.getName());
+        Assertions.assertEquals("value", he.getValue());
         final NameValuePair[] params = he.getParameters();
-        Assert.assertEquals("test", params[0].getName());
-        Assert.assertEquals(null, params[0].getValue());
-        Assert.assertEquals("test1", params[1].getName());
-        Assert.assertEquals("stuff,with,commas", params[1].getValue());
-        Assert.assertEquals("test2", params[2].getName());
-        Assert.assertEquals("\"stuff, stuff\"", params[2].getValue());
-        Assert.assertEquals("test3", params[3].getName());
-        Assert.assertEquals("\"stuff", params[3].getValue());
-        Assert.assertEquals(s.length(), cursor.getPos());
-        Assert.assertTrue(cursor.atEnd());
+        Assertions.assertEquals("test", params[0].getName());
+        Assertions.assertEquals(null, params[0].getValue());
+        Assertions.assertEquals("test1", params[1].getName());
+        Assertions.assertEquals("stuff,with,commas", params[1].getValue());
+        Assertions.assertEquals("test2", params[2].getName());
+        Assertions.assertEquals("\"stuff, stuff\"", params[2].getValue());
+        Assertions.assertEquals("test3", params[3].getName());
+        Assertions.assertEquals("\"stuff", params[3].getValue());
+        Assertions.assertEquals(s.length(), cursor.getPos());
+        Assertions.assertTrue(cursor.atEnd());
 
         s = "  ";
         buffer = new CharArrayBuffer(16);
         buffer.append(s);
         cursor = new ParserCursor(0, s.length());
         he = parser.parseHeader(buffer, cursor);
-        Assert.assertEquals("", he.getName());
-        Assert.assertEquals(null, he.getValue());
+        Assertions.assertEquals("", he.getName());
+        Assertions.assertEquals(null, he.getValue());
     }
 
 }

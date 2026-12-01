@@ -43,9 +43,9 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
@@ -53,35 +53,35 @@ import org.mockito.Mockito;
  * Tests for {@link SystemDefaultRoutePlanner}.
  */
 @SuppressWarnings("boxing") // test code
-public class TestSystemDefaultRoutePlanner {
+class TestSystemDefaultRoutePlanner {
 
     private SchemePortResolver schemePortResolver;
     private ProxySelector proxySelector;
     private SystemDefaultRoutePlanner routePlanner;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         schemePortResolver = Mockito.mock(SchemePortResolver.class);
         proxySelector = Mockito.mock(ProxySelector.class);
         routePlanner = new SystemDefaultRoutePlanner(schemePortResolver, proxySelector);
     }
 
     @Test
-    public void testDirect() throws Exception {
+    void testDirect() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80, "http");
         final HttpRequest request = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
 
         final HttpContext context = new BasicHttpContext();
         final HttpRoute route = routePlanner.determineRoute(target, request, context);
 
-        Assert.assertEquals(target, route.getTargetHost());
-        Assert.assertEquals(1, route.getHopCount());
-        Assert.assertFalse(route.isSecure());
+        Assertions.assertEquals(target, route.getTargetHost());
+        Assertions.assertEquals(1, route.getHopCount());
+        Assertions.assertFalse(route.isSecure());
         Mockito.verify(schemePortResolver, Mockito.never()).resolve(Matchers.<HttpHost>any());
     }
 
     @Test
-    public void testDirectDefaultPort() throws Exception {
+    void testDirectDefaultPort() throws Exception {
         final HttpHost target = new HttpHost("somehost", -1, "https");
         Mockito.when(schemePortResolver.resolve(target)).thenReturn(443);
         final HttpRequest request = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
@@ -89,13 +89,13 @@ public class TestSystemDefaultRoutePlanner {
         final HttpContext context = new BasicHttpContext();
         final HttpRoute route = routePlanner.determineRoute(target, request, context);
 
-        Assert.assertEquals(new HttpHost("somehost", 443, "https"), route.getTargetHost());
-        Assert.assertEquals(1, route.getHopCount());
-        Assert.assertTrue(route.isSecure());
+        Assertions.assertEquals(new HttpHost("somehost", 443, "https"), route.getTargetHost());
+        Assertions.assertEquals(1, route.getHopCount());
+        Assertions.assertTrue(route.isSecure());
     }
 
     @Test
-    public void testProxy() throws Exception {
+    void testProxy() throws Exception {
 
         final InetAddress ia = InetAddress.getByAddress(new byte[] {
             (byte)127, (byte)0, (byte)0, (byte)1
@@ -116,9 +116,9 @@ public class TestSystemDefaultRoutePlanner {
         final HttpContext context = new BasicHttpContext();
         final HttpRoute route = routePlanner.determineRoute(target, request, context);
 
-        Assert.assertEquals(target, route.getTargetHost());
-        Assert.assertEquals(2, route.getHopCount());
-        Assert.assertEquals(isa1.getPort(), route.getProxyHost().getPort());
+        Assertions.assertEquals(target, route.getTargetHost());
+        Assertions.assertEquals(2, route.getHopCount());
+        Assertions.assertEquals(isa1.getPort(), route.getProxyHost().getPort());
     }
 
 }

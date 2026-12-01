@@ -153,7 +153,7 @@ public class DefaultHttpResponseParser extends AbstractMessageParser<HttpRespons
                 this.log.debug("Garbage in response: " + this.lineBuf.toString());
             }
             count++;
-        } while(true);
+        } while (true);
         //create the status line from the status string
         final StatusLine statusline = lineParser.parseStatusLine(this.lineBuf, cursor);
         return this.responseFactory.newHttpResponse(statusline, null);

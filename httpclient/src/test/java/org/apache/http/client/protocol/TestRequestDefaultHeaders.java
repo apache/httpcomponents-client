@@ -36,20 +36,22 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestDefaultHeaders {
+class TestRequestDefaultHeaders {
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testRequestParameterCheck() throws Exception {
-        final HttpContext context = new BasicHttpContext();
-        final HttpRequestInterceptor interceptor = new RequestDefaultHeaders();
-        interceptor.process(null, context);
+    @Test
+    void testRequestParameterCheck() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final HttpContext context = new BasicHttpContext();
+            final HttpRequestInterceptor interceptor = new RequestDefaultHeaders();
+            interceptor.process(null, context);
+        });
     }
 
     @Test
-    public void testNoDefaultHeadersForConnectRequest() throws Exception {
+    void testNoDefaultHeadersForConnectRequest() throws Exception {
         final HttpRequest request = new BasicHttpRequest("CONNECT", "www.somedomain.com");
         final List<Header> defheaders = new ArrayList<Header>();
         defheaders.add(new BasicHeader("custom", "stuff"));
@@ -58,11 +60,11 @@ public class TestRequestDefaultHeaders {
         final HttpRequestInterceptor interceptor = new RequestDefaultHeaders(defheaders);
         interceptor.process(request, context);
         final Header header1 = request.getFirstHeader("custom");
-        Assert.assertNull(header1);
+        Assertions.assertNull(header1);
     }
 
     @Test
-    public void testDefaultHeaders() throws Exception {
+    void testDefaultHeaders() throws Exception {
         final HttpRequest request = new BasicHttpRequest("GET", "/");
         request.addHeader("custom", "stuff");
         final List<Header> defheaders = new ArrayList<Header>();
@@ -72,10 +74,10 @@ public class TestRequestDefaultHeaders {
         final HttpRequestInterceptor interceptor = new RequestDefaultHeaders(defheaders);
         interceptor.process(request, context);
         final Header[] headers = request.getHeaders("custom");
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(2, headers.length);
-        Assert.assertEquals("stuff", headers[0].getValue());
-        Assert.assertEquals("more stuff", headers[1].getValue());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(2, headers.length);
+        Assertions.assertEquals("stuff", headers[0].getValue());
+        Assertions.assertEquals("more stuff", headers[1].getValue());
     }
 
 }

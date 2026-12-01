@@ -58,7 +58,7 @@ public class CloneUtils {
             } catch (final InvocationTargetException ex) {
                 final Throwable cause = ex.getCause();
                 if (cause instanceof CloneNotSupportedException) {
-                    throw ((CloneNotSupportedException) cause);
+                    throw (CloneNotSupportedException) cause;
                 }
                 throw new Error("Unexpected exception", cause);
             } catch (final IllegalAccessException ex) {

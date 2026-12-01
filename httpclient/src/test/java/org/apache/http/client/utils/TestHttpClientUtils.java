@@ -33,27 +33,27 @@ import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 @SuppressWarnings("boxing") // test code
-public class TestHttpClientUtils {
+class TestHttpClientUtils {
 
     @Test
-    public void testCloseQuietlyResponseNull() throws Exception {
+    void testCloseQuietlyResponseNull() throws Exception {
         final HttpResponse response = null;
         HttpClientUtils.closeQuietly(response);
     }
 
     @Test
-    public void testCloseQuietlyResponseEntityNull() throws Exception {
+    void testCloseQuietlyResponseEntityNull() throws Exception {
         final HttpResponse response = Mockito.mock(HttpResponse.class);
         HttpClientUtils.closeQuietly(response);
         Mockito.verify(response).getEntity();
     }
 
     @Test
-    public void testCloseQuietlyResponseEntityNonStreaming() throws Exception {
+    void testCloseQuietlyResponseEntityNonStreaming() throws Exception {
         final HttpResponse response = Mockito.mock(HttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         Mockito.when(response.getEntity()).thenReturn(entity);
@@ -63,7 +63,7 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyResponseEntity() throws Exception {
+    void testCloseQuietlyResponseEntity() throws Exception {
         final HttpResponse response = Mockito.mock(HttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         final InputStream inStream = Mockito.mock(InputStream.class);
@@ -75,7 +75,7 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyResponseIgnoreIOError() throws Exception {
+    void testCloseQuietlyResponseIgnoreIOError() throws Exception {
         final HttpResponse response = Mockito.mock(HttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         final InputStream inStream = Mockito.mock(InputStream.class);
@@ -86,13 +86,13 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyCloseableResponseNull() throws Exception {
+    void testCloseQuietlyCloseableResponseNull() throws Exception {
         final CloseableHttpResponse response = null;
         HttpClientUtils.closeQuietly(response);
     }
 
     @Test
-    public void testCloseQuietlyCloseableResponseEntityNull() throws Exception {
+    void testCloseQuietlyCloseableResponseEntityNull() throws Exception {
         final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
         HttpClientUtils.closeQuietly(response);
         Mockito.verify(response).getEntity();
@@ -100,7 +100,7 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyCloseableResponseEntityNonStreaming() throws Exception {
+    void testCloseQuietlyCloseableResponseEntityNonStreaming() throws Exception {
         final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         Mockito.when(response.getEntity()).thenReturn(entity);
@@ -111,7 +111,7 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyCloseableResponseEntity() throws Exception {
+    void testCloseQuietlyCloseableResponseEntity() throws Exception {
         final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         final InputStream inStream = Mockito.mock(InputStream.class);
@@ -124,7 +124,7 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyCloseableResponseIgnoreIOError() throws Exception {
+    void testCloseQuietlyCloseableResponseIgnoreIOError() throws Exception {
         final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
         final HttpEntity entity = Mockito.mock(HttpEntity.class);
         final InputStream inStream = Mockito.mock(InputStream.class);
@@ -135,20 +135,20 @@ public class TestHttpClientUtils {
     }
 
     @Test
-    public void testCloseQuietlyHttpClientNull() throws Exception {
+    void testCloseQuietlyHttpClientNull() throws Exception {
         final CloseableHttpClient httpclient = null;
         HttpClientUtils.closeQuietly(httpclient);
     }
 
     @Test
-    public void testCloseQuietlyHttpClient() throws Exception {
+    void testCloseQuietlyHttpClient() throws Exception {
         final CloseableHttpClient httpclient = Mockito.mock(CloseableHttpClient.class);
         HttpClientUtils.closeQuietly(httpclient);
         Mockito.verify(httpclient).close();
     }
 
     @Test
-    public void testCloseQuietlyCloseableHttpClientIgnoreIOError() throws Exception {
+    void testCloseQuietlyCloseableHttpClientIgnoreIOError() throws Exception {
         final CloseableHttpClient httpclient = Mockito.mock(CloseableHttpClient.class);
         Mockito.doThrow(new IOException()).when(httpclient).close();
         HttpClientUtils.closeQuietly(httpclient);

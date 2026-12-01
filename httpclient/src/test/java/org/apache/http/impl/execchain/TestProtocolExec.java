@@ -43,15 +43,15 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpProcessor;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 @SuppressWarnings({"static-access"}) // test code
-public class TestProtocolExec {
+class TestProtocolExec {
 
     @Mock
     private ClientExecChain requestExecutor;
@@ -64,8 +64,8 @@ public class TestProtocolExec {
     private HttpHost target;
     private HttpHost proxy;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         protocolExec = new ProtocolExec(requestExecutor, httpProcessor);
         target = new HttpHost("foo", 80);
@@ -73,7 +73,7 @@ public class TestProtocolExec {
     }
 
     @Test
-    public void testFundamentals() throws Exception {
+    void testFundamentals() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
         final HttpClientContext context = HttpClientContext.create();
@@ -92,73 +92,73 @@ public class TestProtocolExec {
         Mockito.verify(requestExecutor).execute(route, request, context, execAware);
         Mockito.verify(httpProcessor).process(response, context);
 
-        Assert.assertEquals(new HttpHost("foo", 80), context.getTargetHost());
-        Assert.assertEquals(target, context.getTargetHost());
-        Assert.assertEquals(route, context.getHttpRoute());
-        Assert.assertSame(request, context.getRequest());
-        Assert.assertSame(response, context.getResponse());
+        Assertions.assertEquals(new HttpHost("foo", 80), context.getTargetHost());
+        Assertions.assertEquals(target, context.getTargetHost());
+        Assertions.assertEquals(route, context.getHttpRoute());
+        Assertions.assertSame(request, context.getRequest());
+        Assertions.assertSame(response, context.getResponse());
     }
 
     @Test
-    public void testRewriteAbsoluteRequestURI() throws Exception {
+    void testRewriteAbsoluteRequestURI() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("http://foo/test"));
         protocolExec.rewriteRequestURI(request, route, true);
-        Assert.assertEquals(new URI("/test"), request.getURI());
+        Assertions.assertEquals(new URI("/test"), request.getURI());
     }
 
     @Test
-    public void testRewriteEmptyRequestURI() throws Exception {
+    void testRewriteEmptyRequestURI() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet(""));
         protocolExec.rewriteRequestURI(request, route, true);
-        Assert.assertEquals(new URI("/"), request.getURI());
+        Assertions.assertEquals(new URI("/"), request.getURI());
     }
 
     @Test
-    public void testRewriteAbsoluteRequestURIViaPRoxy() throws Exception {
+    void testRewriteAbsoluteRequestURIViaPRoxy() throws Exception {
         final HttpRoute route = new HttpRoute(target, proxy);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("http://foo/test"));
         protocolExec.rewriteRequestURI(request, route, true);
-        Assert.assertEquals(new URI("http://foo/test"), request.getURI());
+        Assertions.assertEquals(new URI("http://foo/test"), request.getURI());
     }
 
     @Test
-    public void testRewriteRelativeRequestURIViaPRoxy() throws Exception {
+    void testRewriteRelativeRequestURIViaPRoxy() throws Exception {
         final HttpRoute route = new HttpRoute(target, proxy);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("/test"));
         protocolExec.rewriteRequestURI(request, route, true);
-        Assert.assertEquals(new URI("http://foo:80/test"), request.getURI());
+        Assertions.assertEquals(new URI("http://foo:80/test"), request.getURI());
     }
 
     @Test
-    public void testHostHeaderUriRequest() throws Exception {
+    void testHostHeaderUriRequest() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("http://bar/test"));
         final HttpClientContext context = HttpClientContext.create();
         protocolExec.execute(route, request, context, execAware);
         // ProtocolExect should have extracted the host from request URI
-        Assert.assertEquals(new HttpHost("bar", -1, "http"), context.getTargetHost());
+        Assertions.assertEquals(new HttpHost("bar", -1, "http"), context.getTargetHost());
     }
 
     @Test
-    public void testHostHeaderWhenNonUriRequest() throws Exception {
+    void testHostHeaderWhenNonUriRequest() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "http://bar/test"));
         final HttpClientContext context = HttpClientContext.create();
         protocolExec.execute(route, request, context, execAware);
         // ProtocolExect should have extracted the host from request URI
-        Assert.assertEquals(new HttpHost("bar", -1, "http"), context.getTargetHost());
+        Assertions.assertEquals(new HttpHost("bar", -1, "http"), context.getTargetHost());
     }
 
     @Test
-    public void testHostHeaderWhenNonUriRequestAndInvalidUri() throws Exception {
+    void testHostHeaderWhenNonUriRequestAndInvalidUri() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "http://bar/test|"));
@@ -166,100 +166,106 @@ public class TestProtocolExec {
         protocolExec.execute(route, request, context, execAware);
         // ProtocolExect should have fall back to physical host as request URI
         // is not parseable
-        Assert.assertEquals(new HttpHost("foo", 80, "http"), context.getTargetHost());
+        Assertions.assertEquals(new HttpHost("foo", 80, "http"), context.getTargetHost());
     }
 
     @Test
-    public void testHostHeaderImplicitHost() throws Exception {
+    void testHostHeaderImplicitHost() throws Exception {
         final HttpRoute route = new HttpRoute(new HttpHost("somehost", 8080));
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("/test"));
         final HttpClientContext context = HttpClientContext.create();
         protocolExec.execute(route, request, context, execAware);
-        Assert.assertEquals(new HttpHost("somehost", 8080), context.getTargetHost());
+        Assertions.assertEquals(new HttpHost("somehost", 8080), context.getTargetHost());
     }
 
     @Test
-    public void testUserInfoInRequestURI() throws Exception {
+    void testUserInfoInRequestURI() throws Exception {
         final HttpRoute route = new HttpRoute(new HttpHost("somehost", 8080));
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(
                 new HttpGet("http://somefella:secret@bar/test"));
         final HttpClientContext context = HttpClientContext.create();
         protocolExec.execute(route, request, context, execAware);
-        Assert.assertEquals(new URI("/test"), request.getURI());
-        Assert.assertEquals(new HttpHost("bar", -1), context.getTargetHost());
+        Assertions.assertEquals(new URI("/test"), request.getURI());
+        Assertions.assertEquals(new HttpHost("bar", -1), context.getTargetHost());
         final CredentialsProvider credentialsProvider = context.getCredentialsProvider();
-        Assert.assertNotNull(credentialsProvider);
+        Assertions.assertNotNull(credentialsProvider);
         final Credentials creds = credentialsProvider.getCredentials(new AuthScope("bar", -1, null));
-        Assert.assertNotNull(creds);
-        Assert.assertEquals("somefella", creds.getUserPrincipal().getName());
+        Assertions.assertNotNull(creds);
+        Assertions.assertEquals("somefella", creds.getUserPrincipal().getName());
     }
 
-    @Test(expected = HttpException.class)
-    public void testPostProcessHttpException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testPostProcessHttpException() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
+            final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
 
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response);
-        Mockito.doThrow(new HttpException("Ooopsie")).when(httpProcessor).process(
-                Mockito.same(response), Mockito.<HttpContext>any());
-        try {
-            protocolExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response);
+            Mockito.doThrow(new HttpException("Ooopsie")).when(httpProcessor).process(
+                    Mockito.same(response), Mockito.<HttpContext>any());
+            try {
+                protocolExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
-    @Test(expected = IOException.class)
-    public void testPostProcessIOException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testPostProcessIOException() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response);
-        Mockito.doThrow(new IOException("Ooopsie")).when(httpProcessor).process(
-                Mockito.same(response), Mockito.<HttpContext>any());
-        try {
-            protocolExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response);
+            Mockito.doThrow(new IOException("Ooopsie")).when(httpProcessor).process(
+                    Mockito.same(response), Mockito.<HttpContext>any());
+            try {
+                protocolExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
-    @Test(expected = RuntimeException.class)
-    public void testPostProcessRuntimeException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testPostProcessRuntimeException() throws Exception {
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(new HttpGet("/test"));
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response);
-        Mockito.doThrow(new RuntimeException("Ooopsie")).when(httpProcessor).process(
-                Mockito.same(response), Mockito.<HttpContext>any());
-        try {
-            protocolExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            final CloseableHttpResponse response = Mockito.mock(CloseableHttpResponse.class);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response);
+            Mockito.doThrow(new RuntimeException("Ooopsie")).when(httpProcessor).process(
+                    Mockito.same(response), Mockito.<HttpContext>any());
+            try {
+                protocolExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
 }

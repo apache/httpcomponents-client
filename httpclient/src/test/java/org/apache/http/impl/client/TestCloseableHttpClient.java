@@ -38,16 +38,16 @@ import org.apache.http.client.ResponseHandler;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  *  Simple tests for {@link CloseableHttpClient}.
  */
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestCloseableHttpClient {
+class TestCloseableHttpClient {
 
     static abstract class NoopCloseableHttpClient extends CloseableHttpClient {
 
@@ -66,8 +66,8 @@ public class TestCloseableHttpClient {
     private HttpEntity entity;
     private CloseableHttpResponse response;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         content = Mockito.mock(InputStream.class);
         entity = Mockito.mock(HttpEntity.class);
         response = Mockito.mock(CloseableHttpResponse.class);
@@ -78,7 +78,7 @@ public class TestCloseableHttpClient {
     }
 
     @Test
-    public void testExecuteRequestAbsoluteURI() throws Exception {
+    void testExecuteRequestAbsoluteURI() throws Exception {
         final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
         client.execute(httpget);
 
@@ -89,7 +89,7 @@ public class TestCloseableHttpClient {
     }
 
     @Test
-    public void testExecuteRequestRelativeURI() throws Exception {
+    void testExecuteRequestRelativeURI() throws Exception {
         final HttpGet httpget = new HttpGet("/stuff");
         client.execute(httpget);
 
@@ -100,7 +100,7 @@ public class TestCloseableHttpClient {
     }
 
     @Test
-    public void testExecuteRequestInvalidHost() throws Exception {
+    void testExecuteRequestInvalidHost() throws Exception {
         final HttpGet httpget = new HttpGet("http://_/stuff");
         client.execute(httpget);
 
@@ -110,26 +110,28 @@ public class TestCloseableHttpClient {
                 (HttpContext) Mockito.isNull());
     }
 
-    @Test(expected=ClientProtocolException.class)
-    public void testExecuteRequestInvalidHost2() throws Exception {
-        final HttpGet httpget = new HttpGet("http://@/stuff");
-        client.execute(httpget);
+    @Test
+    void testExecuteRequestInvalidHost2() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            final HttpGet httpget = new HttpGet("http://@/stuff");
+            client.execute(httpget);
+        });
     }
 
     @Test
-    public void testExecuteRequest() throws Exception {
+    void testExecuteRequest() throws Exception {
         final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
 
         Mockito.when(client.doExecute(
                 new HttpHost("somehost", 444, "https"), httpget, null)).thenReturn(response);
 
         final CloseableHttpResponse result = client.execute(httpget);
-        Assert.assertSame(response, result);
+        Assertions.assertSame(response, result);
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testExecuteRequestHandleResponse() throws Exception {
+    void testExecuteRequestHandleResponse() throws Exception {
         final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
 
         Mockito.when(client.doExecute(
@@ -147,52 +149,56 @@ public class TestCloseableHttpClient {
         Mockito.verify(content).close();
     }
 
-    @Test(expected=IOException.class)
+    @Test
     @SuppressWarnings("unchecked")
-    public void testExecuteRequestHandleResponseIOException() throws Exception {
-        final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
+    void testExecuteRequestHandleResponseIOException() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
 
-        Mockito.when(client.doExecute(
-                new HttpHost("somehost", 444, "https"), httpget, null)).thenReturn(response);
+            Mockito.when(client.doExecute(
+                    new HttpHost("somehost", 444, "https"), httpget, null)).thenReturn(response);
 
-        final ResponseHandler<HttpResponse> handler = Mockito.mock(ResponseHandler.class);
+            final ResponseHandler<HttpResponse> handler = Mockito.mock(ResponseHandler.class);
 
-        Mockito.when(handler.handleResponse(response)).thenThrow(new IOException());
+            Mockito.when(handler.handleResponse(response)).thenThrow(new IOException());
 
-        try {
-            client.execute(httpget, handler);
-        } catch (final IOException ex) {
-            Mockito.verify(client).doExecute(
-                    Mockito.eq(new HttpHost("somehost", 444, "https")),
-                    Mockito.same(httpget),
-                    (HttpContext) Mockito.isNull());
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            try {
+                client.execute(httpget, handler);
+            } catch (final IOException ex) {
+                Mockito.verify(client).doExecute(
+                        Mockito.eq(new HttpHost("somehost", 444, "https")),
+                        Mockito.same(httpget),
+                        (HttpContext) Mockito.isNull());
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
-    @Test(expected=RuntimeException.class)
+    @Test
     @SuppressWarnings("unchecked")
-    public void testExecuteRequestHandleResponseHttpException() throws Exception {
-        final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
+    void testExecuteRequestHandleResponseHttpException() throws Exception {
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            final HttpGet httpget = new HttpGet("https://somehost:444/stuff");
 
-        Mockito.when(client.doExecute(
-                new HttpHost("somehost", 444, "https"), httpget, null)).thenReturn(response);
+            Mockito.when(client.doExecute(
+                    new HttpHost("somehost", 444, "https"), httpget, null)).thenReturn(response);
 
-        final ResponseHandler<HttpResponse> handler = Mockito.mock(ResponseHandler.class);
+            final ResponseHandler<HttpResponse> handler = Mockito.mock(ResponseHandler.class);
 
-        Mockito.when(handler.handleResponse(response)).thenThrow(new RuntimeException());
+            Mockito.when(handler.handleResponse(response)).thenThrow(new RuntimeException());
 
-        try {
-            client.execute(httpget, handler);
-        } catch (final RuntimeException ex) {
-            Mockito.verify(client).doExecute(
-                    Mockito.eq(new HttpHost("somehost", 444, "https")),
-                    Mockito.same(httpget),
-                    (HttpContext) Mockito.isNull());
-            Mockito.verify(response).close();
-            throw ex;
-        }
+            try {
+                client.execute(httpget, handler);
+            } catch (final RuntimeException ex) {
+                Mockito.verify(client).doExecute(
+                        Mockito.eq(new HttpHost("somehost", 444, "https")),
+                        Mockito.same(httpget),
+                        (HttpContext) Mockito.isNull());
+                Mockito.verify(response).close();
+                throw ex;
+            }
+        });
     }
 
 }

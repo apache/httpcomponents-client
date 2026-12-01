@@ -33,21 +33,21 @@ import java.net.SocketException;
 
 import org.apache.http.HttpEntity;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 @SuppressWarnings("boxing") // test code
-public class TestResponseEntityWrapper {
+class TestResponseEntityWrapper {
 
     private InputStream inStream;
     private HttpEntity entity;
     private ConnectionHolder connHolder;
     private ResponseEntityProxy wrapper;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         inStream = Mockito.mock(InputStream.class);
         entity = Mockito.mock(HttpEntity.class);
         Mockito.when(entity.getContent()).thenReturn(inStream);
@@ -56,7 +56,7 @@ public class TestResponseEntityWrapper {
     }
 
     @Test
-    public void testReusableEntityStreamClosed() throws Exception {
+    void testReusableEntityStreamClosed() throws Exception {
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
         EntityUtils.consume(wrapper);
@@ -66,20 +66,20 @@ public class TestResponseEntityWrapper {
     }
 
     @Test
-    public void testReusableEntityStreamClosedIOError() throws Exception {
+    void testReusableEntityStreamClosedIOError() throws Exception {
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
         Mockito.doThrow(new IOException()).when(inStream).close();
         try {
             EntityUtils.consume(wrapper);
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
         Mockito.verify(connHolder).abortConnection();
     }
 
     @Test
-    public void testEntityStreamClosedIOErrorAlreadyReleased() throws Exception {
+    void testEntityStreamClosedIOErrorAlreadyReleased() throws Exception {
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
         Mockito.when(connHolder.isReleased()).thenReturn(true);
@@ -89,7 +89,7 @@ public class TestResponseEntityWrapper {
     }
 
     @Test
-    public void testReusableEntityWriteTo() throws Exception {
+    void testReusableEntityWriteTo() throws Exception {
         final OutputStream outStream = Mockito.mock(OutputStream.class);
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
@@ -98,33 +98,33 @@ public class TestResponseEntityWrapper {
     }
 
     @Test
-    public void testReusableEntityWriteToIOError() throws Exception {
+    void testReusableEntityWriteToIOError() throws Exception {
         final OutputStream outStream = Mockito.mock(OutputStream.class);
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
         Mockito.doThrow(new IOException()).when(entity).writeTo(outStream);
         try {
             wrapper.writeTo(outStream);
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
         Mockito.verify(connHolder, Mockito.never()).releaseConnection();
         Mockito.verify(connHolder).abortConnection();
     }
 
     @Test
-    public void testReusableEntityEndOfStream() throws Exception {
+    void testReusableEntityEndOfStream() throws Exception {
         Mockito.when(inStream.read()).thenReturn(-1);
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
         final InputStream content = wrapper.getContent();
-        Assert.assertEquals(-1, content.read());
+        Assertions.assertEquals(-1, content.read());
         Mockito.verify(inStream).close();
         Mockito.verify(connHolder).releaseConnection();
     }
 
     @Test
-    public void testReusableEntityEndOfStreamIOError() throws Exception {
+    void testReusableEntityEndOfStreamIOError() throws Exception {
         Mockito.when(inStream.read()).thenReturn(-1);
         Mockito.when(entity.isStreaming()).thenReturn(true);
         Mockito.when(connHolder.isReusable()).thenReturn(true);
@@ -132,8 +132,8 @@ public class TestResponseEntityWrapper {
         final InputStream content = wrapper.getContent();
         try {
             content.read();
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
         Mockito.verify(connHolder).abortConnection();
     }

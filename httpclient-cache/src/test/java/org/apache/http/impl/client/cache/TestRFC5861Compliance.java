@@ -26,9 +26,9 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.util.Date;
@@ -42,14 +42,14 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * A suite of acceptance tests for compliance with RFC5861, which
  * describes the stale-if-error and stale-while-revalidate
  * Cache-Control extensions.
  */
-public class TestRFC5861Compliance extends AbstractProtocolTest {
+class TestRFC5861Compliance extends AbstractProtocolTest {
 
     /*
      * "The stale-if-error Cache-Control extension indicates that when an
@@ -67,8 +67,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
      * http://tools.ietf.org/html/rfc5861
      */
     @Test
-    public void testStaleIfErrorInResponseIsTrueReturnsStaleEntryWithWarning()
-            throws Exception{
+    void testStaleIfErrorInResponseIsTrueReturnsStaleEntryWithWarning()
+            throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response(tenSecondsAgo,
@@ -90,8 +90,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testConsumesErrorResponseWhenServingStale()
-            throws Exception{
+    void testConsumesErrorResponseWhenServingStale()
+            throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response(tenSecondsAgo,
@@ -118,8 +118,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInResponseYieldsToMustRevalidate()
-            throws Exception{
+    void testStaleIfErrorInResponseYieldsToMustRevalidate()
+            throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response(tenSecondsAgo,
@@ -141,8 +141,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInResponseYieldsToProxyRevalidateForSharedCache()
-            throws Exception{
+    void testStaleIfErrorInResponseYieldsToProxyRevalidateForSharedCache()
+            throws Exception {
         assertTrue(config.isSharedCache());
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -165,8 +165,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInResponseNeedNotYieldToProxyRevalidateForPrivateCache()
-            throws Exception{
+    void testStaleIfErrorInResponseNeedNotYieldToProxyRevalidateForPrivateCache()
+            throws Exception {
         final CacheConfig configUnshared = CacheConfig.custom()
                 .setSharedCache(false).build();
         impl = new CachingExec(mockBackend, new BasicHttpCache(configUnshared), configUnshared);
@@ -192,8 +192,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInResponseYieldsToExplicitFreshnessRequest()
-            throws Exception{
+    void testStaleIfErrorInResponseYieldsToExplicitFreshnessRequest()
+            throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response(tenSecondsAgo,
@@ -216,8 +216,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInRequestIsTrueReturnsStaleEntryWithWarning()
-            throws Exception{
+    void testStaleIfErrorInRequestIsTrueReturnsStaleEntryWithWarning()
+            throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
         final HttpResponse resp1 = HttpTestUtils.make200Response(tenSecondsAgo,
@@ -240,7 +240,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInRequestIsTrueReturnsStaleNonRevalidatableEntryWithWarning()
+    void testStaleIfErrorInRequestIsTrueReturnsStaleNonRevalidatableEntryWithWarning()
         throws Exception {
         final Date tenSecondsAgo = new Date(new Date().getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -265,8 +265,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInResponseIsFalseReturnsError()
-            throws Exception{
+    void testStaleIfErrorInResponseIsFalseReturnsError()
+            throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -290,8 +290,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleIfErrorInRequestIsFalseReturnsError()
-            throws Exception{
+    void testStaleIfErrorInRequestIsFalseReturnsError()
+            throws Exception {
         final Date now = new Date();
         final Date tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(HttpTestUtils.makeDefaultRequest());
@@ -324,7 +324,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
      * http://tools.ietf.org/html/rfc5861
      */
     @Test
-    public void testStaleWhileRevalidateReturnsStaleEntryWithWarning()
+    void testStaleWhileRevalidateReturnsStaleEntryWithWarning()
         throws Exception {
         config = CacheConfig.custom()
                 .setMaxCacheEntries(MAX_ENTRIES)
@@ -355,8 +355,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
         boolean warning110Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 110) {
                     warning110Found = true;
                     break;
@@ -367,12 +367,12 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testHTTPCLIENT1470() {
+    void testHTTPCLIENT1470() {
         impl = new CachingExec(mockBackend, cache, null, new AsynchronousValidator(config));
     }
 
     @Test
-    public void testStaleWhileRevalidateReturnsStaleNonRevalidatableEntryWithWarning()
+    void testStaleWhileRevalidateReturnsStaleNonRevalidatableEntryWithWarning()
         throws Exception {
         config = CacheConfig.custom().setMaxCacheEntries(MAX_ENTRIES).setMaxObjectSize(MAX_BYTES)
             .setAsynchronousWorkersMax(1).build();
@@ -411,7 +411,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testCanAlsoServeStale304sWhileRevalidating()
+    void testCanAlsoServeStale304sWhileRevalidating()
         throws Exception {
 
         config = CacheConfig.custom()
@@ -444,8 +444,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_NOT_MODIFIED, result.getStatusLine().getStatusCode());
         boolean warning110Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 110) {
                     warning110Found = true;
                     break;
@@ -457,7 +457,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
 
     @Test
-    public void testStaleWhileRevalidateYieldsToMustRevalidate()
+    void testStaleWhileRevalidateYieldsToMustRevalidate()
         throws Exception {
 
         final Date now = new Date();
@@ -495,8 +495,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
         boolean warning110Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 110) {
                     warning110Found = true;
                     break;
@@ -507,7 +507,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleWhileRevalidateYieldsToProxyRevalidateForSharedCache()
+    void testStaleWhileRevalidateYieldsToProxyRevalidateForSharedCache()
         throws Exception {
 
         final Date now = new Date();
@@ -546,8 +546,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
         boolean warning110Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 110) {
                     warning110Found = true;
                     break;
@@ -558,7 +558,7 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
     }
 
     @Test
-    public void testStaleWhileRevalidateYieldsToExplicitFreshnessRequest()
+    void testStaleWhileRevalidateYieldsToExplicitFreshnessRequest()
         throws Exception {
 
         final Date now = new Date();
@@ -598,8 +598,8 @@ public class TestRFC5861Compliance extends AbstractProtocolTest {
 
         assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
         boolean warning110Found = false;
-        for(final Header h : result.getHeaders("Warning")) {
-            for(final WarningValue wv : WarningValue.getWarningValues(h)) {
+        for (final Header h : result.getHeaders("Warning")) {
+            for (final WarningValue wv : WarningValue.getWarningValues(h)) {
                 if (wv.getWarnCode() == 110) {
                     warning110Found = true;
                     break;

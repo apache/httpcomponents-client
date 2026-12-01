@@ -26,26 +26,26 @@
  */
 package org.apache.http.impl.client;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Random;
 
 import org.apache.http.HttpHost;
 import org.apache.http.client.BackoffManager;
 import org.apache.http.conn.routing.HttpRoute;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestAIMDBackoffManager {
+class TestAIMDBackoffManager {
 
     private AIMDBackoffManager impl;
     private MockConnPoolControl connPerRoute;
     private HttpRoute route;
     private MockClock clock;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         connPerRoute = new MockConnPoolControl();
         route = new HttpRoute(new HttpHost("localhost", 80));
         clock = new MockClock();
@@ -54,33 +54,33 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void isABackoffManager() {
+    void isABackoffManager() {
         assertTrue(impl instanceof BackoffManager);
     }
 
     @Test
-    public void halvesConnectionsOnBackoff() {
+    void halvesConnectionsOnBackoff() {
         connPerRoute.setMaxPerRoute(route, 4);
         impl.backOff(route);
         assertEquals(2, connPerRoute.getMaxPerRoute(route));
     }
 
     @Test
-    public void doesNotBackoffBelowOneConnection() {
+    void doesNotBackoffBelowOneConnection() {
         connPerRoute.setMaxPerRoute(route, 1);
         impl.backOff(route);
         assertEquals(1, connPerRoute.getMaxPerRoute(route));
     }
 
     @Test
-    public void increasesByOneOnProbe() {
+    void increasesByOneOnProbe() {
         connPerRoute.setMaxPerRoute(route, 2);
         impl.probe(route);
         assertEquals(3, connPerRoute.getMaxPerRoute(route));
     }
 
     @Test
-    public void doesNotIncreaseBeyondPerHostMaxOnProbe() {
+    void doesNotIncreaseBeyondPerHostMaxOnProbe() {
         connPerRoute.setDefaultMaxPerRoute(5);
         connPerRoute.setMaxPerRoute(route, 5);
         impl.setPerHostConnectionCap(5);
@@ -89,7 +89,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void backoffDoesNotAdjustDuringCoolDownPeriod() {
+    void backoffDoesNotAdjustDuringCoolDownPeriod() {
         connPerRoute.setMaxPerRoute(route, 4);
         final long now = System.currentTimeMillis();
         clock.setCurrentTime(now);
@@ -101,7 +101,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void backoffStillAdjustsAfterCoolDownPeriod() {
+    void backoffStillAdjustsAfterCoolDownPeriod() {
         connPerRoute.setMaxPerRoute(route, 8);
         final long now = System.currentTimeMillis();
         clock.setCurrentTime(now);
@@ -113,7 +113,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void probeDoesNotAdjustDuringCooldownPeriod() {
+    void probeDoesNotAdjustDuringCooldownPeriod() {
         connPerRoute.setMaxPerRoute(route, 4);
         final long now = System.currentTimeMillis();
         clock.setCurrentTime(now);
@@ -125,7 +125,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void probeStillAdjustsAfterCoolDownPeriod() {
+    void probeStillAdjustsAfterCoolDownPeriod() {
         connPerRoute.setMaxPerRoute(route, 8);
         final long now = System.currentTimeMillis();
         clock.setCurrentTime(now);
@@ -137,7 +137,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void willBackoffImmediatelyEvenAfterAProbe() {
+    void willBackoffImmediatelyEvenAfterAProbe() {
         connPerRoute.setMaxPerRoute(route, 8);
         final long now = System.currentTimeMillis();
         clock.setCurrentTime(now);
@@ -149,7 +149,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void backOffFactorIsConfigurable() {
+    void backOffFactorIsConfigurable() {
         connPerRoute.setMaxPerRoute(route, 10);
         impl.setBackoffFactor(0.9);
         impl.backOff(route);
@@ -157,7 +157,7 @@ public class TestAIMDBackoffManager {
     }
 
     @Test
-    public void coolDownPeriodIsConfigurable() {
+    void coolDownPeriodIsConfigurable() {
         long cd = new Random().nextLong() / 2;
         if (cd < 0) {
             cd *= -1;

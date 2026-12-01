@@ -29,16 +29,16 @@ package org.apache.http.impl.client;
 import java.net.URI;
 import java.util.List;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  *  Simple tests for {@link RedirectLocations}.
  */
-public class TestRedirectLocation {
+class TestRedirectLocation {
 
     @Test
-    public void testBasics() throws Exception {
+    void testBasics() throws Exception {
         final RedirectLocations locations = new RedirectLocations();
 
         final URI uri1 = new URI("/this");
@@ -51,29 +51,29 @@ public class TestRedirectLocation {
         locations.add(uri3);
         locations.add(uri3);
 
-        Assert.assertTrue(locations.contains(uri1));
-        Assert.assertTrue(locations.contains(uri2));
-        Assert.assertTrue(locations.contains(uri3));
-        Assert.assertFalse(locations.contains(new URI("/")));
+        Assertions.assertTrue(locations.contains(uri1));
+        Assertions.assertTrue(locations.contains(uri2));
+        Assertions.assertTrue(locations.contains(uri3));
+        Assertions.assertFalse(locations.contains(new URI("/")));
 
         List<URI> list = locations.getAll();
-        Assert.assertNotNull(list);
-        Assert.assertEquals(5, list.size());
-        Assert.assertEquals(uri1, list.get(0));
-        Assert.assertEquals(uri2, list.get(1));
-        Assert.assertEquals(uri2, list.get(2));
-        Assert.assertEquals(uri3, list.get(3));
-        Assert.assertEquals(uri3, list.get(4));
+        Assertions.assertNotNull(list);
+        Assertions.assertEquals(5, list.size());
+        Assertions.assertEquals(uri1, list.get(0));
+        Assertions.assertEquals(uri2, list.get(1));
+        Assertions.assertEquals(uri2, list.get(2));
+        Assertions.assertEquals(uri3, list.get(3));
+        Assertions.assertEquals(uri3, list.get(4));
 
-        Assert.assertTrue(locations.remove(uri3));
-        Assert.assertTrue(locations.remove(uri1));
-        Assert.assertFalse(locations.remove(new URI("/")));
+        Assertions.assertTrue(locations.remove(uri3));
+        Assertions.assertTrue(locations.remove(uri1));
+        Assertions.assertFalse(locations.remove(new URI("/")));
 
         list = locations.getAll();
-        Assert.assertNotNull(list);
-        Assert.assertEquals(2, list.size());
-        Assert.assertEquals(uri2, list.get(0));
-        Assert.assertEquals(uri2, list.get(1));
+        Assertions.assertNotNull(list);
+        Assertions.assertEquals(2, list.size());
+        Assertions.assertEquals(uri2, list.get(0));
+        Assertions.assertEquals(uri2, list.get(1));
     }
 
 }

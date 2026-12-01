@@ -45,11 +45,11 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.message.BasicHeader;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestAsynchronousValidationRequest {
+class TestAsynchronousValidationRequest {
 
     private AsynchronousValidator mockParent;
     private CachingExec mockClient;
@@ -61,8 +61,8 @@ public class TestAsynchronousValidationRequest {
     private CloseableHttpResponse mockResponse;
     private StatusLine mockStatusLine;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         mockParent = mock(AsynchronousValidator.class);
         mockClient = mock(CachingExec.class);
         route = new HttpRoute(new HttpHost("foo.example.com", 80));
@@ -75,7 +75,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunCallsCachingClientAndRemovesIdentifier() throws Exception {
+    void testRunCallsCachingClientAndRemovesIdentifier() throws Exception {
         final String identifier = "foo";
 
         final AsynchronousValidationRequest impl = new AsynchronousValidationRequest(
@@ -98,7 +98,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunReportsJobFailedForServerError() throws Exception {
+    void testRunReportsJobFailedForServerError() throws Exception {
         final String identifier = "foo";
 
         final AsynchronousValidationRequest impl = new AsynchronousValidationRequest(
@@ -122,7 +122,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunReportsJobFailedForStaleResponse() throws Exception {
+    void testRunReportsJobFailedForStaleResponse() throws Exception {
         final String identifier = "foo";
         final Header[] warning = new Header[] {new BasicHeader(HeaderConstants.WARNING, "110 localhost \"Response is stale\"")};
 
@@ -149,7 +149,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunGracefullyHandlesProtocolException() throws Exception {
+    void testRunGracefullyHandlesProtocolException() throws Exception {
         final String identifier = "foo";
 
         final AsynchronousValidationRequest impl = new AsynchronousValidationRequest(
@@ -170,7 +170,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunGracefullyHandlesIOException() throws Exception {
+    void testRunGracefullyHandlesIOException() throws Exception {
         final String identifier = "foo";
 
         final AsynchronousValidationRequest impl = new AsynchronousValidationRequest(
@@ -191,7 +191,7 @@ public class TestAsynchronousValidationRequest {
     }
 
     @Test
-    public void testRunGracefullyHandlesRuntimeException() throws Exception {
+    void testRunGracefullyHandlesRuntimeException() throws Exception {
         final String identifier = "foo";
 
         final AsynchronousValidationRequest impl = new AsynchronousValidationRequest(

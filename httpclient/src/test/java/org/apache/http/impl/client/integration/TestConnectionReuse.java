@@ -48,13 +48,13 @@ import org.apache.http.protocol.ResponseContent;
 import org.apache.http.protocol.ResponseDate;
 import org.apache.http.protocol.ResponseServer;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestConnectionReuse extends LocalServerTestBase {
+class TestConnectionReuse extends LocalServerTestBase {
 
     @Test
-    public void testReuseOfPersistentConnections() throws Exception {
+    void testReuseOfPersistentConnections() throws Exception {
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
             .add(new ResponseServer(LocalServerTestBase.ORIGIN))
@@ -90,7 +90,7 @@ public class TestConnectionReuse extends LocalServerTestBase {
         }
 
         // Expect some connection in the pool
-        Assert.assertTrue(this.connManager.getTotalStats().getAvailable() > 0);
+        Assertions.assertTrue(this.connManager.getTotalStats().getAvailable() > 0);
     }
 
     private static class AlwaysCloseConn implements HttpResponseInterceptor {
@@ -105,7 +105,7 @@ public class TestConnectionReuse extends LocalServerTestBase {
     }
 
     @Test
-    public void testReuseOfClosedConnections() throws Exception {
+    void testReuseOfClosedConnections() throws Exception {
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
             .add(new ResponseServer(LocalServerTestBase.ORIGIN))
@@ -141,11 +141,11 @@ public class TestConnectionReuse extends LocalServerTestBase {
         }
 
         // Expect zero connections in the pool
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
     }
 
     @Test
-    public void testReuseOfAbortedConnections() throws Exception {
+    void testReuseOfAbortedConnections() throws Exception {
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
             .add(new ResponseServer(LocalServerTestBase.ORIGIN))
@@ -181,11 +181,11 @@ public class TestConnectionReuse extends LocalServerTestBase {
         }
 
         // Expect zero connections in the pool
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
     }
 
     @Test
-    public void testKeepAliveHeaderRespected() throws Exception {
+    void testKeepAliveHeaderRespected() throws Exception {
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
                 .add(new ResponseServer(LocalServerTestBase.ORIGIN))
@@ -204,19 +204,19 @@ public class TestConnectionReuse extends LocalServerTestBase {
         HttpResponse response = this.httpclient.execute(target, new HttpGet("/random/2000"));
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
 
         response = this.httpclient.execute(target, new HttpGet("/random/2000"));
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
 
         // Now sleep for 1.1 seconds and let the timeout do its work
         Thread.sleep(1100);
         response = this.httpclient.execute(target, new HttpGet("/random/2000"));
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
 
         // Do another request just under the 1 second limit & make
         // sure we reuse that connection.
@@ -224,7 +224,7 @@ public class TestConnectionReuse extends LocalServerTestBase {
         response = this.httpclient.execute(target, new HttpGet("/random/2000"));
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
     }
 
     private static class WorkerThread extends Thread {
@@ -283,8 +283,8 @@ public class TestConnectionReuse extends LocalServerTestBase {
         public void process(final HttpResponse response, final HttpContext context)
                 throws HttpException, IOException {
             final Header connection = response.getFirstHeader(HTTP.CONN_DIRECTIVE);
-            if(connection != null) {
-                if(!connection.getValue().equalsIgnoreCase("Close")) {
+            if (connection != null) {
+                if (!connection.getValue().equalsIgnoreCase("Close")) {
                     response.addHeader(HTTP.CONN_KEEP_ALIVE, "timeout=1");
                 }
             }

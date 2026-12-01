@@ -38,12 +38,12 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.IdleConnectionEvictor;
 import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.util.EntityUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TestIdleConnectionEviction extends LocalServerTestBase {
+class TestIdleConnectionEviction extends LocalServerTestBase {
 
     @Test
-    public void testIdleConnectionEviction() throws Exception {
+    void testIdleConnectionEviction() throws Exception {
         this.connManager.setDefaultMaxPerRoute(10);
         this.connManager.setMaxTotal(50);
 

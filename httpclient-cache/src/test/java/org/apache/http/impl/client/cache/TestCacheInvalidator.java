@@ -51,10 +51,10 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpEntityEnclosingRequest;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestCacheInvalidator {
+class TestCacheInvalidator {
 
     private static final ProtocolVersion HTTP_1_1 = new ProtocolVersion("HTTP", 1, 1);
 
@@ -69,8 +69,8 @@ public class TestCacheInvalidator {
     private Date now;
     private Date tenSecondsAgo;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         now = new Date();
         tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
 
@@ -86,7 +86,7 @@ public class TestCacheInvalidator {
 
     // Tests
     @Test
-    public void testInvalidatesRequestsThatArentGETorHEAD() throws Exception {
+    void testInvalidatesRequestsThatArentGETorHEAD() throws Exception {
         request = new BasicHttpRequest("POST","/path", HTTP_1_1);
         final String theUri = "http://foo.example.com:80/path";
         final Map<String,String> variantMap = new HashMap<String,String>();
@@ -102,7 +102,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testInvalidatesUrisInContentLocationHeadersOnPUTs() throws Exception {
+    void testInvalidatesUrisInContentLocationHeadersOnPUTs() throws Exception {
         final HttpEntityEnclosingRequest putRequest = new BasicHttpEntityEnclosingRequest("PUT","/",HTTP_1_1);
         putRequest.setEntity(HttpTestUtils.makeBody(128));
         putRequest.setHeader("Content-Length","128");
@@ -124,7 +124,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testInvalidatesUrisInLocationHeadersOnPUTs() throws Exception {
+    void testInvalidatesUrisInLocationHeadersOnPUTs() throws Exception {
         final HttpEntityEnclosingRequest putRequest = new BasicHttpEntityEnclosingRequest("PUT","/",HTTP_1_1);
         putRequest.setEntity(HttpTestUtils.makeBody(128));
         putRequest.setHeader("Content-Length","128");
@@ -146,7 +146,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testInvalidatesRelativeUrisInContentLocationHeadersOnPUTs() throws Exception {
+    void testInvalidatesRelativeUrisInContentLocationHeadersOnPUTs() throws Exception {
         final HttpEntityEnclosingRequest putRequest = new BasicHttpEntityEnclosingRequest("PUT","/",HTTP_1_1);
         putRequest.setEntity(HttpTestUtils.makeBody(128));
         putRequest.setHeader("Content-Length","128");
@@ -168,7 +168,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateUrisInContentLocationHeadersOnPUTsToDifferentHosts() throws Exception {
+    void testDoesNotInvalidateUrisInContentLocationHeadersOnPUTsToDifferentHosts() throws Exception {
         final HttpEntityEnclosingRequest putRequest = new BasicHttpEntityEnclosingRequest("PUT","/",HTTP_1_1);
         putRequest.setEntity(HttpTestUtils.makeBody(128));
         putRequest.setHeader("Content-Length","128");
@@ -189,7 +189,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateGETRequest() throws Exception {
+    void testDoesNotInvalidateGETRequest() throws Exception {
         request = new BasicHttpRequest("GET","/",HTTP_1_1);
         impl.flushInvalidatedCacheEntries(host, request);
 
@@ -198,7 +198,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateHEADRequest() throws Exception {
+    void testDoesNotInvalidateHEADRequest() throws Exception {
         request = new BasicHttpRequest("HEAD","/",HTTP_1_1);
         impl.flushInvalidatedCacheEntries(host, request);
 
@@ -207,7 +207,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testInvalidatesHEADCacheEntryIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
+    void testInvalidatesHEADCacheEntryIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
         impl = new CacheInvalidator(cacheKeyGenerator, mockStorage);
         final String theURI = "http://foo.example.com:80/";
         request = new BasicHttpRequest("GET", theURI,HTTP_1_1);
@@ -225,7 +225,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testInvalidatesVariantHEADCacheEntriesIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
+    void testInvalidatesVariantHEADCacheEntriesIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
         impl = new CacheInvalidator(cacheKeyGenerator, mockStorage);
         final String theURI = "http://foo.example.com:80/";
         request = new BasicHttpRequest("GET", theURI,HTTP_1_1);
@@ -247,7 +247,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateHEADCacheEntry() throws Exception {
+    void testDoesNotInvalidateHEADCacheEntry() throws Exception {
         final String theURI = "http://foo.example.com:80/";
         request = new BasicHttpRequest("HEAD", theURI,HTTP_1_1);
 
@@ -260,7 +260,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateHEADCacheEntryIfSubsequentHEADRequestsAreMadeToTheSameURI() throws Exception {
+    void testDoesNotInvalidateHEADCacheEntryIfSubsequentHEADRequestsAreMadeToTheSameURI() throws Exception {
         impl = new CacheInvalidator(cacheKeyGenerator, mockStorage);
         final String theURI = "http://foo.example.com:80/";
         request = new BasicHttpRequest("HEAD", theURI,HTTP_1_1);
@@ -274,7 +274,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateGETCacheEntryIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
+    void testDoesNotInvalidateGETCacheEntryIfSubsequentGETRequestsAreMadeToTheSameURI() throws Exception {
         impl = new CacheInvalidator(cacheKeyGenerator, mockStorage);
         final String theURI = "http://foo.example.com:80/";
         request = new BasicHttpRequest("GET", theURI,HTTP_1_1);
@@ -290,7 +290,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateRequestsWithClientCacheControlHeaders() throws Exception {
+    void testDoesNotInvalidateRequestsWithClientCacheControlHeaders() throws Exception {
         request = new BasicHttpRequest("GET","/",HTTP_1_1);
         request.setHeader("Cache-Control","no-cache");
 
@@ -301,7 +301,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testDoesNotInvalidateRequestsWithClientPragmaHeaders() throws Exception {
+    void testDoesNotInvalidateRequestsWithClientPragmaHeaders() throws Exception {
         request = new BasicHttpRequest("GET","/",HTTP_1_1);
         request.setHeader("Pragma","no-cache");
 
@@ -312,7 +312,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testVariantURIsAreFlushedAlso() throws Exception {
+    void testVariantURIsAreFlushedAlso() throws Exception {
         request = new BasicHttpRequest("POST","/",HTTP_1_1);
         final String theUri = "http://foo.example.com:80/";
         final String variantUri = "theVariantURI";
@@ -330,7 +330,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void testCacheFlushException() throws Exception {
+    void testCacheFlushException() throws Exception {
         request = new BasicHttpRequest("POST","/",HTTP_1_1);
         final String theURI = "http://foo.example.com:80/";
 
@@ -343,7 +343,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushForResponsesWithoutContentLocation()
+    void doesNotFlushForResponsesWithoutContentLocation()
             throws Exception {
         impl.flushInvalidatedCacheEntries(host, request, response);
 
@@ -351,7 +351,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntryIfFresherAndSpecifiedByContentLocation()
+    void flushesEntryIfFresherAndSpecifiedByContentLocation()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -372,7 +372,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntryIfFresherAndSpecifiedByLocation()
+    void flushesEntryIfFresherAndSpecifiedByLocation()
             throws Exception {
         response.setStatusCode(201);
         response.setHeader("ETag","\"new-etag\"");
@@ -394,7 +394,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntryForUnsuccessfulResponse()
+    void doesNotFlushEntryForUnsuccessfulResponse()
             throws Exception {
         response = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_BAD_REQUEST, "Bad Request");
         response.setHeader("ETag","\"new-etag\"");
@@ -408,7 +408,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntryIfFresherAndSpecifiedByNonCanonicalContentLocation()
+    void flushesEntryIfFresherAndSpecifiedByNonCanonicalContentLocation()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -429,7 +429,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntryIfFresherAndSpecifiedByRelativeContentLocation()
+    void flushesEntryIfFresherAndSpecifiedByRelativeContentLocation()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -450,7 +450,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntryIfContentLocationFromDifferentHost()
+    void doesNotFlushEntryIfContentLocationFromDifferentHost()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -473,7 +473,7 @@ public class TestCacheInvalidator {
 
 
     @Test
-    public void doesNotFlushEntrySpecifiedByContentLocationIfEtagsMatch()
+    void doesNotFlushEntrySpecifiedByContentLocationIfEtagsMatch()
             throws Exception {
         response.setHeader("ETag","\"same-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -493,7 +493,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntrySpecifiedByContentLocationIfOlder()
+    void doesNotFlushEntrySpecifiedByContentLocationIfOlder()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(tenSecondsAgo));
@@ -514,7 +514,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntryIfNotInCache()
+    void doesNotFlushEntryIfNotInCache()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -530,7 +530,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntrySpecifiedByContentLocationIfResponseHasNoEtag()
+    void doesNotFlushEntrySpecifiedByContentLocationIfResponseHasNoEtag()
             throws Exception {
         response.removeHeaders("ETag");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -551,7 +551,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void doesNotFlushEntrySpecifiedByContentLocationIfEntryHasNoEtag()
+    void doesNotFlushEntrySpecifiedByContentLocationIfEntryHasNoEtag()
             throws Exception {
         response.setHeader("ETag", "\"some-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -571,7 +571,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntrySpecifiedByContentLocationIfResponseHasNoDate()
+    void flushesEntrySpecifiedByContentLocationIfResponseHasNoDate()
             throws Exception {
         response.setHeader("ETag", "\"new-etag\"");
         response.removeHeaders("Date");
@@ -593,7 +593,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntrySpecifiedByContentLocationIfEntryHasNoDate()
+    void flushesEntrySpecifiedByContentLocationIfEntryHasNoDate()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));
@@ -614,7 +614,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntrySpecifiedByContentLocationIfResponseHasMalformedDate()
+    void flushesEntrySpecifiedByContentLocationIfResponseHasMalformedDate()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", "blarg");
@@ -636,7 +636,7 @@ public class TestCacheInvalidator {
     }
 
     @Test
-    public void flushesEntrySpecifiedByContentLocationIfEntryHasMalformedDate()
+    void flushesEntrySpecifiedByContentLocationIfEntryHasMalformedDate()
             throws Exception {
         response.setHeader("ETag","\"new-etag\"");
         response.setHeader("Date", DateUtils.formatDate(now));

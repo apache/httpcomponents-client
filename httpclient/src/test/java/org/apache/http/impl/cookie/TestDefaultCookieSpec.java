@@ -38,16 +38,16 @@ import org.apache.http.cookie.CookieSpec;
 import org.apache.http.cookie.MalformedCookieException;
 import org.apache.http.cookie.SetCookie2;
 import org.apache.http.message.BasicHeader;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test cases for 'best match' cookie policy
  */
-public class TestDefaultCookieSpec {
+class TestDefaultCookieSpec {
 
     @Test
-    public void testCookieBrowserCompatParsing() throws Exception {
+    void testCookieBrowserCompatParsing() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("a.b.domain.com", 80, "/", false);
 
@@ -62,7 +62,7 @@ public class TestDefaultCookieSpec {
     }
 
     @Test
-    public void testNetscapeCookieParsing() throws Exception {
+    void testNetscapeCookieParsing() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("myhost.mydomain.com", 80, "/", false);
 
@@ -70,16 +70,16 @@ public class TestDefaultCookieSpec {
             "name=value; path=/; domain=.mydomain.com; expires=Thu, 01-Jan-2070 00:00:10 GMT; comment=no_comment");
         List<Cookie> cookies = cookiespec.parse(header, origin);
         cookiespec.validate(cookies.get(0), origin);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         header = new BasicHeader("Set-Cookie",
             "name=value; path=/; domain=.mydomain.com; expires=Thu, 01-Jan-2070 00:00:10 GMT; version=1");
         cookies = cookiespec.parse(header, origin);
         cookiespec.validate(cookies.get(0), origin);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
     }
 
     @Test
-    public void testCookieStandardCompliantParsing() throws Exception {
+    void testCookieStandardCompliantParsing() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("a.b.domain.com", 80, "/", false);
 
@@ -105,14 +105,14 @@ public class TestDefaultCookieSpec {
         try {
             cookies = cookiespec.parse(header, origin);
             cookiespec.validate(cookies.get(0), origin);
-            Assert.fail("MalformedCookieException exception should have been thrown");
+            Assertions.fail("MalformedCookieException exception should have been thrown");
         } catch (final MalformedCookieException e) {
             // expected
         }
     }
 
     @Test
-    public void testCookieStandardCompliantParsingLocalHost() throws Exception {
+    void testCookieStandardCompliantParsingLocalHost() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("localhost", 80, "/", false);
 
@@ -122,13 +122,13 @@ public class TestDefaultCookieSpec {
         for (int i = 0; i < cookies.size(); i++) {
             final Cookie cookie = cookies.get(i);
             cookiespec.validate(cookie, origin);
-            Assert.assertEquals("localhost", cookie.getDomain());
-            Assert.assertFalse(cookie instanceof SetCookie2);
+            Assertions.assertEquals("localhost", cookie.getDomain());
+            Assertions.assertFalse(cookie instanceof SetCookie2);
         }
     }
 
     @Test
-    public void testCookieStandardCompliantParsingLocalHost2() throws Exception {
+    void testCookieStandardCompliantParsingLocalHost2() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("localhost", 80, "/", false);
 
@@ -138,13 +138,13 @@ public class TestDefaultCookieSpec {
         for (int i = 0; i < cookies.size(); i++) {
             final Cookie cookie = cookies.get(i);
             cookiespec.validate(cookie, origin);
-            Assert.assertEquals("localhost.local", cookie.getDomain());
-            Assert.assertTrue(cookie instanceof SetCookie2);
+            Assertions.assertEquals("localhost.local", cookie.getDomain());
+            Assertions.assertTrue(cookie instanceof SetCookie2);
         }
     }
 
     @Test
-    public void testCookieBrowserCompatMatch() throws Exception {
+    void testCookieBrowserCompatMatch() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("a.b.domain.com", 80, "/", false);
 
@@ -156,11 +156,11 @@ public class TestDefaultCookieSpec {
         cookie.setPath("/");
         cookie.setAttribute(ClientCookie.PATH_ATTR, cookie.getPath());
 
-        Assert.assertTrue(cookiespec.match(cookie, origin));
+        Assertions.assertTrue(cookiespec.match(cookie, origin));
     }
 
     @Test
-    public void testCookieStandardCompliantMatch() throws Exception {
+    void testCookieStandardCompliantMatch() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("a.b.domain.com", 80, "/", false);
 
@@ -173,15 +173,15 @@ public class TestDefaultCookieSpec {
         cookie.setPath("/");
         cookie.setAttribute(ClientCookie.PATH_ATTR, cookie.getPath());
 
-        Assert.assertFalse(cookiespec.match(cookie, origin));
+        Assertions.assertFalse(cookiespec.match(cookie, origin));
 
         cookie.setDomain(".b.domain.com");
 
-        Assert.assertTrue(cookiespec.match(cookie, origin));
+        Assertions.assertTrue(cookiespec.match(cookie, origin));
     }
 
     @Test
-    public void testCookieBrowserCompatFormatting() throws Exception {
+    void testCookieBrowserCompatFormatting() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
 
         // Make sure the lenient (browser compatible) cookie formatting
@@ -204,16 +204,16 @@ public class TestDefaultCookieSpec {
         cookies.add(cookie2);
 
         final List<Header> headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
 
         final Header header = headers.get(0);
-        Assert.assertEquals("name1=value1; name2=value2", header.getValue());
+        Assertions.assertEquals("name1=value1; name2=value2", header.getValue());
 
     }
 
     @Test
-    public void testCookieStandardCompliantFormatting() throws Exception {
+    void testCookieStandardCompliantFormatting() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec(null, true);
 
         // Make sure the strict (RFC2965) cookie formatting
@@ -237,62 +237,62 @@ public class TestDefaultCookieSpec {
         cookies.add(cookie2);
 
         final List<Header> headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
 
         final Header header = headers.get(0);
-        Assert.assertEquals("$Version=1; name1=\"value1\"; $Path=\"/\"; $Domain=\".domain.com\"; " +
+        Assertions.assertEquals("$Version=1; name1=\"value1\"; $Path=\"/\"; $Domain=\".domain.com\"; " +
                 "name2=\"value2\"; $Path=\"/\"; $Domain=\".domain.com\"",
                 header.getValue());
 
     }
 
     @Test
-    public void testInvalidInput() throws Exception {
+    void testInvalidInput() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         try {
             cookiespec.parse(null, null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             cookiespec.parse(new BasicHeader("Set-Cookie", "name=value"), null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             cookiespec.formatCookies(null);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
         try {
             final List<Cookie> cookies = new ArrayList<Cookie>();
             cookiespec.formatCookies(cookies);
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
     }
 
     @Test
-    public void testVersion1CookieWithInvalidExpires() throws Exception {
+    void testVersion1CookieWithInvalidExpires() throws Exception {
         final CookieSpec cookiespec = new DefaultCookieSpec();
         final CookieOrigin origin = new CookieOrigin("myhost.mydomain.com", 80, "/", false);
 
         final Header origHeader = new BasicHeader("Set-Cookie",
                 "test=\"test\"; Version=1; Expires=Mon, 11-Feb-2013 10:39:19 GMT; Path=/");
         final List<Cookie> cookies = cookiespec.parse(origHeader, origin);
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
 
         final List<Header> headers = cookiespec.formatCookies(cookies);
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
         final Header header1 = headers.get(0);
-        Assert.assertEquals("test=\"test\"", header1.getValue());
+        Assertions.assertEquals("test=\"test\"", header1.getValue());
     }
 
 }

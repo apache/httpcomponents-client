@@ -74,17 +74,17 @@ import org.apache.http.protocol.ResponseContent;
 import org.apache.http.protocol.ResponseDate;
 import org.apache.http.protocol.ResponseServer;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for automatic client authentication.
  */
-public class TestClientAuthentication extends LocalServerTestBase {
+class TestClientAuthentication extends LocalServerTestBase {
 
-    @Before @Override
-    public void setUp() throws Exception {
+    @BeforeEach @Override
+    protected void setUp() throws Exception {
         super.setUp();
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
@@ -170,7 +170,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testBasicAuthenticationNoCreds() throws Exception {
+    void testBasicAuthenticationNoCreds() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
@@ -182,16 +182,16 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
         final AuthScope authscope = credsProvider.getAuthScope();
-        Assert.assertNotNull(authscope);
-        Assert.assertEquals("test realm", authscope.getRealm());
+        Assertions.assertNotNull(authscope);
+        Assertions.assertEquals("test realm", authscope.getRealm());
     }
 
     @Test
-    public void testBasicAuthenticationFailure() throws Exception {
+    void testBasicAuthenticationFailure() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
@@ -204,16 +204,16 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
         final AuthScope authscope = credsProvider.getAuthScope();
-        Assert.assertNotNull(authscope);
-        Assert.assertEquals("test realm", authscope.getRealm());
+        Assertions.assertNotNull(authscope);
+        Assertions.assertEquals("test realm", authscope.getRealm());
     }
 
     @Test
-    public void testBasicAuthenticationSuccess() throws Exception {
+    void testBasicAuthenticationSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpGet httpget = new HttpGet("/");
@@ -226,16 +226,16 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
         final AuthScope authscope = credsProvider.getAuthScope();
-        Assert.assertNotNull(authscope);
-        Assert.assertEquals("test realm", authscope.getRealm());
+        Assertions.assertNotNull(authscope);
+        Assertions.assertEquals("test realm", authscope.getRealm());
     }
 
     @Test
-    public void testBasicAuthenticationSuccessOnNonRepeatablePutExpectContinue() throws Exception {
+    void testBasicAuthenticationSuccessOnNonRepeatablePutExpectContinue() throws Exception {
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
             .add(new ResponseServer(LocalServerTestBase.ORIGIN))
@@ -265,42 +265,44 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httpput, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
-    }
-
-    @Test(expected=ClientProtocolException.class)
-    public void testBasicAuthenticationFailureOnNonRepeatablePutDontExpectContinue() throws Exception {
-        this.serverBootstrap.registerHandler("*", new AuthHandler());
-
-        final HttpHost target = start();
-
-        final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(true).build();
-        final HttpPut httpput = new HttpPut("/");
-        httpput.setConfig(config);
-        httpput.setEntity(new InputStreamEntity(
-                new ByteArrayInputStream(
-                        new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 } ),
-                        -1));
-
-        final HttpClientContext context = HttpClientContext.create();
-        final TestCredentialsProvider credsProvider = new TestCredentialsProvider(
-                new UsernamePasswordCredentials("test", "boom"));
-        context.setCredentialsProvider(credsProvider);
-
-        try {
-            this.httpclient.execute(target, httpput, context);
-            Assert.fail("ClientProtocolException should have been thrown");
-        } catch (final ClientProtocolException ex) {
-            final Throwable cause = ex.getCause();
-            Assert.assertNotNull(cause);
-            Assert.assertTrue(cause instanceof NonRepeatableRequestException);
-            throw ex;
-        }
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
     }
 
     @Test
-    public void testBasicAuthenticationSuccessOnRepeatablePost() throws Exception {
+    void testBasicAuthenticationFailureOnNonRepeatablePutDontExpectContinue() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new AuthHandler());
+
+            final HttpHost target = start();
+
+            final RequestConfig config = RequestConfig.custom().setExpectContinueEnabled(true).build();
+            final HttpPut httpput = new HttpPut("/");
+            httpput.setConfig(config);
+            httpput.setEntity(new InputStreamEntity(
+                    new ByteArrayInputStream(
+                            new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 } ),
+                            -1));
+
+            final HttpClientContext context = HttpClientContext.create();
+            final TestCredentialsProvider credsProvider = new TestCredentialsProvider(
+                    new UsernamePasswordCredentials("test", "boom"));
+            context.setCredentialsProvider(credsProvider);
+
+            try {
+                this.httpclient.execute(target, httpput, context);
+                Assertions.fail("ClientProtocolException should have been thrown");
+            } catch (final ClientProtocolException ex) {
+                final Throwable cause = ex.getCause();
+                Assertions.assertNotNull(cause);
+                Assertions.assertTrue(cause instanceof NonRepeatableRequestException);
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testBasicAuthenticationSuccessOnRepeatablePost() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
@@ -315,39 +317,41 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response = this.httpclient.execute(target, httppost, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
         final AuthScope authscope = credsProvider.getAuthScope();
-        Assert.assertNotNull(authscope);
-        Assert.assertEquals("test realm", authscope.getRealm());
+        Assertions.assertNotNull(authscope);
+        Assertions.assertEquals("test realm", authscope.getRealm());
     }
 
-    @Test(expected=ClientProtocolException.class)
-    public void testBasicAuthenticationFailureOnNonRepeatablePost() throws Exception {
-        this.serverBootstrap.registerHandler("*", new AuthHandler());
+    @Test
+    void testBasicAuthenticationFailureOnNonRepeatablePost() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            this.serverBootstrap.registerHandler("*", new AuthHandler());
 
-        final HttpHost target = start();
+            final HttpHost target = start();
 
-        final HttpPost httppost = new HttpPost("/");
-        httppost.setEntity(new InputStreamEntity(
-                new ByteArrayInputStream(
-                        new byte[] { 0,1,2,3,4,5,6,7,8,9 }), -1));
+            final HttpPost httppost = new HttpPost("/");
+            httppost.setEntity(new InputStreamEntity(
+                    new ByteArrayInputStream(
+                            new byte[] { 0,1,2,3,4,5,6,7,8,9 }), -1));
 
-        final HttpClientContext context = HttpClientContext.create();
-        final TestCredentialsProvider credsProvider = new TestCredentialsProvider(
-                new UsernamePasswordCredentials("test", "test"));
-        context.setCredentialsProvider(credsProvider);
+            final HttpClientContext context = HttpClientContext.create();
+            final TestCredentialsProvider credsProvider = new TestCredentialsProvider(
+                    new UsernamePasswordCredentials("test", "test"));
+            context.setCredentialsProvider(credsProvider);
 
-        try {
-            this.httpclient.execute(target, httppost, context);
-            Assert.fail("ClientProtocolException should have been thrown");
-        } catch (final ClientProtocolException ex) {
-            final Throwable cause = ex.getCause();
-            Assert.assertNotNull(cause);
-            Assert.assertTrue(cause instanceof NonRepeatableRequestException);
-            throw ex;
-        }
+            try {
+                this.httpclient.execute(target, httppost, context);
+                Assertions.fail("ClientProtocolException should have been thrown");
+            } catch (final ClientProtocolException ex) {
+                final Throwable cause = ex.getCause();
+                Assertions.assertNotNull(cause);
+                Assertions.assertTrue(cause instanceof NonRepeatableRequestException);
+                throw ex;
+            }
+        });
     }
 
     static class TestTargetAuthenticationStrategy extends TargetAuthenticationStrategy {
@@ -378,7 +382,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testBasicAuthenticationCredentialsCaching() throws Exception {
+    void testBasicAuthenticationCredentialsCaching() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final TestTargetAuthenticationStrategy authStrategy = new TestTargetAuthenticationStrategy();
@@ -396,17 +400,17 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response1 = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity1 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity1);
+        Assertions.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity1);
         EntityUtils.consume(entity1);
 
         final HttpResponse response2 = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity2 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity2);
+        Assertions.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity2);
         EntityUtils.consume(entity2);
 
-        Assert.assertEquals(1, authStrategy.getCount());
+        Assertions.assertEquals(1, authStrategy.getCount());
     }
 
     static class RealmAuthHandler implements HttpRequestHandler {
@@ -438,7 +442,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testAuthenticationCredentialsCachingReauthenticationOnDifferentRealm() throws Exception {
+    void testAuthenticationCredentialsCachingReauthenticationOnDifferentRealm() throws Exception {
         this.serverBootstrap.registerHandler("/this", new RealmAuthHandler("this realm", "test:this"));
         this.serverBootstrap.registerHandler("/that", new RealmAuthHandler("that realm", "test:that"));
 
@@ -464,56 +468,56 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
         final HttpResponse response1 = this.httpclient.execute(target, httpget1, context);
         final HttpEntity entity1 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity1);
+        Assertions.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity1);
         EntityUtils.consume(entity1);
 
         final HttpGet httpget2 = new HttpGet("/this");
 
         final HttpResponse response2 = this.httpclient.execute(target, httpget2, context);
         final HttpEntity entity2 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity2);
+        Assertions.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity2);
         EntityUtils.consume(entity2);
 
         final HttpGet httpget3 = new HttpGet("/that");
 
         final HttpResponse response3 = this.httpclient.execute(target, httpget3, context);
         final HttpEntity entity3 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response3.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity3);
+        Assertions.assertEquals(HttpStatus.SC_OK, response3.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity3);
         EntityUtils.consume(entity3);
 
-        Assert.assertEquals(2, authStrategy.getCount());
+        Assertions.assertEquals(2, authStrategy.getCount());
     }
 
     @Test
-    public void testAuthenticationUserinfoInRequestSuccess() throws Exception {
+    void testAuthenticationUserinfoInRequestSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
-        final HttpGet httpget = new HttpGet("http://test:test@" +  target.toHostString() + "/");
+        final HttpGet httpget = new HttpGet("http://test:test@" + target.toHostString() + "/");
 
         final HttpClientContext context = HttpClientContext.create();
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
     }
 
     @Test
-    public void testAuthenticationUserinfoInRequestFailure() throws Exception {
+    void testAuthenticationUserinfoInRequestFailure() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final HttpHost target = start();
-        final HttpGet httpget = new HttpGet("http://test:all-wrong@" +  target.toHostString() + "/");
+        final HttpGet httpget = new HttpGet("http://test:all-wrong@" + target.toHostString() + "/");
 
         final HttpClientContext context = HttpClientContext.create();
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
     }
 
@@ -539,19 +543,19 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testAuthenticationUserinfoInRedirectSuccess() throws Exception {
+    void testAuthenticationUserinfoInRedirectSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
         this.serverBootstrap.registerHandler("/thatway", new RedirectHandler());
 
         final HttpHost target = start();
 
-        final HttpGet httpget = new HttpGet("http://" +  target.toHostString() + "/thatway");
+        final HttpGet httpget = new HttpGet("http://" + target.toHostString() + "/thatway");
         final HttpClientContext context = HttpClientContext.create();
 
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity);
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity);
         EntityUtils.consume(entity);
     }
 
@@ -587,7 +591,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testPreemptiveAuthentication() throws Exception {
+    void testPreemptiveAuthentication() throws Exception {
         final CountingAuthHandler requestHandler = new CountingAuthHandler();
         this.serverBootstrap.registerHandler("*", requestHandler);
 
@@ -605,15 +609,15 @@ public class TestClientAuthentication extends LocalServerTestBase {
         final HttpGet httpget = new HttpGet("/");
         final HttpResponse response1 = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity1 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity1);
+        Assertions.assertEquals(HttpStatus.SC_OK, response1.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity1);
         EntityUtils.consume(entity1);
 
-        Assert.assertEquals(1, requestHandler.getCount());
+        Assertions.assertEquals(1, requestHandler.getCount());
     }
 
     @Test
-    public void testPreemptiveAuthenticationFailure() throws Exception {
+    void testPreemptiveAuthenticationFailure() throws Exception {
         final CountingAuthHandler requestHandler = new CountingAuthHandler();
         this.serverBootstrap.registerHandler("*", requestHandler);
 
@@ -631,11 +635,11 @@ public class TestClientAuthentication extends LocalServerTestBase {
         final HttpGet httpget = new HttpGet("/");
         final HttpResponse response1 = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity1 = response1.getEntity();
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response1.getStatusLine().getStatusCode());
-        Assert.assertNotNull(entity1);
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response1.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(entity1);
         EntityUtils.consume(entity1);
 
-        Assert.assertEquals(1, requestHandler.getCount());
+        Assertions.assertEquals(1, requestHandler.getCount());
     }
 
     static class ProxyAuthHandler implements HttpRequestHandler {
@@ -658,7 +662,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testAuthenticationTargetAsProxy() throws Exception {
+    void testAuthenticationTargetAsProxy() throws Exception {
         this.serverBootstrap.registerHandler("*", new ProxyAuthHandler());
 
         final HttpHost target = start();
@@ -670,7 +674,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
         final HttpGet httpget = new HttpGet("/");
         final HttpResponse response = this.httpclient.execute(target, httpget, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertEquals(HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED,
+        Assertions.assertEquals(HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED,
                 response.getStatusLine().getStatusCode());
         EntityUtils.consume(entity);
     }
@@ -696,7 +700,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testConnectionCloseAfterAuthenticationSuccess() throws Exception {
+    void testConnectionCloseAfterAuthenticationSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new ClosingAuthHandler());
 
         final HttpHost target = start();
@@ -712,7 +716,7 @@ public class TestClientAuthentication extends LocalServerTestBase {
 
             final HttpResponse response = this.httpclient.execute(target, httpget, context);
             EntityUtils.consume(response.getEntity());
-            Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+            Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
         }
     }
 

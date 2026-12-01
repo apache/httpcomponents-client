@@ -51,10 +51,10 @@ import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.message.BasicHttpResponse;
 import org.easymock.Capture;
 import org.easymock.EasyMock;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * We are a conditionally-compliant HTTP/1.1 client with a cache. However, a lot
@@ -71,7 +71,7 @@ import org.junit.Test;
  * document the places where we differ from the HTTP RFC.
  */
 @SuppressWarnings("boxing") // test code
-public class TestProtocolDeviations {
+class TestProtocolDeviations {
 
     private static ProtocolVersion HTTP_1_1 = new ProtocolVersion("HTTP", 1, 1);
 
@@ -91,8 +91,8 @@ public class TestProtocolDeviations {
 
     private ClientExecChain impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         host = new HttpHost("foo.example.com", 80);
 
         route = new HttpRoute(host);
@@ -172,7 +172,7 @@ public class TestProtocolDeviations {
      * this header is added automatically for us - so the caching client shouldn't
      * specifically be worried about this requirement.
      */
-    @Ignore
+    @Disabled
     public void testHTTP1_1RequestsWithBodiesOfKnownLengthMustHaveContentLength() throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
                 HTTP_1_1);
@@ -184,7 +184,7 @@ public class TestProtocolDeviations {
 
         verifyMocks();
 
-        Assert
+        Assertions
                 .assertEquals(HttpStatus.SC_LENGTH_REQUIRED, response.getStatusLine()
                         .getStatusCode());
     }
@@ -212,7 +212,7 @@ public class TestProtocolDeviations {
      * this header is added automatically for us - so the caching client shouldn't
      * specifically be worried about this requirement.
      */
-    @Ignore
+    @Disabled
     public void testHTTP1_1RequestsWithUnknownBodyLengthAreRejectedOrHaveContentLengthAdded()
             throws Exception {
         final BasicHttpEntityEnclosingRequest post = new BasicHttpEntityEnclosingRequest("POST", "/",
@@ -246,10 +246,10 @@ public class TestProtocolDeviations {
         if (reqCap.hasCaptured()) {
             // backend request was made
             final HttpRequest forwarded = reqCap.getValue();
-            Assert.assertNotNull(forwarded.getFirstHeader("Content-Length"));
+            Assertions.assertNotNull(forwarded.getFirstHeader("Content-Length"));
         } else {
             final int status = result.getStatusLine().getStatusCode();
-            Assert.assertTrue(HttpStatus.SC_LENGTH_REQUIRED == status
+            Assertions.assertTrue(HttpStatus.SC_LENGTH_REQUIRED == status
                     || HttpStatus.SC_BAD_REQUEST == status);
         }
     }
@@ -262,7 +262,7 @@ public class TestProtocolDeviations {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.2
      */
     @Test
-    public void testOPTIONSRequestsWithBodiesAndNoContentTypeHaveOneSupplied() throws Exception {
+    void testOPTIONSRequestsWithBodiesAndNoContentTypeHaveOneSupplied() throws Exception {
         final BasicHttpEntityEnclosingRequest options = new BasicHttpEntityEnclosingRequest("OPTIONS",
                 "/", HTTP_1_1);
         options.setEntity(body);
@@ -282,11 +282,11 @@ public class TestProtocolDeviations {
         verifyMocks();
 
         final HttpRequest forwarded = reqCap.getValue();
-        Assert.assertTrue(forwarded instanceof HttpEntityEnclosingRequest);
+        Assertions.assertTrue(forwarded instanceof HttpEntityEnclosingRequest);
         final HttpEntityEnclosingRequest reqWithBody = (HttpEntityEnclosingRequest) forwarded;
         final HttpEntity reqBody = reqWithBody.getEntity();
-        Assert.assertNotNull(reqBody);
-        Assert.assertNotNull(reqBody.getContentType());
+        Assertions.assertNotNull(reqBody);
+        Assertions.assertNotNull(reqBody.getContentType());
     }
 
     /*
@@ -298,7 +298,7 @@ public class TestProtocolDeviations {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.2.7
      */
     @Test
-    public void testPartialContentIsNotReturnedToAClientThatDidNotAskForIt() throws Exception {
+    void testPartialContentIsNotReturnedToAClientThatDidNotAskForIt() throws Exception {
 
         // tester's note: I don't know what the cache will *do* in
         // this situation, but it better not just pass the response
@@ -320,7 +320,7 @@ public class TestProtocolDeviations {
         replayMocks();
         try {
             final HttpResponse result = impl.execute(route, HttpRequestWrapper.wrap(request), context, null);
-            Assert.assertTrue(HttpStatus.SC_PARTIAL_CONTENT != result.getStatusLine()
+            Assertions.assertTrue(HttpStatus.SC_PARTIAL_CONTENT != result.getStatusLine()
                     .getStatusCode());
         } catch (final ClientProtocolException acceptableBehavior) {
             // this is probably ok
@@ -335,7 +335,7 @@ public class TestProtocolDeviations {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.2
      */
     @Test
-    public void testPassesOnOrigin401ResponseWithoutWWWAuthenticateHeader() throws Exception {
+    void testPassesOnOrigin401ResponseWithoutWWWAuthenticateHeader() throws Exception {
 
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HTTP_1_1, 401, "Unauthorized"));
@@ -349,7 +349,7 @@ public class TestProtocolDeviations {
         replayMocks();
         final HttpResponse result = impl.execute(route, HttpRequestWrapper.wrap(request), context, null);
         verifyMocks();
-        Assert.assertSame(originResponse, result);
+        Assertions.assertSame(originResponse, result);
     }
 
     /*
@@ -359,7 +359,7 @@ public class TestProtocolDeviations {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.2
      */
     @Test
-    public void testPassesOnOrigin405WithoutAllowHeader() throws Exception {
+    void testPassesOnOrigin405WithoutAllowHeader() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HTTP_1_1, 405, "Method Not Allowed"));
 
@@ -372,7 +372,7 @@ public class TestProtocolDeviations {
         replayMocks();
         final HttpResponse result = impl.execute(route, HttpRequestWrapper.wrap(request), context, null);
         verifyMocks();
-        Assert.assertSame(originResponse, result);
+        Assertions.assertSame(originResponse, result);
     }
 
     /*
@@ -383,7 +383,7 @@ public class TestProtocolDeviations {
      * http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html#sec10.4.8
      */
     @Test
-    public void testPassesOnOrigin407WithoutAProxyAuthenticateHeader() throws Exception {
+    void testPassesOnOrigin407WithoutAProxyAuthenticateHeader() throws Exception {
         originResponse = Proxies.enhanceResponse(
                 new BasicHttpResponse(HTTP_1_1, 407, "Proxy Authentication Required"));
 
@@ -396,7 +396,7 @@ public class TestProtocolDeviations {
         replayMocks();
         final HttpResponse result = impl.execute(route, HttpRequestWrapper.wrap(request), context, null);
         verifyMocks();
-        Assert.assertSame(originResponse, result);
+        Assertions.assertSame(originResponse, result);
     }
 
 }

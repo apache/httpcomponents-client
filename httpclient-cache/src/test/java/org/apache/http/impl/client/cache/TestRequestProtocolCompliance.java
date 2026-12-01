@@ -26,9 +26,9 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -40,36 +40,36 @@ import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.message.BasicHttpEntityEnclosingRequest;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestProtocolCompliance {
+class TestRequestProtocolCompliance {
 
     private RequestProtocolCompliance impl;
     private HttpRequest req;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         req = HttpTestUtils.makeDefaultRequest();
         impl = new RequestProtocolCompliance(false);
     }
 
     @Test
-    public void testRequestWithWeakETagAndRange() throws Exception {
+    void testRequestWithWeakETagAndRange() throws Exception {
         req.setHeader("Range", "bytes=0-499");
         req.setHeader("If-Range", "W/\"weak\"");
         assertEquals(1, impl.requestIsFatallyNonCompliant(req).size());
     }
 
     @Test
-    public void testRequestWithWeekETagForPUTOrDELETEIfMatch() throws Exception {
+    void testRequestWithWeekETagForPUTOrDELETEIfMatch() throws Exception {
         req = new HttpPut("http://example.com/");
         req.setHeader("If-Match", "W/\"weak\"");
         assertEquals(1, impl.requestIsFatallyNonCompliant(req).size());
     }
 
     @Test
-    public void testRequestWithWeekETagForPUTOrDELETEIfMatchAllowed() throws Exception {
+    void testRequestWithWeekETagForPUTOrDELETEIfMatchAllowed() throws Exception {
         req = new HttpPut("http://example.com/");
         req.setHeader("If-Match", "W/\"weak\"");
         impl = new RequestProtocolCompliance(true);
@@ -77,20 +77,20 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void testRequestContainsNoCacheDirectiveWithFieldName() throws Exception {
+    void testRequestContainsNoCacheDirectiveWithFieldName() throws Exception {
         req.setHeader("Cache-Control", "no-cache=false");
         assertEquals(1, impl.requestIsFatallyNonCompliant(req).size());
     }
 
     @Test
-    public void doesNotModifyACompliantRequest() throws Exception {
+    void doesNotModifyACompliantRequest() throws Exception {
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
         impl.makeRequestCompliant(wrapper);
         assertTrue(HttpTestUtils.equivalent(req, wrapper));
     }
 
     @Test
-    public void removesEntityFromTRACERequest() throws Exception {
+    void removesEntityFromTRACERequest() throws Exception {
         final HttpEntityEnclosingRequest reqst =
             new BasicHttpEntityEnclosingRequest("TRACE", "/", HttpVersion.HTTP_1_1);
         reqst.setEntity(HttpTestUtils.makeBody(50));
@@ -102,7 +102,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void upgrades1_0RequestTo1_1() throws Exception {
+    void upgrades1_0RequestTo1_1() throws Exception {
         req = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_0);
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
         impl.makeRequestCompliant(wrapper);
@@ -110,7 +110,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void downgrades1_2RequestTo1_1() throws Exception {
+    void downgrades1_2RequestTo1_1() throws Exception {
         final ProtocolVersion HTTP_1_2 = new ProtocolVersion("HTTP", 1, 2);
         req = new BasicHttpRequest("GET", "/", HTTP_1_2);
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
@@ -119,7 +119,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void stripsMinFreshFromRequestIfNoCachePresent()
+    void stripsMinFreshFromRequestIfNoCachePresent()
         throws Exception {
         req.setHeader("Cache-Control", "no-cache, min-fresh=10");
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
@@ -129,7 +129,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void stripsMaxFreshFromRequestIfNoCachePresent()
+    void stripsMaxFreshFromRequestIfNoCachePresent()
         throws Exception {
         req.setHeader("Cache-Control", "no-cache, max-stale=10");
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
@@ -139,7 +139,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void stripsMaxAgeFromRequestIfNoCachePresent()
+    void stripsMaxAgeFromRequestIfNoCachePresent()
         throws Exception {
         req.setHeader("Cache-Control", "no-cache, max-age=10");
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
@@ -149,7 +149,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void doesNotStripMinFreshFromRequestWithoutNoCache()
+    void doesNotStripMinFreshFromRequestWithoutNoCache()
         throws Exception {
         req.setHeader("Cache-Control", "min-fresh=10");
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);
@@ -159,7 +159,7 @@ public class TestRequestProtocolCompliance {
     }
 
     @Test
-    public void correctlyStripsMinFreshFromMiddleIfNoCache()
+    void correctlyStripsMinFreshFromMiddleIfNoCache()
         throws Exception {
         req.setHeader("Cache-Control", "no-cache,min-fresh=10,no-store");
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(req);

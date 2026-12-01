@@ -32,63 +32,63 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link BasicClientCookie2}.
  */
-public class TestBasicClientCookie2 {
+class TestBasicClientCookie2 {
 
     @SuppressWarnings("unused")
     @Test
-    public void testConstructor() {
+    void testConstructor() {
         final BasicClientCookie2 cookie = new BasicClientCookie2("name", "value");
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
         try {
             new BasicClientCookie2(null, null);
-            Assert.fail("IllegalArgumentException should have been thrown");
+            Assertions.fail("IllegalArgumentException should have been thrown");
         } catch (final IllegalArgumentException ex) {
             //expected
         }
     }
 
     @Test
-    public void testCloning() throws Exception {
+    void testCloning() throws Exception {
         final BasicClientCookie2 orig = new BasicClientCookie2("name", "value");
         orig.setDomain("domain");
         orig.setPath("/");
         orig.setAttribute("attrib", "stuff");
         orig.setPorts(new int[] {80, 8080});
         final BasicClientCookie2 clone = (BasicClientCookie2) orig.clone();
-        Assert.assertEquals(orig.getName(), clone.getName());
-        Assert.assertEquals(orig.getValue(), clone.getValue());
-        Assert.assertEquals(orig.getDomain(), clone.getDomain());
-        Assert.assertEquals(orig.getPath(), clone.getPath());
-        Assert.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
-        Assert.assertEquals(orig.getPorts().length, clone.getPorts().length);
-        Assert.assertEquals(orig.getPorts()[0], clone.getPorts()[0]);
-        Assert.assertEquals(orig.getPorts()[1], clone.getPorts()[1]);
+        Assertions.assertEquals(orig.getName(), clone.getName());
+        Assertions.assertEquals(orig.getValue(), clone.getValue());
+        Assertions.assertEquals(orig.getDomain(), clone.getDomain());
+        Assertions.assertEquals(orig.getPath(), clone.getPath());
+        Assertions.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
+        Assertions.assertEquals(orig.getPorts().length, clone.getPorts().length);
+        Assertions.assertEquals(orig.getPorts()[0], clone.getPorts()[0]);
+        Assertions.assertEquals(orig.getPorts()[1], clone.getPorts()[1]);
     }
 
     @Test
-    public void testHTTPCLIENT_1031() throws Exception {
+    void testHTTPCLIENT_1031() throws Exception {
         final BasicClientCookie2 orig = new BasicClientCookie2("name", "value");
         orig.setDomain("domain");
         orig.setPath("/");
         orig.setAttribute("attrib", "stuff");
         final BasicClientCookie2 clone = (BasicClientCookie2) orig.clone();
-        Assert.assertEquals(orig.getName(), clone.getName());
-        Assert.assertEquals(orig.getValue(), clone.getValue());
-        Assert.assertEquals(orig.getDomain(), clone.getDomain());
-        Assert.assertEquals(orig.getPath(), clone.getPath());
-        Assert.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
-        Assert.assertNull(clone.getPorts());
+        Assertions.assertEquals(orig.getName(), clone.getName());
+        Assertions.assertEquals(orig.getValue(), clone.getValue());
+        Assertions.assertEquals(orig.getDomain(), clone.getDomain());
+        Assertions.assertEquals(orig.getPath(), clone.getPath());
+        Assertions.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
+        Assertions.assertNull(clone.getPorts());
     }
 
     @Test
-    public void testSerialization() throws Exception {
+    void testSerialization() throws Exception {
         final BasicClientCookie2 orig = new BasicClientCookie2("name", "value");
         orig.setDomain("domain");
         orig.setPath("/");
@@ -102,18 +102,18 @@ public class TestBasicClientCookie2 {
         final ByteArrayInputStream inBuffer = new ByteArrayInputStream(raw);
         final ObjectInputStream inStream = new ObjectInputStream(inBuffer);
         final BasicClientCookie2 clone = (BasicClientCookie2) inStream.readObject();
-        Assert.assertEquals(orig.getName(), clone.getName());
-        Assert.assertEquals(orig.getValue(), clone.getValue());
-        Assert.assertEquals(orig.getDomain(), clone.getDomain());
-        Assert.assertEquals(orig.getPath(), clone.getPath());
-        Assert.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
+        Assertions.assertEquals(orig.getName(), clone.getName());
+        Assertions.assertEquals(orig.getValue(), clone.getValue());
+        Assertions.assertEquals(orig.getDomain(), clone.getDomain());
+        Assertions.assertEquals(orig.getPath(), clone.getPath());
+        Assertions.assertEquals(orig.getAttribute("attrib"), clone.getAttribute("attrib"));
         final int[] expected = orig.getPorts();
         final int[] clones = clone.getPorts();
-        Assert.assertNotNull(expected);
-        Assert.assertNotNull(clones);
-        Assert.assertEquals(expected.length, clones.length);
+        Assertions.assertNotNull(expected);
+        Assertions.assertNotNull(clones);
+        Assertions.assertEquals(expected.length, clones.length);
         for (int i = 0; i < expected.length; i++) {
-            Assert.assertEquals(expected[i], clones[i]);
+            Assertions.assertEquals(expected[i], clones[i]);
         }
     }
 

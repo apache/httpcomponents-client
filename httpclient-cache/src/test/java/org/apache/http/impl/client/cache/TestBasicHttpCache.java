@@ -26,12 +26,12 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -62,23 +62,23 @@ import org.apache.http.entity.BasicHttpEntity;
 import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestBasicHttpCache {
+class TestBasicHttpCache {
 
     private BasicHttpCache impl;
     private SimpleHttpCacheStorage backing;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         backing = new SimpleHttpCacheStorage();
         impl = new BasicHttpCache(new HeapResourceFactory(), backing, CacheConfig.DEFAULT);
     }
 
     @Test
-    public void testDoNotFlushCacheEntriesOnGet() throws Exception {
+    void testDoNotFlushCacheEntriesOnGet() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpGet("/bar");
         final String key = (new CacheKeyGenerator()).getURI(host, req);
@@ -92,7 +92,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testDoNotFlushCacheEntriesOnHead() throws Exception {
+    void testDoNotFlushCacheEntriesOnHead() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpHead("/bar");
         final String key = (new CacheKeyGenerator()).getURI(host, req);
@@ -106,7 +106,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testDoNotFlushCacheEntriesOnOptions() throws Exception {
+    void testDoNotFlushCacheEntriesOnOptions() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpOptions("/bar");
         final String key = (new CacheKeyGenerator()).getURI(host, req);
@@ -120,7 +120,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testDoNotFlushCacheEntriesOnTrace() throws Exception {
+    void testDoNotFlushCacheEntriesOnTrace() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpTrace("/bar");
         final String key = (new CacheKeyGenerator()).getURI(host, req);
@@ -134,7 +134,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testFlushContentLocationEntryIfUnSafeRequest()
+    void testFlushContentLocationEntryIfUnSafeRequest()
             throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpPost("/foo");
@@ -156,7 +156,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testDoNotFlushContentLocationEntryIfSafeRequest()
+    void testDoNotFlushContentLocationEntryIfSafeRequest()
             throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpGet("/foo");
@@ -177,7 +177,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testCanFlushCacheEntriesAtUri() throws Exception {
+    void testCanFlushCacheEntriesAtUri() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req = new HttpDelete("/bar");
         final String key = (new CacheKeyGenerator()).getURI(host, req);
@@ -191,7 +191,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testRecognizesComplete200Response()
+    void testRecognizesComplete200Response()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -203,7 +203,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testRecognizesComplete206Response()
+    void testRecognizesComplete206Response()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_PARTIAL_CONTENT, "Partial Content");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -216,7 +216,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testRecognizesIncomplete200Response()
+    void testRecognizesIncomplete200Response()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -228,7 +228,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testIgnoresIncompleteNon200Or206Responses()
+    void testIgnoresIncompleteNon200Or206Responses()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_FORBIDDEN, "Forbidden");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -240,7 +240,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testResponsesWithoutExplicitContentLengthAreComplete()
+    void testResponsesWithoutExplicitContentLengthAreComplete()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -251,7 +251,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testResponsesWithUnparseableContentLengthHeaderAreComplete()
+    void testResponsesWithUnparseableContentLengthHeaderAreComplete()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -263,7 +263,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testNullResourcesAreComplete()
+    void testNullResourcesAreComplete()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         resp.setHeader("Content-Length","256");
@@ -272,7 +272,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testIncompleteResponseErrorProvidesPlainTextErrorMessage()
+    void testIncompleteResponseErrorProvidesPlainTextErrorMessage()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -286,7 +286,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testIncompleteResponseErrorProvidesNonEmptyErrorMessage()
+    void testIncompleteResponseErrorProvidesNonEmptyErrorMessage()
         throws Exception {
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         final byte[] bytes = HttpTestUtils.getRandomBytes(128);
@@ -301,7 +301,7 @@ public class TestBasicHttpCache {
         if (body.getContentLength() < 0) {
             final InputStream is = body.getContent();
             int bytes_read = 0;
-            while((is.read()) != -1) {
+            while ((is.read()) != -1) {
                 bytes_read++;
             }
             is.close();
@@ -312,7 +312,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testCacheUpdateAddsVariantURIToParentEntry() throws Exception {
+    void testCacheUpdateAddsVariantURIToParentEntry() throws Exception {
         final String parentCacheKey = "parentCacheKey";
         final String variantCacheKey = "variantCacheKey";
         final String existingVariantKey = "existingVariantKey";
@@ -331,7 +331,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testStoreInCachePutsNonVariantEntryInPlace() throws Exception {
+    void testStoreInCachePutsNonVariantEntryInPlace() throws Exception {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         assertFalse(entry.hasVariants());
         final HttpHost host = new HttpHost("foo.example.com");
@@ -343,7 +343,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testTooLargeResponsesAreNotCached() throws Exception {
+    void testTooLargeResponsesAreNotCached() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
 
@@ -365,7 +365,7 @@ public class TestBasicHttpCache {
 
 
     @Test
-    public void testSmallEnoughResponsesAreCached() throws Exception {
+    void testSmallEnoughResponsesAreCached() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
 
@@ -387,15 +387,15 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testGetCacheEntryReturnsNullOnCacheMiss() throws Exception {
+    void testGetCacheEntryReturnsNullOnCacheMiss() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
         final HttpCacheEntry result = impl.getCacheEntry(host, request);
-        Assert.assertNull(result);
+        Assertions.assertNull(result);
     }
 
     @Test
-    public void testGetCacheEntryFetchesFromCacheOnCacheHitIfNoVariants() throws Exception {
+    void testGetCacheEntryFetchesFromCacheOnCacheHitIfNoVariants() throws Exception {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         assertFalse(entry.hasVariants());
         final HttpHost host = new HttpHost("foo.example.com");
@@ -406,11 +406,11 @@ public class TestBasicHttpCache {
         backing.map.put(key,entry);
 
         final HttpCacheEntry result = impl.getCacheEntry(host, request);
-        Assert.assertSame(entry, result);
+        Assertions.assertSame(entry, result);
     }
 
     @Test
-    public void testGetCacheEntryReturnsNullIfNoVariantInCache() throws Exception {
+    void testGetCacheEntryReturnsNullIfNoVariantInCache() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
 
@@ -431,7 +431,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testGetCacheEntryReturnsVariantIfPresentInCache() throws Exception {
+    void testGetCacheEntryReturnsVariantIfPresentInCache() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
         request.setHeader("Accept-Encoding","gzip");
@@ -453,7 +453,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testGetVariantCacheEntriesReturnsEmptySetOnNoVariants() throws Exception {
+    void testGetVariantCacheEntriesReturnsEmptySetOnNoVariants() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
 
@@ -464,7 +464,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testGetVariantCacheEntriesReturnsAllVariants() throws Exception {
+    void testGetVariantCacheEntriesReturnsAllVariants() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest req1 = new HttpGet("http://foo.example.com/bar");
         req1.setHeader("Accept-Encoding", "gzip");
@@ -499,7 +499,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testOriginalResponseWithNoContentSizeHeaderIsReleased() throws Exception {
+    void testOriginalResponseWithNoContentSizeHeaderIsReleased() throws Exception {
         final HttpHost host = new HttpHost("foo.example.com");
         final HttpRequest request = new HttpGet("http://foo.example.com/bar");
 
@@ -559,7 +559,7 @@ public class TestBasicHttpCache {
     }
 
     @Test
-    public void testEntryUpdate() throws Exception {
+    void testEntryUpdate() throws Exception {
 
         final HeapResourceFactory rf = new HeapResourceFactory() {
 
@@ -588,7 +588,7 @@ public class TestBasicHttpCache {
         final HttpResponse response = impl.cacheAndReturnResponse(
                 host, origRequest, origResponse, new Date(), new Date());
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         IOUtils.copyAndClose(entity.getContent(), new ByteArrayOutputStream());
     }
 

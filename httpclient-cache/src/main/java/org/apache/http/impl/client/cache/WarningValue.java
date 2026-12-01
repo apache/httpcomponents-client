@@ -72,7 +72,7 @@ class WarningValue {
         final List<WarningValue> out = new ArrayList<WarningValue>();
         final String src = h.getValue();
         int offs = 0;
-        while(offs < src.length()) {
+        while (offs < src.length()) {
             try {
                 final WarningValue wv = new WarningValue(src, offs);
                 out.add(wv);
@@ -94,13 +94,13 @@ class WarningValue {
      * CRLF           = CR LF
      */
     protected void consumeLinearWhitespace() {
-        while(offs < src.length()) {
-            switch(src.charAt(offs)) {
+        while (offs < src.length()) {
+            switch (src.charAt(offs)) {
             case '\r':
-                if (offs+2 >= src.length()
-                    || src.charAt(offs+1) != '\n'
-                    || (src.charAt(offs+2) != ' '
-                        && src.charAt(offs+2) != '\t')) {
+                if (offs + 2 >= src.length()
+                    || src.charAt(offs + 1) != '\n'
+                    || src.charAt(offs + 2) != ' '
+                        && src.charAt(offs + 2) != '\t') {
                     return;
                 }
                 offs += 2;
@@ -120,7 +120,7 @@ class WarningValue {
      */
     private boolean isChar(final char c) {
         final int i = c;
-        return (i >= 0 && i <= 127);
+        return i >= 0 && i <= 127;
     }
 
     /*
@@ -129,7 +129,7 @@ class WarningValue {
      */
     private boolean isControl(final char c) {
         final int i = c;
-        return (i == 127 || (i >=0 && i <= 31));
+        return i == 127 || i >= 0 && i <= 31;
     }
 
     /*
@@ -139,11 +139,11 @@ class WarningValue {
      *                | "{" | "}" | SP | HT
      */
     private boolean isSeparator(final char c) {
-        return (c == '(' || c == ')' || c == '<' || c == '>'
+        return c == '(' || c == ')' || c == '<' || c == '>'
                 || c == '@' || c == ',' || c == ';' || c == ':'
                 || c == '\\' || c == '\"' || c == '/'
                 || c == '[' || c == ']' || c == '?' || c == '='
-                || c == '{' || c == '}' || c == ' ' || c == '\t');
+                || c == '{' || c == '}' || c == ' ' || c == '\t';
     }
 
     /*
@@ -153,7 +153,7 @@ class WarningValue {
         if (!isTokenChar(src.charAt(offs))) {
             parseError();
         }
-        while(offs < src.length()) {
+        while (offs < src.length()) {
             if (!isTokenChar(src.charAt(offs))) {
                 break;
             }
@@ -162,7 +162,7 @@ class WarningValue {
     }
 
     private boolean isTokenChar(final char c) {
-        return (isChar(c) && !isControl(c) && !isSeparator(c));
+        return isChar(c) && !isControl(c) && !isSeparator(c);
     }
 
     private static final String TOPLABEL = "\\p{Alpha}([\\p{Alnum}-]*\\p{Alnum})?";
@@ -215,10 +215,10 @@ class WarningValue {
         }
         offs++;
         boolean foundEnd = false;
-        while(offs < src.length() && !foundEnd) {
+        while (offs < src.length() && !foundEnd) {
             final char c = src.charAt(offs);
             if (offs + 1 < src.length() && c == '\\'
-                && isChar(src.charAt(offs+1))) {
+                && isChar(src.charAt(offs + 1))) {
                 offs += 2;    // consume quoted-pair
             } else if (c == '\"') {
                 foundEnd = true;
@@ -267,7 +267,7 @@ class WarningValue {
             parseError();
         }
         offs += m.end();
-        warnDate = DateUtils.parseDate(src.substring(curr+1,offs-1));
+        warnDate = DateUtils.parseDate(src.substring(curr + 1,offs - 1));
     }
 
     /*
@@ -278,7 +278,7 @@ class WarningValue {
         consumeWarnCode();
         consumeWarnAgent();
         consumeWarnText();
-        if (offs + 1 < src.length() && src.charAt(offs) == ' ' && src.charAt(offs+1) == '\"') {
+        if (offs + 1 < src.length() && src.charAt(offs) == ' ' && src.charAt(offs + 1) == '\"') {
             consumeCharacter(' ');
             consumeWarnDate();
         }
@@ -307,7 +307,7 @@ class WarningValue {
             || src.charAt(offs + 3) != ' ') {
             parseError();
         }
-        warnCode = Integer.parseInt(src.substring(offs,offs+3));
+        warnCode = Integer.parseInt(src.substring(offs,offs + 3));
         offs += 4;
     }
 

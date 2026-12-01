@@ -94,7 +94,7 @@ public class RetryExec implements ClientExecChain {
                 }
                 if (retryHandler.retryRequest(ex, execCount, context)) {
                     if (this.log.isInfoEnabled()) {
-                        this.log.info("I/O exception ("+ ex.getClass().getName() +
+                        this.log.info("I/O exception (" + ex.getClass().getName() +
                                 ") caught when processing request to "
                                 + route +
                                 ": "

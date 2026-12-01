@@ -26,11 +26,11 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
 
@@ -42,10 +42,10 @@ import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.HTTP;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestCacheValidityPolicy {
+class TestCacheValidityPolicy {
 
     private CacheValidityPolicy impl;
     private Date now;
@@ -54,8 +54,8 @@ public class TestCacheValidityPolicy {
     private Date tenSecondsAgo;
     private Date elevenSecondsAgo;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         impl = new CacheValidityPolicy();
         now = new Date();
         oneSecondAgo = new Date(now.getTime() - 1 * 1000L);
@@ -65,7 +65,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testApparentAgeIsMaxIntIfDateHeaderNotPresent() {
+    void testApparentAgeIsMaxIntIfDateHeaderNotPresent() {
         final Header[] headers = {
                 new BasicHeader("Server", "MockServer/1.0")
         };
@@ -74,7 +74,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testApparentAgeIsResponseReceivedTimeLessDateHeader() {
+    void testApparentAgeIsResponseReceivedTimeLessDateHeader() {
         final Header[] headers = new Header[] { new BasicHeader("Date", DateUtils
                 .formatDate(tenSecondsAgo)) };
 
@@ -83,15 +83,15 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testNegativeApparentAgeIsBroughtUpToZero() {
+    void testNegativeApparentAgeIsBroughtUpToZero() {
         final Header[] headers = new Header[] { new BasicHeader("Date", DateUtils
                 .formatDate(sixSecondsAgo)) };
-        final HttpCacheEntry entry  = HttpTestUtils.makeCacheEntry(now,tenSecondsAgo,headers);
+        final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(now,tenSecondsAgo,headers);
         assertEquals(0, impl.getApparentAgeSecs(entry));
     }
 
     @Test
-    public void testCorrectedReceivedAgeIsAgeHeaderIfLarger() {
+    void testCorrectedReceivedAgeIsAgeHeaderIfLarger() {
         final Header[] headers = new Header[] { new BasicHeader("Age", "10"), };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         impl = new CacheValidityPolicy() {
@@ -104,7 +104,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testCorrectedReceivedAgeIsApparentAgeIfLarger() {
+    void testCorrectedReceivedAgeIsApparentAgeIfLarger() {
         final Header[] headers = new Header[] { new BasicHeader("Age", "6"), };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         impl = new CacheValidityPolicy() {
@@ -117,13 +117,13 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testResponseDelayIsDifferenceBetweenResponseAndRequestTimes() {
+    void testResponseDelayIsDifferenceBetweenResponseAndRequestTimes() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(tenSecondsAgo, sixSecondsAgo);
         assertEquals(4, impl.getResponseDelaySecs(entry));
     }
 
     @Test
-    public void testCorrectedInitialAgeIsCorrectedReceivedAgePlusResponseDelay() {
+    void testCorrectedInitialAgeIsCorrectedReceivedAgePlusResponseDelay() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         impl = new CacheValidityPolicy() {
             @Override
@@ -140,13 +140,13 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testResidentTimeSecondsIsTimeSinceResponseTime() {
+    void testResidentTimeSecondsIsTimeSinceResponseTime() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(now, sixSecondsAgo);
         assertEquals(6, impl.getResidentTimeSecs(entry, now));
     }
 
     @Test
-    public void testCurrentAgeIsCorrectedInitialAgePlusResidentTime() {
+    void testCurrentAgeIsCorrectedInitialAgePlusResidentTime() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         impl = new CacheValidityPolicy() {
             @Override
@@ -162,21 +162,21 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testFreshnessLifetimeIsSMaxAgeIfPresent() {
+    void testFreshnessLifetimeIsSMaxAgeIfPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control", "s-maxage=10") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(10, impl.getFreshnessLifetimeSecs(entry));
     }
 
     @Test
-    public void testFreshnessLifetimeIsMaxAgeIfPresent() {
+    void testFreshnessLifetimeIsMaxAgeIfPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control", "max-age=10") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(10, impl.getFreshnessLifetimeSecs(entry));
     }
 
     @Test
-    public void testFreshnessLifetimeIsMostRestrictiveOfMaxAgeAndSMaxAge() {
+    void testFreshnessLifetimeIsMostRestrictiveOfMaxAgeAndSMaxAge() {
         Header[] headers = new Header[] { new BasicHeader("Cache-Control", "max-age=10"),
                 new BasicHeader("Cache-Control", "s-maxage=20") };
         HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
@@ -189,7 +189,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testFreshnessLifetimeIsMaxAgeEvenIfExpiresIsPresent() {
+    void testFreshnessLifetimeIsMaxAgeEvenIfExpiresIsPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control", "max-age=10"),
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Expires", DateUtils.formatDate(sixSecondsAgo)) };
@@ -199,7 +199,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testFreshnessLifetimeIsSMaxAgeEvenIfExpiresIsPresent() {
+    void testFreshnessLifetimeIsSMaxAgeEvenIfExpiresIsPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control", "s-maxage=10"),
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Expires", DateUtils.formatDate(sixSecondsAgo)) };
@@ -209,7 +209,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testFreshnessLifetimeIsFromExpiresHeaderIfNoMaxAge() {
+    void testFreshnessLifetimeIsFromExpiresHeaderIfNoMaxAge() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Expires", DateUtils.formatDate(sixSecondsAgo)) };
@@ -219,7 +219,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testHeuristicFreshnessLifetime() {
+    void testHeuristicFreshnessLifetime() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(oneSecondAgo)),
                 new BasicHeader("Last-Modified", DateUtils.formatDate(elevenSecondsAgo))
@@ -229,14 +229,14 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testHeuristicFreshnessLifetimeDefaultsProperly() {
+    void testHeuristicFreshnessLifetimeDefaultsProperly() {
         final long defaultFreshness = 10;
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         assertEquals(defaultFreshness, impl.getHeuristicFreshnessLifetimeSecs(entry, 0.1f, defaultFreshness));
     }
 
     @Test
-    public void testHeuristicFreshnessLifetimeIsNonNegative() {
+    void testHeuristicFreshnessLifetimeIsNonNegative() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(elevenSecondsAgo)),
                 new BasicHeader("Last-Modified", DateUtils.formatDate(oneSecondAgo))
@@ -247,7 +247,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testResponseIsFreshIfFreshnessLifetimeExceedsCurrentAge() {
+    void testResponseIsFreshIfFreshnessLifetimeExceedsCurrentAge() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         impl = new CacheValidityPolicy() {
             @Override
@@ -266,7 +266,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testResponseIsNotFreshIfFreshnessLifetimeEqualsCurrentAge() {
+    void testResponseIsNotFreshIfFreshnessLifetimeEqualsCurrentAge() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         impl = new CacheValidityPolicy() {
             @Override
@@ -285,7 +285,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testResponseIsNotFreshIfCurrentAgeExceedsFreshnessLifetime() {
+    void testResponseIsNotFreshIfCurrentAgeExceedsFreshnessLifetime() {
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry();
         impl = new CacheValidityPolicy() {
             @Override
@@ -304,7 +304,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testCacheEntryIsRevalidatableIfHeadersIncludeETag() {
+    void testCacheEntryIsRevalidatableIfHeadersIncludeETag() {
         final Header[] headers = {
                 new BasicHeader("Expires", DateUtils.formatDate(new Date())),
                 new BasicHeader("ETag", "somevalue")};
@@ -313,7 +313,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testCacheEntryIsRevalidatableIfHeadersIncludeLastModifiedDate() {
+    void testCacheEntryIsRevalidatableIfHeadersIncludeLastModifiedDate() {
         final Header[] headers = {
                 new BasicHeader("Expires", DateUtils.formatDate(new Date())),
                 new BasicHeader("Last-Modified", DateUtils.formatDate(new Date())) };
@@ -322,8 +322,8 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testCacheEntryIsNotRevalidatableIfNoAppropriateHeaders() {
-        final Header[] headers =  {
+    void testCacheEntryIsNotRevalidatableIfNoAppropriateHeaders() {
+        final Header[] headers = {
                 new BasicHeader("Expires", DateUtils.formatDate(new Date())),
                 new BasicHeader("Cache-Control", "public") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
@@ -331,7 +331,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMissingContentLengthDoesntInvalidateEntry() {
+    void testMissingContentLengthDoesntInvalidateEntry() {
         final int contentLength = 128;
         final Header[] headers = {}; // no Content-Length header
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers, HttpTestUtils.getRandomBytes(contentLength));
@@ -339,7 +339,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testCorrectContentLengthDoesntInvalidateEntry() {
+    void testCorrectContentLengthDoesntInvalidateEntry() {
         final int contentLength = 128;
         final Header[] headers = { new BasicHeader(HTTP.CONTENT_LEN, Integer.toString(contentLength)) };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers, HttpTestUtils.getRandomBytes(contentLength));
@@ -347,15 +347,15 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testWrongContentLengthInvalidatesEntry() {
+    void testWrongContentLengthInvalidatesEntry() {
         final int contentLength = 128;
-        final Header[] headers = {new BasicHeader(HTTP.CONTENT_LEN, Integer.toString(contentLength+1))};
+        final Header[] headers = {new BasicHeader(HTTP.CONTENT_LEN, Integer.toString(contentLength + 1))};
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers, HttpTestUtils.getRandomBytes(contentLength));
         assertFalse(impl.contentLengthHeaderMatchesActualLength(entry));
     }
 
     @Test
-    public void testNullResourceInvalidatesEntry() {
+    void testNullResourceInvalidatesEntry() {
         final int contentLength = 128;
         final Header[] headers = {new BasicHeader(HTTP.CONTENT_LEN, Integer.toString(contentLength))};
         final HttpCacheEntry entry = HttpTestUtils.makeHeadCacheEntry(headers);
@@ -363,70 +363,70 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMalformedContentLengthReturnsNegativeOne() {
+    void testMalformedContentLengthReturnsNegativeOne() {
         final Header[] headers = new Header[] { new BasicHeader("Content-Length", "asdf") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(-1, impl.getContentLengthValue(entry));
     }
 
     @Test
-    public void testNegativeAgeHeaderValueReturnsMaxAge() {
+    void testNegativeAgeHeaderValueReturnsMaxAge() {
         final Header[] headers = new Header[] { new BasicHeader("Age", "-100") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(CacheValidityPolicy.MAX_AGE, impl.getAgeValue(entry));
     }
 
     @Test
-    public void testMalformedAgeHeaderValueReturnsMaxAge() {
+    void testMalformedAgeHeaderValueReturnsMaxAge() {
         final Header[] headers = new Header[] { new BasicHeader("Age", "asdf") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(CacheValidityPolicy.MAX_AGE, impl.getAgeValue(entry));
     }
 
     @Test
-    public void testMalformedCacheControlMaxAgeHeaderReturnsZero() {
+    void testMalformedCacheControlMaxAgeHeaderReturnsZero() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control", "max-age=asdf") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertEquals(0, impl.getMaxAge(entry));
     }
 
     @Test
-    public void testMalformedExpirationDateReturnsNull() {
+    void testMalformedExpirationDateReturnsNull() {
         final Header[] headers = new Header[] { new BasicHeader("Expires", "asdf") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertNull(impl.getExpirationDate(entry));
     }
 
     @Test
-    public void testMustRevalidateIsFalseIfDirectiveNotPresent() {
+    void testMustRevalidateIsFalseIfDirectiveNotPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control","public") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertFalse(impl.mustRevalidate(entry));
     }
 
     @Test
-    public void testMustRevalidateIsTrueWhenDirectiveIsPresent() {
+    void testMustRevalidateIsTrueWhenDirectiveIsPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control","public, must-revalidate") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertTrue(impl.mustRevalidate(entry));
     }
 
     @Test
-    public void testProxyRevalidateIsFalseIfDirectiveNotPresent() {
+    void testProxyRevalidateIsFalseIfDirectiveNotPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control","public") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertFalse(impl.proxyRevalidate(entry));
     }
 
     @Test
-    public void testProxyRevalidateIsTrueWhenDirectiveIsPresent() {
+    void testProxyRevalidateIsTrueWhenDirectiveIsPresent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-Control","public, proxy-revalidate") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
         assertTrue(impl.proxyRevalidate(entry));
     }
 
     @Test
-    public void testMayReturnStaleIfErrorInResponseIsTrueWithinStaleness(){
+    void testMayReturnStaleIfErrorInResponseIsTrueWithinStaleness() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5, stale-if-error=15")
@@ -437,7 +437,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayReturnStaleIfErrorInRequestIsTrueWithinStaleness(){
+    void testMayReturnStaleIfErrorInRequestIsTrueWithinStaleness() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5")
@@ -449,7 +449,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayNotReturnStaleIfErrorInResponseAndAfterResponseWindow(){
+    void testMayNotReturnStaleIfErrorInResponseAndAfterResponseWindow() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5, stale-if-error=1")
@@ -460,7 +460,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayNotReturnStaleIfErrorInResponseAndAfterRequestWindow(){
+    void testMayNotReturnStaleIfErrorInResponseAndAfterRequestWindow() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5")
@@ -472,7 +472,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayReturnStaleWhileRevalidatingIsFalseWhenDirectiveIsAbsent() {
+    void testMayReturnStaleWhileRevalidatingIsFalseWhenDirectiveIsAbsent() {
         final Header[] headers = new Header[] { new BasicHeader("Cache-control", "public") };
         final HttpCacheEntry entry = HttpTestUtils.makeCacheEntry(headers);
 
@@ -480,7 +480,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayReturnStaleWhileRevalidatingIsTrueWhenWithinStaleness() {
+    void testMayReturnStaleWhileRevalidatingIsTrueWhenWithinStaleness() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5, stale-while-revalidate=15")
@@ -491,7 +491,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayReturnStaleWhileRevalidatingIsFalseWhenPastStaleness() {
+    void testMayReturnStaleWhileRevalidatingIsFalseWhenPastStaleness() {
         final Date twentyFiveSecondsAgo = new Date(now.getTime() - 25 * 1000L);
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(twentyFiveSecondsAgo)),
@@ -503,7 +503,7 @@ public class TestCacheValidityPolicy {
     }
 
     @Test
-    public void testMayReturnStaleWhileRevalidatingIsFalseWhenDirectiveEmpty() {
+    void testMayReturnStaleWhileRevalidatingIsFalseWhenDirectiveEmpty() {
         final Header[] headers = new Header[] {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5, stale-while-revalidate=")

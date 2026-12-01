@@ -47,16 +47,16 @@ import org.apache.http.message.BasicHeader;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * This class tests cookie matching when using Virtual Host.
  */
-public class TestCookieVirtualHost extends LocalServerTestBase {
+class TestCookieVirtualHost extends LocalServerTestBase {
 
     @Test
-    public void testCookieMatchingWithVirtualHosts() throws Exception {
+    void testCookieMatchingWithVirtualHosts() throws Exception {
         this.serverBootstrap.registerHandler("*", new HttpRequestHandler() {
             @Override
             public void handle(
@@ -68,7 +68,7 @@ public class TestCookieVirtualHost extends LocalServerTestBase {
                 switch (n) {
                 case 1:
                     // Assert Host is forwarded from URI
-                    Assert.assertEquals("app.mydomain.fr", request
+                    Assertions.assertEquals("app.mydomain.fr", request
                             .getFirstHeader("Host").getValue());
 
                     response.setStatusLine(HttpVersion.HTTP_1_1,
@@ -81,26 +81,26 @@ public class TestCookieVirtualHost extends LocalServerTestBase {
 
                 case 2:
                     // Assert Host is still forwarded from URI
-                    Assert.assertEquals("app.mydomain.fr", request
+                    Assertions.assertEquals("app.mydomain.fr", request
                             .getFirstHeader("Host").getValue());
 
                     // We should get our cookie back.
-                    Assert.assertNotNull("We must get a cookie header",
-                            request.getFirstHeader("Cookie"));
+                    Assertions.assertNotNull(request.getFirstHeader("Cookie"),
+                            "We must get a cookie header");
                     response.setStatusLine(HttpVersion.HTTP_1_1,
                             HttpStatus.SC_OK);
                     break;
 
                 case 3:
                     // Assert Host is forwarded from URI
-                    Assert.assertEquals("app.mydomain.fr", request
+                    Assertions.assertEquals("app.mydomain.fr", request
                             .getFirstHeader("Host").getValue());
 
                     response.setStatusLine(HttpVersion.HTTP_1_1,
                             HttpStatus.SC_OK);
                     break;
                 default:
-                    Assert.fail("Unexpected value: " + n);
+                    Assertions.fail("Unexpected value: " + n);
                     break;
                 }
             }
@@ -126,9 +126,9 @@ public class TestCookieVirtualHost extends LocalServerTestBase {
 
         // We should have one cookie set on domain.
         final List<Cookie> cookies = cookieStore.getCookies();
-        Assert.assertNotNull(cookies);
-        Assert.assertEquals(1, cookies.size());
-        Assert.assertEquals("name1", cookies.get(0).getName());
+        Assertions.assertNotNull(cookies);
+        Assertions.assertEquals(1, cookies.size());
+        Assertions.assertEquals("name1", cookies.get(0).getName());
 
         // Second request : send the cookie back.
         uri = new URI("http://app.mydomain.fr");

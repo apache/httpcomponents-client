@@ -27,25 +27,24 @@
 
 package org.apache.http.conn.util;
 
-import org.hamcrest.CoreMatchers;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for DnsUtils.
  */
-public class TesDnsUtils {
+class TesDnsUtils {
 
     @Test
-    public void testNormalize() {
-        Assert.assertThat(DnsUtils.normalize(null), CoreMatchers.equalTo(null));
-        Assert.assertThat(DnsUtils.normalize(""), CoreMatchers.equalTo(""));
-        Assert.assertThat(DnsUtils.normalize("blah"), CoreMatchers.equalTo("blah"));
-        Assert.assertThat(DnsUtils.normalize("BLAH"), CoreMatchers.equalTo("blah"));
-        Assert.assertThat(DnsUtils.normalize("blAh"), CoreMatchers.equalTo("blah"));
-        Assert.assertThat(DnsUtils.normalize("blaH"), CoreMatchers.equalTo("blah"));
-        Assert.assertThat(DnsUtils.normalize("blaH"), CoreMatchers.equalTo("blah"));
-        Assert.assertThat(DnsUtils.normalize("hac\u212A!!!"), CoreMatchers.equalTo("hac\u212A!!!"));
+    void testNormalize() {
+        Assertions.assertNull(DnsUtils.normalize(null));
+        Assertions.assertEquals("", DnsUtils.normalize(""));
+        Assertions.assertEquals("blah", DnsUtils.normalize("blah"));
+        Assertions.assertEquals("blah", DnsUtils.normalize("BLAH"));
+        Assertions.assertEquals("blah", DnsUtils.normalize("blAh"));
+        Assertions.assertEquals("blah", DnsUtils.normalize("blaH"));
+        Assertions.assertEquals("blah", DnsUtils.normalize("blaH"));
+        Assertions.assertEquals("hac\u212A!!!", DnsUtils.normalize("hac\u212A!!!"));
     }
 
 }

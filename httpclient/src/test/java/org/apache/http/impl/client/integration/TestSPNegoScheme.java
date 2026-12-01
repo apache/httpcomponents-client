@@ -57,15 +57,15 @@ import org.ietf.jgss.GSSCredential;
 import org.ietf.jgss.GSSManager;
 import org.ietf.jgss.GSSName;
 import org.ietf.jgss.Oid;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
 /**
  * Tests for {@link SPNegoScheme}.
  */
-public class TestSPNegoScheme extends LocalServerTestBase {
+class TestSPNegoScheme extends LocalServerTestBase {
 
     /**
      * This service will continue to ask for authentication.
@@ -150,7 +150,7 @@ public class TestSPNegoScheme extends LocalServerTestBase {
      * the server still keep asking for a valid ticket.
      */
     @Test
-    public void testDontTryToAuthenticateEndlessly() throws Exception {
+    void testDontTryToAuthenticateEndlessly() throws Exception {
         this.serverBootstrap.registerHandler("*", new PleaseNegotiateService());
         final HttpHost target = start();
 
@@ -172,7 +172,7 @@ public class TestSPNegoScheme extends LocalServerTestBase {
         final HttpResponse response = this.httpclient.execute(target, httpget);
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
     }
 
     /**
@@ -180,7 +180,7 @@ public class TestSPNegoScheme extends LocalServerTestBase {
      * if no token is generated. Client should be able to deal with this response.
      */
     @Test
-    public void testNoTokenGeneratedError() throws Exception {
+    void testNoTokenGeneratedError() throws Exception {
         this.serverBootstrap.registerHandler("*", new PleaseNegotiateService());
         final HttpHost target = start();
 
@@ -203,7 +203,7 @@ public class TestSPNegoScheme extends LocalServerTestBase {
         final HttpResponse response = this.httpclient.execute(target, httpget);
         EntityUtils.consume(response.getEntity());
 
-        Assert.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusLine().getStatusCode());
     }
 
 }

@@ -78,8 +78,8 @@ public class BasicCredentialsProvider implements CredentialsProvider {
         if (creds == null) {
             // Nope.
             // Do a full scan
-            int bestMatchFactor  = -1;
-            AuthScope bestMatch  = null;
+            int bestMatchFactor = -1;
+            AuthScope bestMatch = null;
             for (final AuthScope current: map.keySet()) {
                 final int factor = authscope.match(current);
                 if (factor > bestMatchFactor) {

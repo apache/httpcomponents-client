@@ -29,33 +29,33 @@ package org.apache.http.conn;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestEofSensorInputStream {
+class TestEofSensorInputStream {
 
     private InputStream inStream;
     private EofSensorWatcher eofwatcher;
     private EofSensorInputStream eofstream;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         inStream = Mockito.mock(InputStream.class);
         eofwatcher = Mockito.mock(EofSensorWatcher.class);
         eofstream = new EofSensorInputStream(inStream, eofwatcher);
     }
 
     @Test
-    public void testClose() throws Exception {
+    void testClose() throws Exception {
         Mockito.when(eofwatcher.streamClosed(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
 
         eofstream.close();
 
-        Assert.assertTrue(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertTrue(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(inStream, Mockito.times(1)).close();
         Mockito.verify(eofwatcher).streamClosed(inStream);
@@ -64,28 +64,28 @@ public class TestEofSensorInputStream {
     }
 
     @Test
-    public void testCloseIOError() throws Exception {
+    void testCloseIOError() throws Exception {
         Mockito.when(eofwatcher.streamClosed(Mockito.<InputStream>any())).thenThrow(new IOException());
 
         try {
             eofstream.close();
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
-        Assert.assertTrue(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertTrue(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher).streamClosed(inStream);
     }
 
     @Test
-    public void testReleaseConnection() throws Exception {
+    void testReleaseConnection() throws Exception {
         Mockito.when(eofwatcher.streamClosed(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
 
         eofstream.releaseConnection();
 
-        Assert.assertTrue(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertTrue(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(inStream, Mockito.times(1)).close();
         Mockito.verify(eofwatcher).streamClosed(inStream);
@@ -94,13 +94,13 @@ public class TestEofSensorInputStream {
     }
 
     @Test
-    public void testAbortConnection() throws Exception {
+    void testAbortConnection() throws Exception {
         Mockito.when(eofwatcher.streamAbort(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
 
         eofstream.abortConnection();
 
-        Assert.assertTrue(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertTrue(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(inStream, Mockito.times(1)).close();
         Mockito.verify(eofwatcher).streamAbort(inStream);
@@ -109,87 +109,87 @@ public class TestEofSensorInputStream {
     }
 
     @Test
-    public void testAbortConnectionIOError() throws Exception {
+    void testAbortConnectionIOError() throws Exception {
         Mockito.when(eofwatcher.streamAbort(Mockito.<InputStream>any())).thenThrow(new IOException());
 
         try {
             eofstream.abortConnection();
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
-        Assert.assertTrue(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertTrue(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher).streamAbort(inStream);
     }
 
     @Test
-    public void testRead() throws Exception {
+    void testRead() throws Exception {
         Mockito.when(eofwatcher.eofDetected(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
         Mockito.when(inStream.read()).thenReturn(0, -1);
 
-        Assert.assertEquals(0, eofstream.read());
+        Assertions.assertEquals(0, eofstream.read());
 
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNotNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNotNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher, Mockito.never()).eofDetected(inStream);
 
-        Assert.assertEquals(-1, eofstream.read());
+        Assertions.assertEquals(-1, eofstream.read());
 
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(inStream, Mockito.times(1)).close();
         Mockito.verify(eofwatcher).eofDetected(inStream);
 
-        Assert.assertEquals(-1, eofstream.read());
+        Assertions.assertEquals(-1, eofstream.read());
     }
 
     @Test
-    public void testReadIOError() throws Exception {
+    void testReadIOError() throws Exception {
         Mockito.when(eofwatcher.eofDetected(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
         Mockito.when(inStream.read()).thenThrow(new IOException());
 
         try {
             eofstream.read();
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher).streamAbort(inStream);
     }
 
     @Test
-    public void testReadByteArray() throws Exception {
+    void testReadByteArray() throws Exception {
         Mockito.when(eofwatcher.eofDetected(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
         Mockito.when(inStream.read(Mockito.<byte []>any(), Mockito.anyInt(), Mockito.anyInt()))
             .thenReturn(1, -1);
 
         final byte[] tmp = new byte[1];
 
-        Assert.assertEquals(1, eofstream.read(tmp));
+        Assertions.assertEquals(1, eofstream.read(tmp));
 
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNotNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNotNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher, Mockito.never()).eofDetected(inStream);
 
-        Assert.assertEquals(-1, eofstream.read(tmp));
+        Assertions.assertEquals(-1, eofstream.read(tmp));
 
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(inStream, Mockito.times(1)).close();
         Mockito.verify(eofwatcher).eofDetected(inStream);
 
-        Assert.assertEquals(-1, eofstream.read(tmp));
+        Assertions.assertEquals(-1, eofstream.read(tmp));
     }
 
     @Test
-    public void testReadByteArrayIOError() throws Exception {
+    void testReadByteArrayIOError() throws Exception {
         Mockito.when(eofwatcher.eofDetected(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
         Mockito.when(inStream.read(Mockito.<byte []>any(), Mockito.anyInt(), Mockito.anyInt()))
             .thenThrow(new IOException());
@@ -197,31 +197,31 @@ public class TestEofSensorInputStream {
         final byte[] tmp = new byte[1];
         try {
             eofstream.read(tmp);
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
-        Assert.assertFalse(eofstream.isSelfClosed());
-        Assert.assertNull(eofstream.getWrappedStream());
+        Assertions.assertFalse(eofstream.isSelfClosed());
+        Assertions.assertNull(eofstream.getWrappedStream());
 
         Mockito.verify(eofwatcher).streamAbort(inStream);
     }
 
     @Test
-    public void testReadAfterAbort() throws Exception {
+    void testReadAfterAbort() throws Exception {
         Mockito.when(eofwatcher.streamAbort(Mockito.<InputStream>any())).thenReturn(Boolean.TRUE);
 
         eofstream.abortConnection();
 
         try {
             eofstream.read();
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
         final byte[] tmp = new byte[1];
         try {
             eofstream.read(tmp);
-            Assert.fail("IOException expected");
-        } catch (final IOException ex) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
     }
 

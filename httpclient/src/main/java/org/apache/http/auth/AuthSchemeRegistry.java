@@ -53,7 +53,7 @@ import org.apache.http.util.Args;
 @Deprecated
 public final class AuthSchemeRegistry implements Lookup<AuthSchemeProvider> {
 
-    private final ConcurrentHashMap<String,AuthSchemeFactory> registeredSchemes;
+    private final Map<String,AuthSchemeFactory> registeredSchemes;
 
     public AuthSchemeRegistry() {
         super();

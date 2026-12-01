@@ -32,42 +32,41 @@ import org.apache.http.auth.NTCredentials;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.osgi.services.ProxyConfiguration;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Hashtable;
 
 import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-public class OSGiCredentialsProviderTest {
+class OSGiCredentialsProviderTest {
 
     private static final String HOST = "proxy.example.org";
 
     private static final int PORT = 8080;
 
     @Test
-    public void basicAuthentication() {
+    void basicAuthentication() {
         final CredentialsProvider provider = credentialsProvider(proxy("user", "secret"));
         final Credentials credentials = provider.getCredentials(new AuthScope(HOST, PORT, null, "BASIC"));
-        assertThat(credentials, instanceOf(UsernamePasswordCredentials.class));
+        assertInstanceOf(UsernamePasswordCredentials.class, credentials);
         assertCredentials((UsernamePasswordCredentials) credentials, "user", "secret");
     }
 
     @Test
-    public void ntlmAuthenticationWithoutDomain() {
+    void ntlmAuthenticationWithoutDomain() {
         final CredentialsProvider provider = credentialsProvider(proxy("user", "secret"));
         final Credentials credentials = provider.getCredentials(new AuthScope(HOST, PORT, null, "NTLM"));
-        assertThat(credentials, instanceOf(NTCredentials.class));
+        assertInstanceOf(NTCredentials.class, credentials);
         assertCredentials((NTCredentials) credentials, "user", "secret", null);
     }
 
     @Test
-    public void ntlmAuthenticationWithDomain() {
+    void ntlmAuthenticationWithDomain() {
         final CredentialsProvider provider = credentialsProvider(proxy("DOMAIN\\user", "secret"));
         final Credentials credentials = provider.getCredentials(new AuthScope(HOST, PORT, null, "NTLM"));
-        assertThat(credentials, instanceOf(NTCredentials.class));
+        assertInstanceOf(NTCredentials.class, credentials);
         assertCredentials((NTCredentials) credentials, "user", "secret", "DOMAIN");
     }
 
@@ -76,14 +75,14 @@ public class OSGiCredentialsProviderTest {
     }
 
     private void assertCredentials(final UsernamePasswordCredentials credentials, final String user, final String password) {
-        assertThat("Username mismatch", credentials.getUserName(), equalTo(user));
-        assertThat("Password mismatch", credentials.getPassword(), equalTo(password));
+        assertEquals(user, credentials.getUserName(), "Username mismatch");
+        assertEquals(password, credentials.getPassword(), "Password mismatch");
     }
 
     private void assertCredentials(final NTCredentials credentials, final String user, final String password, final String domain) {
-        assertThat("Username mismatch", credentials.getUserName(), equalTo(user));
-        assertThat("Password mismatch", credentials.getPassword(), equalTo(password));
-        assertThat("Domain mismatch", credentials.getDomain(), equalTo(domain));
+        assertEquals(user, credentials.getUserName(), "Username mismatch");
+        assertEquals(password, credentials.getPassword(), "Password mismatch");
+        assertEquals(domain, credentials.getDomain(), "Domain mismatch");
     }
 
     private ProxyConfiguration proxy(final String username, final String password) {

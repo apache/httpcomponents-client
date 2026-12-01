@@ -107,10 +107,10 @@ public class MinimalClientExec implements ClientExecChain {
                 new RequestClientConnControl(),
                 new RequestUserAgent(VersionInfo.getUserAgent(
                         "Apache-HttpClient", "org.apache.http.client", getClass())));
-        this.requestExecutor    = requestExecutor;
-        this.connManager        = connManager;
-        this.reuseStrategy      = reuseStrategy;
-        this.keepAliveStrategy  = keepAliveStrategy;
+        this.requestExecutor = requestExecutor;
+        this.connManager = connManager;
+        this.reuseStrategy = reuseStrategy;
+        this.keepAliveStrategy = keepAliveStrategy;
     }
 
     static void rewriteRequestURI(
@@ -160,10 +160,10 @@ public class MinimalClientExec implements ClientExecChain {
         try {
             final int timeout = config.getConnectionRequestTimeout();
             managedConn = connRequest.get(timeout > 0 ? timeout : 0, TimeUnit.MILLISECONDS);
-        } catch(final InterruptedException interrupted) {
+        } catch (final InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new RequestAbortedException("Request aborted", interrupted);
-        } catch(final ExecutionException ex) {
+        } catch (final ExecutionException ex) {
             Throwable cause = ex.getCause();
             if (cause == null) {
                 cause = ex;

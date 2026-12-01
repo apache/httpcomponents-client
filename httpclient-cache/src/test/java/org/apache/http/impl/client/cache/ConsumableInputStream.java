@@ -49,7 +49,7 @@ public class ConsumableInputStream extends InputStream {
         closed = true;
         try {
             buf.close();
-        } catch (final IOException e) {
+        } catch (final IOException ignore) {
         }
     }
 

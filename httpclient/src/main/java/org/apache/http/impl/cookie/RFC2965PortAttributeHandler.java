@@ -68,7 +68,7 @@ public class RFC2965PortAttributeHandler implements CommonCookieAttributeHandler
         final int[] ports = new int[st.countTokens()];
         try {
             int i = 0;
-            while(st.hasMoreTokens()) {
+            while (st.hasMoreTokens()) {
                 ports[i] = Integer.parseInt(st.nextToken().trim());
                 if (ports[i] < 0) {
                   throw new MalformedCookieException ("Invalid Port attribute.");

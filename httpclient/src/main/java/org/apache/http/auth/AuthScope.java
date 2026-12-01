@@ -107,7 +107,7 @@ public class AuthScope {
             final int port,
             final String realm,
             final String schemeName) {
-        this.host = host == null ? ANY_HOST: host.toLowerCase(Locale.ROOT);
+        this.host = host == null ? ANY_HOST : host.toLowerCase(Locale.ROOT);
         this.port = port < 0 ? ANY_PORT : port;
         this.realm = realm == null ? ANY_REALM : realm;
         this.scheme = schemeName == null ? ANY_SCHEME : schemeName.toUpperCase(Locale.ROOT);

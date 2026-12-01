@@ -31,39 +31,39 @@ import java.net.InetAddress;
 import java.util.Arrays;
 
 import org.apache.http.HttpHost;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestRequestConfig {
+class TestRequestConfig {
 
     @Test
-    public void testBasics() {
+    void testBasics() {
         final RequestConfig config = RequestConfig.custom().build();
         config.toString();
     }
 
     @Test
-    public void testDefaults() {
+    void testDefaults() {
         final RequestConfig config = RequestConfig.DEFAULT;
-        Assert.assertEquals(-1, config.getSocketTimeout());
-        Assert.assertEquals(-1, config.getConnectTimeout());
-        Assert.assertEquals(-1, config.getConnectionRequestTimeout());
-        Assert.assertEquals(false, config.isExpectContinueEnabled());
-        Assert.assertEquals(true, config.isAuthenticationEnabled());
-        Assert.assertEquals(true, config.isRedirectsEnabled());
-        Assert.assertEquals(true, config.isRelativeRedirectsAllowed());
-        Assert.assertEquals(false, config.isCircularRedirectsAllowed());
-        Assert.assertEquals(50, config.getMaxRedirects());
-        Assert.assertEquals(null, config.getCookieSpec());
-        Assert.assertEquals(null, config.getLocalAddress());
-        Assert.assertEquals(null, config.getProxy());
-        Assert.assertEquals(null, config.getTargetPreferredAuthSchemes());
-        Assert.assertEquals(null, config.getProxyPreferredAuthSchemes());
-        Assert.assertEquals(true, config.isContentCompressionEnabled());
+        Assertions.assertEquals(-1, config.getSocketTimeout());
+        Assertions.assertEquals(-1, config.getConnectTimeout());
+        Assertions.assertEquals(-1, config.getConnectionRequestTimeout());
+        Assertions.assertEquals(false, config.isExpectContinueEnabled());
+        Assertions.assertEquals(true, config.isAuthenticationEnabled());
+        Assertions.assertEquals(true, config.isRedirectsEnabled());
+        Assertions.assertEquals(true, config.isRelativeRedirectsAllowed());
+        Assertions.assertEquals(false, config.isCircularRedirectsAllowed());
+        Assertions.assertEquals(50, config.getMaxRedirects());
+        Assertions.assertEquals(null, config.getCookieSpec());
+        Assertions.assertEquals(null, config.getLocalAddress());
+        Assertions.assertEquals(null, config.getProxy());
+        Assertions.assertEquals(null, config.getTargetPreferredAuthSchemes());
+        Assertions.assertEquals(null, config.getProxyPreferredAuthSchemes());
+        Assertions.assertEquals(true, config.isContentCompressionEnabled());
     }
 
     @Test
-    public void testBuildAndCopy() throws Exception {
+    void testBuildAndCopy() throws Exception {
         final RequestConfig config0 = RequestConfig.custom()
                 .setSocketTimeout(22)
                 .setConnectTimeout(33)
@@ -83,22 +83,22 @@ public class TestRequestConfig {
                 .setNormalizeUri(false)
                 .build();
         final RequestConfig config = RequestConfig.copy(config0).build();
-        Assert.assertEquals(22, config.getSocketTimeout());
-        Assert.assertEquals(33, config.getConnectTimeout());
-        Assert.assertEquals(44, config.getConnectionRequestTimeout());
-        Assert.assertEquals(true, config.isExpectContinueEnabled());
-        Assert.assertEquals(false, config.isAuthenticationEnabled());
-        Assert.assertEquals(false, config.isRedirectsEnabled());
-        Assert.assertEquals(false, config.isRelativeRedirectsAllowed());
-        Assert.assertEquals(true, config.isCircularRedirectsAllowed());
-        Assert.assertEquals(100, config.getMaxRedirects());
-        Assert.assertEquals(CookieSpecs.STANDARD, config.getCookieSpec());
-        Assert.assertEquals(InetAddress.getLocalHost(), config.getLocalAddress());
-        Assert.assertEquals(new HttpHost("someproxy"), config.getProxy());
-        Assert.assertEquals(Arrays.asList(AuthSchemes.NTLM), config.getTargetPreferredAuthSchemes());
-        Assert.assertEquals(Arrays.asList(AuthSchemes.DIGEST), config.getProxyPreferredAuthSchemes());
-        Assert.assertEquals(false, config.isContentCompressionEnabled());
-        Assert.assertEquals(false, config.isNormalizeUri());
+        Assertions.assertEquals(22, config.getSocketTimeout());
+        Assertions.assertEquals(33, config.getConnectTimeout());
+        Assertions.assertEquals(44, config.getConnectionRequestTimeout());
+        Assertions.assertEquals(true, config.isExpectContinueEnabled());
+        Assertions.assertEquals(false, config.isAuthenticationEnabled());
+        Assertions.assertEquals(false, config.isRedirectsEnabled());
+        Assertions.assertEquals(false, config.isRelativeRedirectsAllowed());
+        Assertions.assertEquals(true, config.isCircularRedirectsAllowed());
+        Assertions.assertEquals(100, config.getMaxRedirects());
+        Assertions.assertEquals(CookieSpecs.STANDARD, config.getCookieSpec());
+        Assertions.assertEquals(InetAddress.getLocalHost(), config.getLocalAddress());
+        Assertions.assertEquals(new HttpHost("someproxy"), config.getProxy());
+        Assertions.assertEquals(Arrays.asList(AuthSchemes.NTLM), config.getTargetPreferredAuthSchemes());
+        Assertions.assertEquals(Arrays.asList(AuthSchemes.DIGEST), config.getProxyPreferredAuthSchemes());
+        Assertions.assertEquals(false, config.isContentCompressionEnabled());
+        Assertions.assertEquals(false, config.isNormalizeUri());
     }
 
 }

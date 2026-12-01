@@ -125,14 +125,14 @@ public class URIBuilder {
         return charset;
     }
 
-    private List <NameValuePair> parseQuery(final String query, final Charset charset) {
+    private List<NameValuePair> parseQuery(final String query, final Charset charset) {
         if (query != null && !query.isEmpty()) {
             return URLEncodedUtils.parse(query, charset);
         }
         return null;
     }
 
-    private List <String> parsePath(final String path, final Charset charset) {
+    private List<String> parsePath(final String path, final Charset charset) {
         if (path != null && !path.isEmpty()) {
             return URLEncodedUtils.parsePathSegments(path, charset);
         }
@@ -360,7 +360,7 @@ public class URIBuilder {
      *
      * @since 4.3
      */
-    public URIBuilder setParameters(final List <NameValuePair> nvps) {
+    public URIBuilder setParameters(final List<NameValuePair> nvps) {
         if (this.queryParams == null) {
             this.queryParams = new ArrayList<NameValuePair>();
         } else {
@@ -383,7 +383,7 @@ public class URIBuilder {
      *
      * @since 4.3
      */
-    public URIBuilder addParameters(final List <NameValuePair> nvps) {
+    public URIBuilder addParameters(final List<NameValuePair> nvps) {
         if (this.queryParams == null) {
             this.queryParams = new ArrayList<NameValuePair>();
         }

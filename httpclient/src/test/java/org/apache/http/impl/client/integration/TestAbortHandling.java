@@ -57,18 +57,18 @@ import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.protocol.UriHttpRequestHandlerMapper;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  *  Tests for Abort handling.
  */
 @SuppressWarnings("static-access") // test code
-public class TestAbortHandling extends LocalServerTestBase {
+class TestAbortHandling extends LocalServerTestBase {
 
     @Test
-    public void testAbortRetry_HTTPCLIENT_1120() throws Exception {
+    void testAbortRetry_HTTPCLIENT_1120() throws Exception {
         final CountDownLatch wait = new CountDownLatch(1);
 
         this.serverBootstrap.registerHandler("*", new HttpRequestHandler() {
@@ -92,10 +92,10 @@ public class TestAbortHandling extends LocalServerTestBase {
 
         final Thread t = new Thread() {
              @Override
-            public void run(){
+            public void run() {
                  try {
                     wait.await();
-                } catch (final InterruptedException e) {
+                } catch (final InterruptedException ignore) {
                 }
                  httpget.abort();
              }
@@ -106,16 +106,16 @@ public class TestAbortHandling extends LocalServerTestBase {
         final HttpClientContext context = HttpClientContext.create();
         try {
             this.httpclient.execute(target, httpget, context);
-        } catch (final IllegalStateException e) {
-        } catch (final IOException e) {
+        } catch (final IllegalStateException ignore) {
+        } catch (final IOException ignore) {
         }
 
         final HttpRequest reqWrapper = context.getRequest();
-        Assert.assertNotNull("Request should exist",reqWrapper);
+        Assertions.assertNotNull(reqWrapper,"Request should exist");
     }
 
     @Test
-    public void testAbortInAllocate() throws Exception {
+    void testAbortInAllocate() throws Exception {
         final CountDownLatch connLatch = new CountDownLatch(1);
         final CountDownLatch awaitLatch = new CountDownLatch(1);
         final ConMan conMan = new ConMan(connLatch, awaitLatch);
@@ -132,7 +132,7 @@ public class TestAbortHandling extends LocalServerTestBase {
             public void run() {
                 try {
                     httpclient.execute(httpget, context);
-                } catch(final Throwable t) {
+                } catch (final Throwable t) {
                     throwableRef.set(t);
                 } finally {
                     getLatch.countDown();
@@ -140,15 +140,15 @@ public class TestAbortHandling extends LocalServerTestBase {
             }
         }).start();
 
-        Assert.assertTrue("should have tried to get a connection", connLatch.await(1, TimeUnit.SECONDS));
+        Assertions.assertTrue(connLatch.await(1, TimeUnit.SECONDS), "should have tried to get a connection");
 
         httpget.abort();
 
-        Assert.assertTrue("should have finished get request", getLatch.await(1, TimeUnit.SECONDS));
-        Assert.assertTrue("should be instanceof IOException, was: " + throwableRef.get(),
-                throwableRef.get() instanceof IOException);
-        Assert.assertTrue("cause should be InterruptedException, was: " + throwableRef.get().getCause(),
-                throwableRef.get().getCause() instanceof InterruptedException);
+        Assertions.assertTrue(getLatch.await(1, TimeUnit.SECONDS), "should have finished get request");
+        Assertions.assertTrue(throwableRef.get() instanceof IOException,
+                "should be instanceof IOException, was: " + throwableRef.get());
+        Assertions.assertTrue(throwableRef.get().getCause() instanceof InterruptedException,
+                "cause should be InterruptedException, was: " + throwableRef.get().getCause());
     }
 
     /**
@@ -156,7 +156,7 @@ public class TestAbortHandling extends LocalServerTestBase {
      * but before a release trigger is set does still abort the request.
      */
     @Test
-    public void testAbortAfterAllocateBeforeRequest() throws Exception {
+    void testAbortAfterAllocateBeforeRequest() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicService());
 
         final CountDownLatch releaseLatch = new CountDownLatch(1);
@@ -172,7 +172,7 @@ public class TestAbortHandling extends LocalServerTestBase {
             public void run() {
                 try {
                     httpclient.execute(target, httpget, context);
-                } catch(final Throwable t) {
+                } catch (final Throwable t) {
                     throwableRef.set(t);
                 } finally {
                     getLatch.countDown();
@@ -186,9 +186,9 @@ public class TestAbortHandling extends LocalServerTestBase {
 
         releaseLatch.countDown();
 
-        Assert.assertTrue("should have finished get request", getLatch.await(1, TimeUnit.SECONDS));
-        Assert.assertTrue("should be instanceof IOException, was: " + throwableRef.get(),
-                throwableRef.get() instanceof IOException);
+        Assertions.assertTrue(getLatch.await(1, TimeUnit.SECONDS), "should have finished get request");
+        Assertions.assertTrue(throwableRef.get() instanceof IOException,
+                "should be instanceof IOException, was: " + throwableRef.get());
     }
 
     /**
@@ -196,7 +196,7 @@ public class TestAbortHandling extends LocalServerTestBase {
      * still aborts the request.
      */
     @Test
-    public void testAbortBeforeExecute() throws Exception {
+    void testAbortBeforeExecute() throws Exception {
         this.serverBootstrap.registerHandler("*", new BasicService());
 
         final AtomicReference<Throwable> throwableRef = new AtomicReference<Throwable>();
@@ -212,14 +212,14 @@ public class TestAbortHandling extends LocalServerTestBase {
             public void run() {
                 try {
                     try {
-                        if(!startLatch.await(1, TimeUnit.SECONDS)) {
+                        if (!startLatch.await(1, TimeUnit.SECONDS)) {
                             throw new RuntimeException("Took too long to start!");
                         }
-                    } catch(final InterruptedException interrupted) {
+                    } catch (final InterruptedException interrupted) {
                         throw new RuntimeException("Never started!", interrupted);
                     }
                     httpclient.execute(target, httpget, context);
-                } catch(final Throwable t) {
+                } catch (final Throwable t) {
                     throwableRef.set(t);
                 } finally {
                     getLatch.countDown();
@@ -230,9 +230,9 @@ public class TestAbortHandling extends LocalServerTestBase {
         httpget.abort();
         startLatch.countDown();
 
-        Assert.assertTrue("should have finished get request", getLatch.await(1, TimeUnit.SECONDS));
-        Assert.assertTrue("should be instanceof IOException, was: " + throwableRef.get(),
-                throwableRef.get() instanceof IOException);
+        Assertions.assertTrue(getLatch.await(1, TimeUnit.SECONDS), "should have finished get request");
+        Assertions.assertTrue(throwableRef.get() instanceof IOException,
+                "should be instanceof IOException, was: " + throwableRef.get());
     }
 
     /**
@@ -241,7 +241,7 @@ public class TestAbortHandling extends LocalServerTestBase {
      * host's route, not while doing the subsequent request).
      */
     @Test
-    public void testAbortAfterRedirectedRoute() throws Exception {
+    void testAbortAfterRedirectedRoute() throws Exception {
         final UriHttpRequestHandlerMapper reqistry = new UriHttpRequestHandlerMapper();
         this.serverBootstrap.setHandlerMapper(reqistry);
 
@@ -263,7 +263,7 @@ public class TestAbortHandling extends LocalServerTestBase {
                 try {
                     final HttpHost host = new HttpHost("127.0.0.1", target.getPort());
                     httpclient.execute(host, httpget, context);
-                } catch(final Throwable t) {
+                } catch (final Throwable t) {
                     throwableRef.set(t);
                 } finally {
                     getLatch.countDown();
@@ -271,15 +271,15 @@ public class TestAbortHandling extends LocalServerTestBase {
             }
         }).start();
 
-        Assert.assertTrue("should have tried to get a connection", connLatch.await(1, TimeUnit.SECONDS));
+        Assertions.assertTrue(connLatch.await(1, TimeUnit.SECONDS), "should have tried to get a connection");
 
         httpget.abort();
 
-        Assert.assertTrue("should have finished get request", getLatch.await(1, TimeUnit.SECONDS));
-        Assert.assertTrue("should be instanceof IOException, was: " + throwableRef.get(),
-                throwableRef.get() instanceof IOException);
-        Assert.assertTrue("cause should be InterruptedException, was: " + throwableRef.get().getCause(),
-                throwableRef.get().getCause() instanceof InterruptedException);
+        Assertions.assertTrue(getLatch.await(1, TimeUnit.SECONDS), "should have finished get request");
+        Assertions.assertTrue(throwableRef.get() instanceof IOException,
+                "should be instanceof IOException, was: " + throwableRef.get());
+        Assertions.assertTrue(throwableRef.get().getCause() instanceof InterruptedException,
+                "cause should be InterruptedException, was: " + throwableRef.get().getCause());
     }
 
 
@@ -288,7 +288,7 @@ public class TestAbortHandling extends LocalServerTestBase {
      * properly released back to the connection manager.
      */
     @Test
-    public void testSocketConnectFailureReleasesConnection() throws Exception {
+    void testSocketConnectFailureReleasesConnection() throws Exception {
         final HttpClientConnection conn = Mockito.mock(HttpClientConnection.class);
         final ConnectionRequest connrequest = Mockito.mock(ConnectionRequest.class);
         Mockito.when(connrequest.get(
@@ -309,8 +309,8 @@ public class TestAbortHandling extends LocalServerTestBase {
 
         try {
             client.execute(httpget, context);
-            Assert.fail("expected IOException");
-        } catch(final IOException expected) {}
+            Assertions.fail("expected IOException");
+        } catch (final IOException expected) { }
 
         Mockito.verify(connmgr).releaseConnection(conn, null, 0, TimeUnit.MILLISECONDS);
     }
@@ -359,7 +359,7 @@ public class TestAbortHandling extends LocalServerTestBase {
         public ConnectionRequest requestConnection(final HttpRoute route, final Object state) {
             // If this is the redirect route, stub the return value
             // so-as to pretend the host is waiting on a slot...
-            if(route.getTargetHost().getHostName().equals("localhost")) {
+            if (route.getTargetHost().getHostName().equals("localhost")) {
                 final Thread currentThread = Thread.currentThread();
 
                 return new ConnectionRequest() {
@@ -377,7 +377,7 @@ public class TestAbortHandling extends LocalServerTestBase {
                         connLatch.countDown(); // notify waiter that we're getting a connection
 
                         // zero usually means sleep forever, but CountDownLatch doesn't interpret it that way.
-                        if(!awaitLatch.await(timeout > 0 ? timeout : Integer.MAX_VALUE, timeUnit)) {
+                        if (!awaitLatch.await(timeout > 0 ? timeout : Integer.MAX_VALUE, timeUnit)) {
                             throw new ConnectionPoolTimeoutException();
                         }
 
@@ -436,7 +436,7 @@ public class TestAbortHandling extends LocalServerTestBase {
                     connLatch.countDown(); // notify waiter that we're getting a connection
 
                     // zero usually means sleep forever, but CountDownLatch doesn't interpret it that way.
-                    if(!awaitLatch.await(timeout > 0 ? timeout : Integer.MAX_VALUE, timeUnit)) {
+                    if (!awaitLatch.await(timeout > 0 ? timeout : Integer.MAX_VALUE, timeUnit)) {
                         throw new ConnectionPoolTimeoutException();
                     }
 
@@ -514,10 +514,10 @@ public class TestAbortHandling extends LocalServerTestBase {
         @Override
         public void setCancellable(final Cancellable cancellable) {
             try {
-                if(!releaseTriggerLatch.await(1, TimeUnit.SECONDS)) {
+                if (!releaseTriggerLatch.await(1, TimeUnit.SECONDS)) {
                     throw new RuntimeException("Waited too long...");
                 }
-            } catch(final InterruptedException ie) {
+            } catch (final InterruptedException ie) {
                 throw new RuntimeException(ie);
             }
 

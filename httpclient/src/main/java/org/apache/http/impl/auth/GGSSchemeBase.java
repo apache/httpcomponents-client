@@ -199,14 +199,14 @@ public abstract class GGSSchemeBase extends AuthSchemeBase {
                 final String authServer;
                 String hostname = host.getHostName();
 
-                if (this.useCanonicalHostname){
+                if (this.useCanonicalHostname) {
                     try {
                          //TODO: uncomment this statement and delete the resolveCanonicalHostname,
                          //TODO: as soon canonical hostname resolving is implemented in the SystemDefaultDnsResolver
                          //final DnsResolver dnsResolver = SystemDefaultDnsResolver.INSTANCE;
                          //hostname = dnsResolver.resolveCanonicalHostname(host.getHostName());
                          hostname = resolveCanonicalHostname(hostname);
-                    } catch (final UnknownHostException ignore){
+                    } catch (final UnknownHostException ignore) {
                     }
                 }
                 if (this.stripPort) { // || host.getPort()==80 || host.getPort()==443) {

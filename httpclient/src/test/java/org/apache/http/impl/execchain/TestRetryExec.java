@@ -39,9 +39,9 @@ import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -53,7 +53,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestRetryExec {
+class TestRetryExec {
 
     @Mock
     private ClientExecChain requestExecutor;
@@ -65,128 +65,134 @@ public class TestRetryExec {
     private RetryExec retryExec;
     private HttpHost target;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         retryExec = new RetryExec(requestExecutor, retryHandler);
         target = new HttpHost("localhost", 80);
     }
 
-    @Test(expected = IOException.class)
-    public void testFundamentals() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        get.addHeader("header", "this");
-        get.addHeader("header", "that");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testFundamentals() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            get.addHeader("header", "this");
+            get.addHeader("header", "that");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
 
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenAnswer(new Answer<Object>() {
-
-            @Override
-            public Object answer(final InvocationOnMock invocationOnMock) throws Throwable {
-                final Object[] args = invocationOnMock.getArguments();
-                final HttpRequestWrapper wrapper = (HttpRequestWrapper) args[1];
-                final Header[] headers = wrapper.getAllHeaders();
-                Assert.assertEquals(2, headers.length);
-                Assert.assertEquals("this", headers[0].getValue());
-                Assert.assertEquals("that", headers[1].getValue());
-                wrapper.addHeader("Cookie", "monster");
-                throw new IOException("Ka-boom");
-            }
-
-        });
-        Mockito.when(retryHandler.retryRequest(
-                Mockito.<IOException>any(),
-                Mockito.eq(1),
-                Mockito.<HttpContext>any())).thenReturn(Boolean.TRUE);
-        try {
-            retryExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(requestExecutor, Mockito.times(2)).execute(
+            Mockito.when(requestExecutor.execute(
                     Mockito.eq(route),
                     Mockito.same(request),
-                    Mockito.same(context),
-                    Mockito.same(execAware));
-            throw ex;
-        }
-    }
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenAnswer(new Answer<Object>() {
 
-    @Test(expected = IOException.class)
-    public void testAbortedRequest() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
+                @Override
+                public Object answer(final InvocationOnMock invocationOnMock) throws Throwable {
+                    final Object[] args = invocationOnMock.getArguments();
+                    final HttpRequestWrapper wrapper = (HttpRequestWrapper) args[1];
+                    final Header[] headers = wrapper.getAllHeaders();
+                    Assertions.assertEquals(2, headers.length);
+                    Assertions.assertEquals("this", headers[0].getValue());
+                    Assertions.assertEquals("that", headers[1].getValue());
+                    wrapper.addHeader("Cookie", "monster");
+                    throw new IOException("Ka-boom");
+                }
 
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenThrow(new IOException("Ka-boom"));
-
-        Mockito.when(execAware.isAborted()).thenReturn(Boolean.TRUE);
-        try {
-            retryExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(requestExecutor, Mockito.times(1)).execute(
-                    Mockito.eq(route),
-                    Mockito.same(request),
-                    Mockito.same(context),
-                    Mockito.same(execAware));
-            Mockito.verify(retryHandler, Mockito.never()).retryRequest(
+            });
+            Mockito.when(retryHandler.retryRequest(
                     Mockito.<IOException>any(),
-                    Mockito.anyInt(),
-                    Mockito.<HttpContext>any());
-
-            throw ex;
-        }
+                    Mockito.eq(1),
+                    Mockito.<HttpContext>any())).thenReturn(Boolean.TRUE);
+            try {
+                retryExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(requestExecutor, Mockito.times(2)).execute(
+                        Mockito.eq(route),
+                        Mockito.same(request),
+                        Mockito.same(context),
+                        Mockito.same(execAware));
+                throw ex;
+            }
+        });
     }
 
-    @Test(expected = NonRepeatableRequestException.class)
-    public void testNonRepeatableRequest() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpPost post = new HttpPost("/test");
-        post.setEntity(EntityBuilder.create()
-                .setStream(new ByteArrayInputStream(new byte[]{}))
-                .build());
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(post);
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testAbortedRequest() throws Exception {
+        Assertions.assertThrows(IOException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
 
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenAnswer(new Answer<Object>() {
-
-            @Override
-            public Object answer(final InvocationOnMock invocationOnMock) throws Throwable {
-                final Object[] args = invocationOnMock.getArguments();
-                final HttpEntityEnclosingRequest req = (HttpEntityEnclosingRequest) args[1];
-                req.getEntity().writeTo(new ByteArrayOutputStream());
-                throw new IOException("Ka-boom");
-            }
-
-        });
-        Mockito.when(retryHandler.retryRequest(
-                Mockito.<IOException>any(),
-                Mockito.eq(1),
-                Mockito.<HttpContext>any())).thenReturn(Boolean.TRUE);
-        try {
-            retryExec.execute(route, request, context, execAware);
-        } catch (final IOException ex) {
-            Mockito.verify(requestExecutor, Mockito.times(1)).execute(
+            Mockito.when(requestExecutor.execute(
                     Mockito.eq(route),
                     Mockito.same(request),
-                    Mockito.same(context),
-                    Mockito.same(execAware));
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenThrow(new IOException("Ka-boom"));
 
-            throw ex;
-        }
+            Mockito.when(execAware.isAborted()).thenReturn(Boolean.TRUE);
+            try {
+                retryExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(requestExecutor, Mockito.times(1)).execute(
+                        Mockito.eq(route),
+                        Mockito.same(request),
+                        Mockito.same(context),
+                        Mockito.same(execAware));
+                Mockito.verify(retryHandler, Mockito.never()).retryRequest(
+                        Mockito.<IOException>any(),
+                        Mockito.anyInt(),
+                        Mockito.<HttpContext>any());
+
+                throw ex;
+            }
+        });
+    }
+
+    @Test
+    void testNonRepeatableRequest() throws Exception {
+        Assertions.assertThrows(NonRepeatableRequestException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpPost post = new HttpPost("/test");
+            post.setEntity(EntityBuilder.create()
+                    .setStream(new ByteArrayInputStream(new byte[]{}))
+                    .build());
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(post);
+            final HttpClientContext context = HttpClientContext.create();
+
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.same(request),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenAnswer(new Answer<Object>() {
+
+                @Override
+                public Object answer(final InvocationOnMock invocationOnMock) throws Throwable {
+                    final Object[] args = invocationOnMock.getArguments();
+                    final HttpEntityEnclosingRequest req = (HttpEntityEnclosingRequest) args[1];
+                    req.getEntity().writeTo(new ByteArrayOutputStream());
+                    throw new IOException("Ka-boom");
+                }
+
+            });
+            Mockito.when(retryHandler.retryRequest(
+                    Mockito.<IOException>any(),
+                    Mockito.eq(1),
+                    Mockito.<HttpContext>any())).thenReturn(Boolean.TRUE);
+            try {
+                retryExec.execute(route, request, context, execAware);
+            } catch (final IOException ex) {
+                Mockito.verify(requestExecutor, Mockito.times(1)).execute(
+                        Mockito.eq(route),
+                        Mockito.same(request),
+                        Mockito.same(context),
+                        Mockito.same(execAware));
+
+                throw ex;
+            }
+        });
     }
 
 }

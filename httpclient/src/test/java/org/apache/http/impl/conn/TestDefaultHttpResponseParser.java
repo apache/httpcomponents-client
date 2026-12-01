@@ -36,16 +36,16 @@ import org.apache.http.ProtocolException;
 import org.apache.http.io.HttpMessageParser;
 import org.apache.http.io.SessionInputBuffer;
 import org.apache.http.util.CharArrayBuffer;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@link DefaultResponseParser}.
  */
-public class TestDefaultHttpResponseParser {
+class TestDefaultHttpResponseParser {
 
     @Test
-    public void testResponseParsingWithSomeGarbage() throws Exception {
+    void testResponseParsingWithSomeGarbage() throws Exception {
         final String s =
             "garbage\r\n" +
             "garbage\r\n" +
@@ -59,57 +59,63 @@ public class TestDefaultHttpResponseParser {
         final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer);
 
         final HttpResponse response = parser.parse();
-        Assert.assertNotNull(response);
-        Assert.assertEquals(HttpVersion.HTTP_1_1, response.getProtocolVersion());
-        Assert.assertEquals(200, response.getStatusLine().getStatusCode());
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, response.getProtocolVersion());
+        Assertions.assertEquals(200, response.getStatusLine().getStatusCode());
 
         final Header[] headers = response.getAllHeaders();
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(2, headers.length);
-        Assert.assertEquals("header1", headers[0].getName());
-        Assert.assertEquals("header2", headers[1].getName());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(2, headers.length);
+        Assertions.assertEquals("header1", headers[0].getName());
+        Assertions.assertEquals("header2", headers[1].getName());
     }
 
-    @Test(expected=ProtocolException.class)
-    public void testResponseParsingWithTooMuchGarbage() throws Exception {
-        final String s =
-            "garbage\r\n" +
-            "garbage\r\n" +
-            "more garbage\r\n" +
-            "HTTP/1.1 200 OK\r\n" +
-            "header1: value1\r\n" +
-            "header2: value2\r\n" +
-            "\r\n";
+    @Test
+    void testResponseParsingWithTooMuchGarbage() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final String s =
+                "garbage\r\n" +
+                "garbage\r\n" +
+                "more garbage\r\n" +
+                "HTTP/1.1 200 OK\r\n" +
+                "header1: value1\r\n" +
+                "header2: value2\r\n" +
+                "\r\n";
 
-        final SessionInputBuffer inBuffer = new SessionInputBufferMock(s, Consts.ASCII);
-        final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer) {
+            final SessionInputBuffer inBuffer = new SessionInputBufferMock(s, Consts.ASCII);
+            final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer) {
 
-            @Override
-            protected boolean reject(final CharArrayBuffer line, final int count) {
-                return count >= 2;
-            }
+                @Override
+                protected boolean reject(final CharArrayBuffer line, final int count) {
+                    return count >= 2;
+                }
 
-        };
-        parser.parse();
+            };
+            parser.parse();
+        });
     }
 
-    @Test(expected=NoHttpResponseException.class)
-    public void testResponseParsingNoResponse() throws Exception {
-        final SessionInputBuffer inBuffer = new SessionInputBufferMock("", Consts.ASCII);
-        final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer);
-        parser.parse();
+    @Test
+    void testResponseParsingNoResponse() throws Exception {
+        Assertions.assertThrows(NoHttpResponseException.class, () -> {
+            final SessionInputBuffer inBuffer = new SessionInputBufferMock("", Consts.ASCII);
+            final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer);
+            parser.parse();
+        });
     }
 
-    @Test(expected=ProtocolException.class)
-    public void testResponseParsingOnlyGarbage() throws Exception {
-        final String s =
-            "garbage\r\n" +
-            "garbage\r\n" +
-            "more garbage\r\n" +
-            "a lot more garbage\r\n";
-        final SessionInputBuffer inBuffer = new SessionInputBufferMock(s, Consts.ASCII);
-        final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer);
-        parser.parse();
+    @Test
+    void testResponseParsingOnlyGarbage() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final String s =
+                "garbage\r\n" +
+                "garbage\r\n" +
+                "more garbage\r\n" +
+                "a lot more garbage\r\n";
+            final SessionInputBuffer inBuffer = new SessionInputBufferMock(s, Consts.ASCII);
+            final HttpMessageParser<HttpResponse> parser = new DefaultHttpResponseParser(inBuffer);
+            parser.parse();
+        });
     }
 
 }

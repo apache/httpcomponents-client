@@ -32,82 +32,82 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestCredentials {
+class TestCredentials {
 
     @Test
-    public void testUsernamePasswordCredentialsBasics() {
+    void testUsernamePasswordCredentialsBasics() {
         final UsernamePasswordCredentials creds1 = new UsernamePasswordCredentials(
                 "name", "pwd");
-        Assert.assertEquals("name", creds1.getUserName());
-        Assert.assertEquals(new BasicUserPrincipal("name"),
+        Assertions.assertEquals("name", creds1.getUserName());
+        Assertions.assertEquals(new BasicUserPrincipal("name"),
                 creds1.getUserPrincipal());
-        Assert.assertEquals("pwd", creds1.getPassword());
-        Assert.assertEquals("[principal: name]", creds1.toString());
+        Assertions.assertEquals("pwd", creds1.getPassword());
+        Assertions.assertEquals("[principal: name]", creds1.toString());
         final UsernamePasswordCredentials creds2 = new UsernamePasswordCredentials(
                 "name:pwd");
-        Assert.assertEquals("name", creds2.getUserName());
-        Assert.assertEquals(new BasicUserPrincipal("name"),
+        Assertions.assertEquals("name", creds2.getUserName());
+        Assertions.assertEquals(new BasicUserPrincipal("name"),
                 creds2.getUserPrincipal());
-        Assert.assertEquals("pwd", creds2.getPassword());
-        Assert.assertEquals("[principal: name]", creds2.toString());
+        Assertions.assertEquals("pwd", creds2.getPassword());
+        Assertions.assertEquals("[principal: name]", creds2.toString());
         final UsernamePasswordCredentials creds3 = new UsernamePasswordCredentials(
             "name");
-        Assert.assertEquals("name", creds3.getUserName());
-        Assert.assertEquals(new BasicUserPrincipal("name"),
+        Assertions.assertEquals("name", creds3.getUserName());
+        Assertions.assertEquals(new BasicUserPrincipal("name"),
                 creds3.getUserPrincipal());
-        Assert.assertEquals(null, creds3.getPassword());
-        Assert.assertEquals("[principal: name]", creds3.toString());
+        Assertions.assertEquals(null, creds3.getPassword());
+        Assertions.assertEquals("[principal: name]", creds3.toString());
     }
 
     @Test
-    public void testNTCredentialsBasics() {
+    void testNTCredentialsBasics() {
         final NTCredentials creds1 = new NTCredentials(
                 "name", "pwd", "localhost", "domain");
-        Assert.assertEquals("name", creds1.getUserName());
-        Assert.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
+        Assertions.assertEquals("name", creds1.getUserName());
+        Assertions.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
                 creds1.getUserPrincipal());
-        Assert.assertEquals("pwd", creds1.getPassword());
-        Assert.assertEquals("[principal: DOMAIN\\name][workstation: LOCALHOST]",
+        Assertions.assertEquals("pwd", creds1.getPassword());
+        Assertions.assertEquals("[principal: DOMAIN\\name][workstation: LOCALHOST]",
                 creds1.toString());
         final NTCredentials creds2 = new NTCredentials(
                 "name", null, null, null);
-        Assert.assertEquals("name", creds2.getUserName());
-        Assert.assertEquals(new NTUserPrincipal(null, "name"),
+        Assertions.assertEquals("name", creds2.getUserName());
+        Assertions.assertEquals(new NTUserPrincipal(null, "name"),
                 creds2.getUserPrincipal());
-        Assert.assertEquals(null, creds2.getPassword());
-        Assert.assertEquals("[principal: name][workstation: null]",
+        Assertions.assertEquals(null, creds2.getPassword());
+        Assertions.assertEquals("[principal: name][workstation: null]",
                 creds2.toString());
         final NTCredentials creds3 = new NTCredentials(
                 "domain/name:pwd");
-        Assert.assertEquals("name", creds3.getUserName());
-        Assert.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
+        Assertions.assertEquals("name", creds3.getUserName());
+        Assertions.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
                 creds3.getUserPrincipal());
-        Assert.assertEquals("pwd", creds3.getPassword());
-        Assert.assertEquals("[principal: DOMAIN\\name][workstation: null]",
+        Assertions.assertEquals("pwd", creds3.getPassword());
+        Assertions.assertEquals("[principal: DOMAIN\\name][workstation: null]",
                 creds3.toString());
         final NTCredentials creds4 = new NTCredentials(
             "domain/name");
-        Assert.assertEquals("name", creds4.getUserName());
-        Assert.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
+        Assertions.assertEquals("name", creds4.getUserName());
+        Assertions.assertEquals(new NTUserPrincipal("DOMAIN", "name"),
                 creds4.getUserPrincipal());
-        Assert.assertEquals(null, creds4.getPassword());
-        Assert.assertEquals("[principal: DOMAIN\\name][workstation: null]",
+        Assertions.assertEquals(null, creds4.getPassword());
+        Assertions.assertEquals("[principal: DOMAIN\\name][workstation: null]",
                 creds4.toString());
         final NTCredentials creds5 = new NTCredentials(
             "name");
-        Assert.assertEquals("name", creds5.getUserName());
-        Assert.assertEquals(new NTUserPrincipal(null, "name"),
+        Assertions.assertEquals("name", creds5.getUserName());
+        Assertions.assertEquals(new NTUserPrincipal(null, "name"),
                 creds5.getUserPrincipal());
-        Assert.assertEquals(null, creds5.getPassword());
-        Assert.assertEquals("[principal: name][workstation: null]",
+        Assertions.assertEquals(null, creds5.getPassword());
+        Assertions.assertEquals("[principal: name][workstation: null]",
                 creds5.toString());
     }
 
     @Test
-    public void testUsernamePasswordCredentialsHashCode() {
+    void testUsernamePasswordCredentialsHashCode() {
         final UsernamePasswordCredentials creds1 = new UsernamePasswordCredentials(
                 "name", "pwd");
         final UsernamePasswordCredentials creds2 = new UsernamePasswordCredentials(
@@ -115,13 +115,13 @@ public class TestCredentials {
         final UsernamePasswordCredentials creds3 = new UsernamePasswordCredentials(
                 "name", "otherpwd");
 
-        Assert.assertTrue(creds1.hashCode() == creds1.hashCode());
-        Assert.assertTrue(creds1.hashCode() != creds2.hashCode());
-        Assert.assertTrue(creds1.hashCode() == creds3.hashCode());
+        Assertions.assertTrue(creds1.hashCode() == creds1.hashCode());
+        Assertions.assertTrue(creds1.hashCode() != creds2.hashCode());
+        Assertions.assertTrue(creds1.hashCode() == creds3.hashCode());
     }
 
     @Test
-    public void testUsernamePasswordCredentialsEquals() {
+    void testUsernamePasswordCredentialsEquals() {
         final UsernamePasswordCredentials creds1 = new UsernamePasswordCredentials(
                 "name", "pwd");
         final UsernamePasswordCredentials creds2 = new UsernamePasswordCredentials(
@@ -129,13 +129,13 @@ public class TestCredentials {
         final UsernamePasswordCredentials creds3 = new UsernamePasswordCredentials(
                 "name", "otherpwd");
 
-        Assert.assertTrue(creds1.equals(creds1));
-        Assert.assertFalse(creds1.equals(creds2));
-        Assert.assertTrue(creds1.equals(creds3));
+        Assertions.assertTrue(creds1.equals(creds1));
+        Assertions.assertFalse(creds1.equals(creds2));
+        Assertions.assertTrue(creds1.equals(creds3));
     }
 
     @Test
-    public void testNTCredentialsHashCode() {
+    void testNTCredentialsHashCode() {
         final NTCredentials creds1 = new NTCredentials(
                 "name", "pwd", "somehost", "domain");
         final NTCredentials creds2 = new NTCredentials(
@@ -155,19 +155,19 @@ public class TestCredentials {
         final NTCredentials creds9 = new NTCredentials(
                 "name", "pwd", "somehost", null);
 
-        Assert.assertTrue(creds1.hashCode() == creds1.hashCode());
-        Assert.assertTrue(creds1.hashCode() != creds2.hashCode());
-        Assert.assertTrue(creds1.hashCode() == creds3.hashCode());
-        Assert.assertFalse(creds1.hashCode() == creds4.hashCode());
-        Assert.assertFalse(creds1.hashCode() == creds5.hashCode());
-        Assert.assertFalse(creds1.hashCode() == creds6.hashCode());
-        Assert.assertFalse(creds1.hashCode() == creds7.hashCode());
-        Assert.assertTrue(creds8.hashCode() == creds5.hashCode());
-        Assert.assertTrue(creds9.hashCode() == creds7.hashCode());
+        Assertions.assertTrue(creds1.hashCode() == creds1.hashCode());
+        Assertions.assertTrue(creds1.hashCode() != creds2.hashCode());
+        Assertions.assertTrue(creds1.hashCode() == creds3.hashCode());
+        Assertions.assertFalse(creds1.hashCode() == creds4.hashCode());
+        Assertions.assertFalse(creds1.hashCode() == creds5.hashCode());
+        Assertions.assertFalse(creds1.hashCode() == creds6.hashCode());
+        Assertions.assertFalse(creds1.hashCode() == creds7.hashCode());
+        Assertions.assertTrue(creds8.hashCode() == creds5.hashCode());
+        Assertions.assertTrue(creds9.hashCode() == creds7.hashCode());
     }
 
     @Test
-    public void testNTCredentialsEquals() {
+    void testNTCredentialsEquals() {
         final NTCredentials creds1 = new NTCredentials(
                 "name", "pwd", "somehost", "domain");
         final NTCredentials creds2 = new NTCredentials(
@@ -187,20 +187,20 @@ public class TestCredentials {
         final NTCredentials creds9 = new NTCredentials(
                 "name", "pwd", "somehost", null);
 
-        Assert.assertTrue(creds1.equals(creds1));
-        Assert.assertFalse(creds1.equals(creds2));
-        Assert.assertTrue(creds1.equals(creds3));
-        Assert.assertFalse(creds1.equals(creds4));
-        Assert.assertFalse(creds1.equals(creds5));
-        Assert.assertFalse(creds1.equals(creds6));
-        Assert.assertFalse(creds1.equals(creds7));
-        Assert.assertTrue(creds8.equals(creds5));
-        Assert.assertTrue(creds9.equals(creds7));
+        Assertions.assertTrue(creds1.equals(creds1));
+        Assertions.assertFalse(creds1.equals(creds2));
+        Assertions.assertTrue(creds1.equals(creds3));
+        Assertions.assertFalse(creds1.equals(creds4));
+        Assertions.assertFalse(creds1.equals(creds5));
+        Assertions.assertFalse(creds1.equals(creds6));
+        Assertions.assertFalse(creds1.equals(creds7));
+        Assertions.assertTrue(creds8.equals(creds5));
+        Assertions.assertTrue(creds9.equals(creds7));
 
     }
 
     @Test
-    public void testUsernamePasswordCredentialsSerialization() throws Exception {
+    void testUsernamePasswordCredentialsSerialization() throws Exception {
         final UsernamePasswordCredentials orig = new UsernamePasswordCredentials("name", "pwd");
         final ByteArrayOutputStream outbuffer = new ByteArrayOutputStream();
         final ObjectOutputStream outStream = new ObjectOutputStream(outbuffer);
@@ -210,11 +210,11 @@ public class TestCredentials {
         final ByteArrayInputStream inBuffer = new ByteArrayInputStream(raw);
         final ObjectInputStream inStream = new ObjectInputStream(inBuffer);
         final UsernamePasswordCredentials clone = (UsernamePasswordCredentials) inStream.readObject();
-        Assert.assertEquals(orig, clone);
+        Assertions.assertEquals(orig, clone);
     }
 
     @Test
-    public void testNTCredentialsSerialization() throws Exception {
+    void testNTCredentialsSerialization() throws Exception {
         final NTCredentials orig = new NTCredentials("name", "pwd", "somehost", "domain");
         final ByteArrayOutputStream outbuffer = new ByteArrayOutputStream();
         final ObjectOutputStream outStream = new ObjectOutputStream(outbuffer);
@@ -224,7 +224,7 @@ public class TestCredentials {
         final ByteArrayInputStream inBuffer = new ByteArrayInputStream(raw);
         final ObjectInputStream inStream = new ObjectInputStream(inBuffer);
         final NTCredentials clone = (NTCredentials) inStream.readObject();
-        Assert.assertEquals(orig, clone);
+        Assertions.assertEquals(orig, clone);
     }
 
 }

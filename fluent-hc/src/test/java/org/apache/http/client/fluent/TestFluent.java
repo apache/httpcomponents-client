@@ -44,15 +44,15 @@ import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestFluent extends LocalServerTestBase {
+class TestFluent extends LocalServerTestBase {
 
-    @Before @Override
-    public void setUp() throws Exception {
+    @BeforeEach @Override
+    protected void setUp() throws Exception {
         super.setUp();
         this.serverBootstrap.registerHandler("/", new HttpRequestHandler() {
 
@@ -92,54 +92,56 @@ public class TestFluent extends LocalServerTestBase {
         });
     }
 
-    @After @Override
-    public void shutDown() throws Exception {
+    @AfterEach @Override
+    protected void shutDown() throws Exception {
         Executor.closeIdleConnections();
         super.shutDown();
     }
 
     @Test
-    public void testGetRequest() throws Exception {
+    void testGetRequest() throws Exception {
         final HttpHost target = start();
         final String baseURL = "http://localhost:" + target.getPort();
         final String message = Request.Get(baseURL + "/").execute().returnContent().asString();
-        Assert.assertEquals("All is well", message);
-    }
-
-    @Test(expected = ClientProtocolException.class)
-    public void testGetRequestFailure() throws Exception {
-        final HttpHost target = start();
-        final String baseURL = "http://localhost:" + target.getPort();
-        Request.Get(baseURL + "/boom").execute().returnContent().asString();
+        Assertions.assertEquals("All is well", message);
     }
 
     @Test
-    public void testPostRequest() throws Exception {
+    void testGetRequestFailure() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            final HttpHost target = start();
+            final String baseURL = "http://localhost:" + target.getPort();
+            Request.Get(baseURL + "/boom").execute().returnContent().asString();
+        });
+    }
+
+    @Test
+    void testPostRequest() throws Exception {
         final HttpHost target = start();
         final String baseURL = "http://localhost:" + target.getPort();
         final String message1 = Request.Post(baseURL + "/echo")
                 .bodyString("what is up?", ContentType.TEXT_PLAIN)
                 .execute().returnContent().asString();
-        Assert.assertEquals("what is up?", message1);
+        Assertions.assertEquals("what is up?", message1);
         final String message2 = Request.Post(baseURL + "/echo")
                 .bodyByteArray(new byte[]{1, 2, 3}, ContentType.APPLICATION_OCTET_STREAM)
                 .execute().returnContent().asString();
-        Assert.assertEquals("echo", message2);
+        Assertions.assertEquals("echo", message2);
     }
 
     @Test
-    public void testContentAsStringWithCharset() throws Exception {
+    void testContentAsStringWithCharset() throws Exception {
         final HttpHost target = start();
         final String baseURL = "http://localhost:" + target.getPort();
         final Content content = Request.Post(baseURL + "/echo").bodyByteArray("Ü".getBytes("utf-8")).execute()
                 .returnContent();
-        Assert.assertEquals((byte)-61, content.asBytes()[0]);
-        Assert.assertEquals((byte)-100, content.asBytes()[1]);
-        Assert.assertEquals("Ü", content.asString(Charset.forName("utf-8")));
+        Assertions.assertEquals((byte)-61, content.asBytes()[0]);
+        Assertions.assertEquals((byte)-100, content.asBytes()[1]);
+        Assertions.assertEquals("Ü", content.asString(Charset.forName("utf-8")));
     }
 
     @Test
-    public void testConnectionRelease() throws Exception {
+    void testConnectionRelease() throws Exception {
         final HttpHost target = start();
         final String baseURL = "http://localhost:" + target.getPort();
         for (int i = 0; i < 20; i++) {

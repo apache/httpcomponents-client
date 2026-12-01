@@ -34,74 +34,76 @@ import org.apache.http.HttpVersion;
 import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.util.LangUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestHttpRequestBase {
+class TestHttpRequestBase {
 
     @Test
-    public void testBasicProperties() throws Exception {
+    void testBasicProperties() throws Exception {
         final HttpGet httpget = new HttpGet("http://host/path");
-        Assert.assertEquals("GET", httpget.getRequestLine().getMethod());
-        Assert.assertEquals("http://host/path", httpget.getRequestLine().getUri());
-        Assert.assertEquals(HttpVersion.HTTP_1_1, httpget.getRequestLine().getProtocolVersion());
+        Assertions.assertEquals("GET", httpget.getRequestLine().getMethod());
+        Assertions.assertEquals("http://host/path", httpget.getRequestLine().getUri());
+        Assertions.assertEquals(HttpVersion.HTTP_1_1, httpget.getRequestLine().getProtocolVersion());
     }
 
     @Test
-    public void testEmptyURI() throws Exception {
+    void testEmptyURI() throws Exception {
         final HttpGet httpget = new HttpGet("");
-        Assert.assertEquals("/", httpget.getRequestLine().getUri());
+        Assertions.assertEquals("/", httpget.getRequestLine().getUri());
     }
 
     @Test
-    public void testCloneBasicRequests() throws Exception {
+    void testCloneBasicRequests() throws Exception {
         final HttpGet httpget = new HttpGet("http://host/path");
         httpget.addHeader("h1", "this header");
         httpget.addHeader("h2", "that header");
         httpget.addHeader("h3", "all sorts of headers");
         final HttpGet clone = (HttpGet) httpget.clone();
 
-        Assert.assertEquals(httpget.getMethod(), clone.getMethod());
-        Assert.assertEquals(httpget.getURI(), clone.getURI());
+        Assertions.assertEquals(httpget.getMethod(), clone.getMethod());
+        Assertions.assertEquals(httpget.getURI(), clone.getURI());
 
         final Header[] headers1 = httpget.getAllHeaders();
         final Header[] headers2 = clone.getAllHeaders();
 
-        Assert.assertTrue(LangUtils.equals(headers1, headers2));
+        Assertions.assertTrue(LangUtils.equals(headers1, headers2));
     }
 
     @Test
-    public void testCloneEntityEnclosingRequests() throws Exception {
+    void testCloneEntityEnclosingRequests() throws Exception {
         final HttpPost httppost = new HttpPost("http://host/path");
         httppost.addHeader("h1", "this header");
         httppost.addHeader("h2", "that header");
         httppost.addHeader("h3", "all sorts of headers");
         HttpPost clone = (HttpPost) httppost.clone();
 
-        Assert.assertEquals(httppost.getMethod(), clone.getMethod());
-        Assert.assertEquals(httppost.getURI(), clone.getURI());
+        Assertions.assertEquals(httppost.getMethod(), clone.getMethod());
+        Assertions.assertEquals(httppost.getURI(), clone.getURI());
 
         final Header[] headers1 = httppost.getAllHeaders();
         final Header[] headers2 = clone.getAllHeaders();
 
-        Assert.assertTrue(LangUtils.equals(headers1, headers2));
+        Assertions.assertTrue(LangUtils.equals(headers1, headers2));
 
-        Assert.assertNull(clone.getEntity());
+        Assertions.assertNull(clone.getEntity());
 
         final StringEntity e1 = new StringEntity("stuff");
         httppost.setEntity(e1);
         clone = (HttpPost) httppost.clone();
-        Assert.assertTrue(clone.getEntity() instanceof StringEntity);
-        Assert.assertFalse(clone.getEntity().equals(e1));
+        Assertions.assertTrue(clone.getEntity() instanceof StringEntity);
+        Assertions.assertFalse(clone.getEntity().equals(e1));
     }
 
-    @Test(expected=CloneNotSupportedException.class)
-    public void testCloneStreamingEntityEnclosingRequests() throws Exception {
-        final ByteArrayInputStream inStream = new ByteArrayInputStream(new byte[] {});
-        final InputStreamEntity e2 = new InputStreamEntity(inStream, -1);
-        final HttpPost httppost = new HttpPost("http://host/path");
-        httppost.setEntity(e2);
-        httppost.clone();
+    @Test
+    void testCloneStreamingEntityEnclosingRequests() throws Exception {
+        Assertions.assertThrows(CloneNotSupportedException.class, () -> {
+            final ByteArrayInputStream inStream = new ByteArrayInputStream(new byte[] {});
+            final InputStreamEntity e2 = new InputStreamEntity(inStream, -1);
+            final HttpPost httppost = new HttpPost("http://host/path");
+            httppost.setEntity(e2);
+            httppost.clone();
+        });
     }
 
 }

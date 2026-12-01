@@ -47,15 +47,15 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestBasicHttpClientConnectionManager {
+class TestBasicHttpClientConnectionManager {
 
     @Mock
     private ManagedHttpClientConnection conn;
@@ -76,15 +76,15 @@ public class TestBasicHttpClientConnectionManager {
 
     private BasicHttpClientConnectionManager mgr;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         mgr = new BasicHttpClientConnectionManager(
                 socketFactoryRegistry, connFactory, schemePortResolver, dnsResolver);
     }
 
     @Test
-    public void testLeaseReleaseNonReusable() throws Exception {
+    void testLeaseReleaseNonReusable() throws Exception {
         final HttpHost target = new HttpHost("localhost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -93,25 +93,25 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
-        Assert.assertFalse(conn1.isOpen());
+        Assertions.assertNotNull(conn1);
+        Assertions.assertFalse(conn1.isOpen());
 
         mgr.releaseConnection(conn1, null, 100, TimeUnit.MILLISECONDS);
 
-        Assert.assertNull(mgr.getRoute());
-        Assert.assertNull(mgr.getState());
+        Assertions.assertNull(mgr.getRoute());
+        Assertions.assertNull(mgr.getState());
 
         final ConnectionRequest connRequest2 = mgr.requestConnection(route, null);
         final HttpClientConnection conn2 = connRequest2.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn2);
-        Assert.assertFalse(conn2.isOpen());
+        Assertions.assertNotNull(conn2);
+        Assertions.assertFalse(conn2.isOpen());
 
         Mockito.verify(connFactory, Mockito.times(2)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
     }
 
     @Test
-    public void testLeaseReleaseReusable() throws Exception {
+    void testLeaseReleaseReusable() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -119,7 +119,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -128,20 +128,20 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, null, 10000, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route, mgr.getRoute());
-        Assert.assertEquals(null, mgr.getState());
+        Assertions.assertEquals(route, mgr.getRoute());
+        Assertions.assertEquals(null, mgr.getState());
 
         final ConnectionRequest connRequest2 = mgr.requestConnection(route, null);
         final HttpClientConnection conn2 = connRequest2.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn2);
-        Assert.assertTrue(conn2.isOpen());
+        Assertions.assertNotNull(conn2);
+        Assertions.assertTrue(conn2.isOpen());
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
     }
 
     @Test
-    public void testLeaseReleaseReusableWithState() throws Exception {
+    void testLeaseReleaseReusableWithState() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -150,7 +150,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, "some state");
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -159,20 +159,20 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, "some other state", 10000, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route, mgr.getRoute());
-        Assert.assertEquals("some other state", mgr.getState());
+        Assertions.assertEquals(route, mgr.getRoute());
+        Assertions.assertEquals("some other state", mgr.getState());
 
         final ConnectionRequest connRequest2 = mgr.requestConnection(route, "some other state");
         final HttpClientConnection conn2 = connRequest2.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn2);
-        Assert.assertTrue(conn2.isOpen());
+        Assertions.assertNotNull(conn2);
+        Assertions.assertTrue(conn2.isOpen());
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
     }
 
     @Test
-    public void testLeaseDifferentRoute() throws Exception {
+    void testLeaseDifferentRoute() throws Exception {
         final HttpHost target1 = new HttpHost("somehost", 80);
         final HttpRoute route1 = new HttpRoute(target1);
 
@@ -181,7 +181,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route1, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route1), Mockito.<ConnectionConfig>any());
@@ -190,15 +190,15 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, null, 0, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route1, mgr.getRoute());
-        Assert.assertEquals(null, mgr.getState());
+        Assertions.assertEquals(route1, mgr.getRoute());
+        Assertions.assertEquals(null, mgr.getState());
 
         final HttpHost target2 = new HttpHost("otherhost", 80);
         final HttpRoute route2 = new HttpRoute(target2);
         final ConnectionRequest connRequest2 = mgr.requestConnection(route2, null);
         final HttpClientConnection conn2 = connRequest2.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn2);
-        Assert.assertFalse(conn2.isOpen());
+        Assertions.assertNotNull(conn2);
+        Assertions.assertFalse(conn2.isOpen());
 
         Mockito.verify(conn).close();
         Mockito.verify(connFactory, Mockito.times(1)).create(
@@ -208,7 +208,7 @@ public class TestBasicHttpClientConnectionManager {
     }
 
     @Test
-    public void testLeaseExpired() throws Exception {
+    void testLeaseExpired() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -217,7 +217,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -226,39 +226,41 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, null, 10, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route, mgr.getRoute());
-        Assert.assertEquals(null, mgr.getState());
+        Assertions.assertEquals(route, mgr.getRoute());
+        Assertions.assertEquals(null, mgr.getState());
 
         Thread.sleep(50);
 
         final ConnectionRequest connRequest2 = mgr.requestConnection(route, null);
         final HttpClientConnection conn2 = connRequest2.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn2);
-        Assert.assertFalse(conn2.isOpen());
+        Assertions.assertNotNull(conn2);
+        Assertions.assertFalse(conn2.isOpen());
 
         Mockito.verify(conn).close();
         Mockito.verify(connFactory, Mockito.times(2)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
     }
 
-    @Test(expected=IllegalArgumentException.class)
-    public void testLeaseInvalidArg() throws Exception {
-        mgr.requestConnection(null, null);
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testReleaseInvalidArg() throws Exception {
-        mgr.releaseConnection(null, null, 0, TimeUnit.MILLISECONDS);
-    }
-
-    @Test(expected=IllegalStateException.class)
-    public void testReleaseAnotherConnection() throws Exception {
-        final HttpClientConnection wrongCon = Mockito.mock(HttpClientConnection.class);
-        mgr.releaseConnection(wrongCon, null, 0, TimeUnit.MILLISECONDS);
+    @Test
+    void testLeaseInvalidArg() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> mgr.requestConnection(null, null));
     }
 
     @Test
-    public void testShutdown() throws Exception {
+    void testReleaseInvalidArg() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> mgr.releaseConnection(null, null, 0, TimeUnit.MILLISECONDS));
+    }
+
+    @Test
+    void testReleaseAnotherConnection() throws Exception {
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            final HttpClientConnection wrongCon = Mockito.mock(HttpClientConnection.class);
+            mgr.releaseConnection(wrongCon, null, 0, TimeUnit.MILLISECONDS);
+        });
+    }
+
+    @Test
+    void testShutdown() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -267,7 +269,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -283,8 +285,8 @@ public class TestBasicHttpClientConnectionManager {
         try {
             final ConnectionRequest connRequest2 = mgr.requestConnection(route, null);
             connRequest2.get(0, TimeUnit.MILLISECONDS);
-            Assert.fail("IllegalStateException expected");
-        } catch (final IllegalStateException ex) {
+            Assertions.fail("IllegalStateException expected");
+        } catch (final IllegalStateException expected) {
         }
 
         // Should have no effect
@@ -296,7 +298,7 @@ public class TestBasicHttpClientConnectionManager {
     }
 
     @Test
-    public void testCloseExpired() throws Exception {
+    void testCloseExpired() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -305,7 +307,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -314,8 +316,8 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, null, 10, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route, mgr.getRoute());
-        Assert.assertEquals(null, mgr.getState());
+        Assertions.assertEquals(route, mgr.getRoute());
+        Assertions.assertEquals(null, mgr.getState());
 
         Thread.sleep(50);
 
@@ -325,7 +327,7 @@ public class TestBasicHttpClientConnectionManager {
     }
 
     @Test
-    public void testCloseIdle() throws Exception {
+    void testCloseIdle() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
 
@@ -334,7 +336,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         Mockito.verify(connFactory, Mockito.times(1)).create(
                 Mockito.eq(route), Mockito.<ConnectionConfig>any());
@@ -343,8 +345,8 @@ public class TestBasicHttpClientConnectionManager {
 
         mgr.releaseConnection(conn1, null, 0, TimeUnit.MILLISECONDS);
 
-        Assert.assertEquals(route, mgr.getRoute());
-        Assert.assertEquals(null, mgr.getState());
+        Assertions.assertEquals(route, mgr.getRoute());
+        Assertions.assertEquals(null, mgr.getState());
 
         Thread.sleep(100);
 
@@ -353,25 +355,27 @@ public class TestBasicHttpClientConnectionManager {
         Mockito.verify(conn).close();
     }
 
-    @Test(expected=IllegalStateException.class)
-    public void testAlreadyLeased() throws Exception {
-        final HttpHost target = new HttpHost("somehost", 80);
-        final HttpRoute route = new HttpRoute(target);
+    @Test
+    void testAlreadyLeased() throws Exception {
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            final HttpHost target = new HttpHost("somehost", 80);
+            final HttpRoute route = new HttpRoute(target);
 
-        Mockito.when(connFactory.create(
-                Mockito.eq(route), Mockito.<ConnectionConfig>any())).thenReturn(conn);
+            Mockito.when(connFactory.create(
+                    Mockito.eq(route), Mockito.<ConnectionConfig>any())).thenReturn(conn);
 
-        final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
-        final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
-        mgr.releaseConnection(conn1, null, 100, TimeUnit.MILLISECONDS);
+            final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
+            final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
+            Assertions.assertNotNull(conn1);
+            mgr.releaseConnection(conn1, null, 100, TimeUnit.MILLISECONDS);
 
-        mgr.getConnection(route, null);
-        mgr.getConnection(route, null);
+            mgr.getConnection(route, null);
+            mgr.getConnection(route, null);
+        });
     }
 
     @Test
-    public void testTargetConnect() throws Exception {
+    void testTargetConnect() throws Exception {
         final HttpHost target = new HttpHost("somehost", 443, "https");
         final InetAddress remote = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
         final InetAddress local = InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
@@ -382,7 +386,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         final HttpClientContext context = HttpClientContext.create();
         final SocketConfig sconfig = SocketConfig.custom().build();
@@ -414,7 +418,7 @@ public class TestBasicHttpClientConnectionManager {
     }
 
     @Test
-    public void testProxyConnectAndUpgrade() throws Exception {
+    void testProxyConnectAndUpgrade() throws Exception {
         final HttpHost target = new HttpHost("somehost", 443, "https");
         final HttpHost proxy = new HttpHost("someproxy", 8080);
         final InetAddress remote = InetAddress.getByAddress(new byte[] {10, 0, 0, 1});
@@ -426,7 +430,7 @@ public class TestBasicHttpClientConnectionManager {
 
         final ConnectionRequest connRequest1 = mgr.requestConnection(route, null);
         final HttpClientConnection conn1 = connRequest1.get(0, TimeUnit.MILLISECONDS);
-        Assert.assertNotNull(conn1);
+        Assertions.assertNotNull(conn1);
 
         final HttpClientContext context = HttpClientContext.create();
         final SocketConfig sconfig = SocketConfig.custom().build();

@@ -474,7 +474,7 @@ public class CachingExec implements ClientExecChain {
             final HttpCacheEntry entry,
             final Date now) {
         return validityPolicy.mustRevalidate(entry)
-            || (cacheConfig.isSharedCache() && validityPolicy.proxyRevalidate(entry))
+            || cacheConfig.isSharedCache() && validityPolicy.proxyRevalidate(entry)
             || explicitFreshnessRequest(request, entry, now);
     }
 
@@ -494,8 +494,8 @@ public class CachingExec implements ClientExecChain {
             final HttpRequestWrapper request,
             final HttpCacheEntry entry,
             final Date now) {
-        for(final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : request.getHeaders(HeaderConstants.CACHE_CONTROL)) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.CACHE_CONTROL_MAX_STALE.equals(elt.getName())) {
                     try {
                         final int maxstale = Integer.parseInt(elt.getValue());
@@ -584,7 +584,7 @@ public class CachingExec implements ClientExecChain {
             final HttpRoute route,
             final HttpRequestWrapper request,
             final HttpClientContext context,
-            final HttpExecutionAware execAware) throws IOException, HttpException  {
+            final HttpExecutionAware execAware) throws IOException, HttpException {
 
         final Date requestDate = getCurrentDate();
 
@@ -739,8 +739,8 @@ public class CachingExec implements ClientExecChain {
     private boolean shouldSendNotModifiedResponse(
             final HttpRequestWrapper request,
             final HttpCacheEntry responseEntry) {
-        return (suitabilityChecker.isConditional(request)
-                && suitabilityChecker.allConditionalsMatch(request, responseEntry, new Date()));
+        return suitabilityChecker.isConditional(request)
+                && suitabilityChecker.allConditionalsMatch(request, responseEntry, new Date());
     }
 
     CloseableHttpResponse revalidateCacheEntry(

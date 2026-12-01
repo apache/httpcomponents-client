@@ -160,7 +160,7 @@ public class HttpAuthenticator {
             return false;
         } catch (final MalformedChallengeException ex) {
             if (this.log.isWarnEnabled()) {
-                this.log.warn("Malformed challenge: " +  ex.getMessage());
+                this.log.warn("Malformed challenge: " + ex.getMessage());
             }
             authState.reset();
             return false;

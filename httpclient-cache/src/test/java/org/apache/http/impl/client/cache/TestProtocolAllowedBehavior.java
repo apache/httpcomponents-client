@@ -35,18 +35,18 @@ import org.apache.http.HttpVersion;
 import org.apache.http.client.methods.HttpRequestWrapper;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * This class tests behavior that is allowed (MAY) by the HTTP/1.1 protocol
  * specification and for which we have implemented the behavior in the
  * {@link CachingHttpClient}.
  */
-public class TestProtocolAllowedBehavior extends AbstractProtocolTest {
+class TestProtocolAllowedBehavior extends AbstractProtocolTest {
 
     @Test
-    public void testNonSharedCacheReturnsStaleResponseWhenRevalidationFailsForProxyRevalidate()
+    void testNonSharedCacheReturnsStaleResponseWhenRevalidationFailsForProxyRevalidate()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET","/", HttpVersion.HTTP_1_1));
@@ -69,11 +69,11 @@ public class TestProtocolAllowedBehavior extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
     }
 
     @Test
-    public void testNonSharedCacheMayCacheResponsesWithCacheControlPrivate()
+    void testNonSharedCacheMayCacheResponsesWithCacheControlPrivate()
         throws Exception {
         final HttpRequestWrapper req1 = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET","/", HttpVersion.HTTP_1_1));
@@ -90,6 +90,6 @@ public class TestProtocolAllowedBehavior extends AbstractProtocolTest {
         final HttpResponse result = impl.execute(route, req2, context, null);
         verifyMocks();
 
-        Assert.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK, result.getStatusLine().getStatusCode());
     }
 }

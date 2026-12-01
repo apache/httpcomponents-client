@@ -26,8 +26,8 @@
  */
 package org.apache.http.impl.client.cache;
 
-import static junit.framework.TestCase.assertNull;
-import static junit.framework.TestCase.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.util.Date;
@@ -46,15 +46,16 @@ import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.InputStreamEntity;
 import org.apache.http.message.BasicHttpEntityEnclosingRequest;
 import org.apache.http.message.BasicHttpResponse;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
 
-public class TestResponseProtocolCompliance {
+class TestResponseProtocolCompliance {
 
     private ResponseProtocolCompliance impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         impl = new ResponseProtocolCompliance();
     }
 
@@ -87,7 +88,7 @@ public class TestResponseProtocolCompliance {
     }
 
     @Test
-    public void consumesBodyIfOriginSendsOneInResponseToHEAD() throws Exception {
+    void consumesBodyIfOriginSendsOneInResponseToHEAD() throws Exception {
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(new HttpHead("http://foo.example.com/"));
         final int nbytes = 128;
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
@@ -103,18 +104,20 @@ public class TestResponseProtocolCompliance {
         assertTrue(closed.set || bais.read() == -1);
     }
 
-    @Test(expected=ClientProtocolException.class)
-    public void throwsExceptionIfOriginReturnsPartialResponseWhenNotRequested() throws Exception {
-        final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(new HttpGet("http://foo.example.com/"));
-        final int nbytes = 128;
-        final HttpResponse resp = makePartialResponse(nbytes);
-        resp.setEntity(HttpTestUtils.makeBody(nbytes));
+    @Test
+    void throwsExceptionIfOriginReturnsPartialResponseWhenNotRequested() throws Exception {
+        Assertions.assertThrows(ClientProtocolException.class, () -> {
+            final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(new HttpGet("http://foo.example.com/"));
+            final int nbytes = 128;
+            final HttpResponse resp = makePartialResponse(nbytes);
+            resp.setEntity(HttpTestUtils.makeBody(nbytes));
 
-        impl.ensureProtocolCompliance(wrapper, resp);
+            impl.ensureProtocolCompliance(wrapper, resp);
+        });
     }
 
     @Test
-    public void consumesPartialContentFromOriginEvenIfNotRequested() throws Exception {
+    void consumesPartialContentFromOriginEvenIfNotRequested() throws Exception {
         final HttpRequestWrapper wrapper = HttpRequestWrapper.wrap(new HttpGet("http://foo.example.com/"));
         final int nbytes = 128;
         final HttpResponse resp = makePartialResponse(nbytes);
@@ -131,7 +134,7 @@ public class TestResponseProtocolCompliance {
     }
 
     @Test
-    public void consumesBodyOf100ContinueResponseIfItArrives() throws Exception {
+    void consumesBodyOf100ContinueResponseIfItArrives() throws Exception {
         final HttpEntityEnclosingRequest req = new BasicHttpEntityEnclosingRequest("POST", "/", HttpVersion.HTTP_1_1);
         final int nbytes = 128;
         req.setHeader("Content-Length","" + nbytes);

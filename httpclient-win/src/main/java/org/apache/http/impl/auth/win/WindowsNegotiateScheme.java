@@ -241,7 +241,7 @@ public class WindowsNegotiateScheme extends AuthSchemeBase {
         final String spn;
         if (this.servicePrincipalName != null) {
             spn = this.servicePrincipalName;
-        } else if(isProxy()){
+        } else if (isProxy()) {
             final HttpClientContext clientContext = HttpClientContext.adapt(context);
             final RouteInfo route = clientContext.getHttpRoute();
             if (route != null) {

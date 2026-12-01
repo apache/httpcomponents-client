@@ -99,7 +99,7 @@ public class RFC2965DomainAttributeHandler implements CommonCookieAttributeHandl
      */
     public boolean domainMatch(final String host, final String domain) {
         final boolean match = host.equals(domain)
-                        || (domain.startsWith(".") && host.endsWith(domain));
+                        || domain.startsWith(".") && host.endsWith(domain);
 
         return match;
     }
@@ -130,8 +130,8 @@ public class RFC2965DomainAttributeHandler implements CommonCookieAttributeHandl
             // Domain attribute must contain at least one embedded dot,
             // or the value must be equal to .local.
             final int dotIndex = cookieDomain.indexOf('.', 1);
-            if (((dotIndex < 0) || (dotIndex == cookieDomain.length() - 1))
-                && (!cookieDomain.equals(".local"))) {
+            if ((dotIndex < 0 || dotIndex == cookieDomain.length() - 1)
+                && !cookieDomain.equals(".local")) {
                 throw new CookieRestrictionViolationException(
                         "Domain attribute \"" + cookie.getDomain()
                         + "\" violates RFC 2965: the value contains no embedded dots "

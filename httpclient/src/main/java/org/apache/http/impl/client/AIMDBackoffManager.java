@@ -84,7 +84,7 @@ public class AIMDBackoffManager implements BackoffManager {
 
     @Override
     public void backOff(final HttpRoute route) {
-        synchronized(connPerRoute) {
+        synchronized (connPerRoute) {
             final int curr = connPerRoute.getMaxPerRoute(route);
             final Long lastUpdate = getLastUpdate(lastRouteBackoffs, route);
             final long now = clock.getCurrentTime();
@@ -105,7 +105,7 @@ public class AIMDBackoffManager implements BackoffManager {
 
     @Override
     public void probe(final HttpRoute route) {
-        synchronized(connPerRoute) {
+        synchronized (connPerRoute) {
             final int curr = connPerRoute.getMaxPerRoute(route);
             final int max = (curr >= cap) ? cap : curr + 1;
             final Long lastProbe = getLastUpdate(lastRouteProbes, route);

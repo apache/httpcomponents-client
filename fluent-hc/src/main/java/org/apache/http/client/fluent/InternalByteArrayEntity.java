@@ -55,8 +55,8 @@ class InternalByteArrayEntity extends AbstractHttpEntity implements Cloneable {
     public InternalByteArrayEntity(final byte[] b, final int off, final int len, final ContentType contentType) {
         super();
         Args.notNull(b, "Source byte array");
-        if ((off < 0) || (off > b.length) || (len < 0) ||
-                ((off + len) < 0) || ((off + len) > b.length)) {
+        if (off < 0 || off > b.length || len < 0 ||
+                (off + len) < 0 || (off + len) > b.length) {
             throw new IndexOutOfBoundsException("off: " + off + " len: " + len + " b.length: " + b.length);
         }
         this.b = b;

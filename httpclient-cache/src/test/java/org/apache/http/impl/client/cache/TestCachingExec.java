@@ -36,7 +36,7 @@ import static org.easymock.classextension.EasyMock.createMockBuilder;
 import static org.easymock.classextension.EasyMock.createNiceMock;
 import static org.easymock.classextension.EasyMock.replay;
 import static org.easymock.classextension.EasyMock.verify;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -66,12 +66,12 @@ import org.apache.http.message.BasicStatusLine;
 import org.apache.http.protocol.HTTP;
 import org.easymock.IExpectationSetters;
 import org.easymock.EasyMock;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("boxing") // test code
-public class TestCachingExec extends TestCachingExecChain {
+class TestCachingExec extends TestCachingExecChain {
 
     private static final String GET_CURRENT_DATE = "getCurrentDate";
 
@@ -90,8 +90,8 @@ public class TestCachingExec extends TestCachingExecChain {
     private Date responseDate;
 
     @Override
-    @Before
-    public void setUp() {
+    @BeforeEach
+    protected void setUp() {
         super.setUp();
 
         mockBackendResponse = createNiceMock(CloseableHttpResponse.class);
@@ -152,7 +152,7 @@ public class TestCachingExec extends TestCachingExecChain {
 
 
     @Test
-    public void testRequestThatCannotBeServedFromCacheCausesBackendRequest() throws Exception {
+    void testRequestThatCannotBeServedFromCacheCausesBackendRequest() throws Exception {
         cacheInvalidatorWasCalled();
         requestPolicyAllowsCaching(false);
         mockImplMethods(CALL_BACKEND);
@@ -164,11 +164,11 @@ public class TestCachingExec extends TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context);
         verifyMocks();
 
-        Assert.assertSame(mockBackendResponse, result);
+        Assertions.assertSame(mockBackendResponse, result);
     }
 
     @Test
-    public void testCacheMissCausesBackendRequest() throws Exception {
+    void testCacheMissCausesBackendRequest() throws Exception {
         mockImplMethods(CALL_BACKEND);
         requestPolicyAllowsCaching(true);
         getCacheEntryReturns(null);
@@ -182,14 +182,14 @@ public class TestCachingExec extends TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context);
         verifyMocks();
 
-        Assert.assertSame(mockBackendResponse, result);
-        Assert.assertEquals(1, impl.getCacheMisses());
-        Assert.assertEquals(0, impl.getCacheHits());
-        Assert.assertEquals(0, impl.getCacheUpdates());
+        Assertions.assertSame(mockBackendResponse, result);
+        Assertions.assertEquals(1, impl.getCacheMisses());
+        Assertions.assertEquals(0, impl.getCacheHits());
+        Assertions.assertEquals(0, impl.getCacheUpdates());
     }
 
     @Test
-    public void testUnsuitableUnvalidatableCacheEntryCausesBackendRequest() throws Exception {
+    void testUnsuitableUnvalidatableCacheEntryCausesBackendRequest() throws Exception {
         mockImplMethods(CALL_BACKEND);
         requestPolicyAllowsCaching(true);
         requestIsFatallyNonCompliant(null);
@@ -208,14 +208,14 @@ public class TestCachingExec extends TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context);
         verifyMocks();
 
-        Assert.assertSame(mockBackendResponse, result);
-        Assert.assertEquals(0, impl.getCacheMisses());
-        Assert.assertEquals(1, impl.getCacheHits());
-        Assert.assertEquals(1, impl.getCacheUpdates());
+        Assertions.assertSame(mockBackendResponse, result);
+        Assertions.assertEquals(0, impl.getCacheMisses());
+        Assertions.assertEquals(1, impl.getCacheHits());
+        Assertions.assertEquals(1, impl.getCacheUpdates());
     }
 
     @Test
-    public void testUnsuitableValidatableCacheEntryCausesRevalidation() throws Exception {
+    void testUnsuitableValidatableCacheEntryCausesRevalidation() throws Exception {
         mockImplMethods(REVALIDATE_CACHE_ENTRY);
         requestPolicyAllowsCaching(true);
         requestIsFatallyNonCompliant(null);
@@ -238,20 +238,20 @@ public class TestCachingExec extends TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context);
         verifyMocks();
 
-        Assert.assertSame(mockBackendResponse, result);
-        Assert.assertEquals(0, impl.getCacheMisses());
-        Assert.assertEquals(1, impl.getCacheHits());
-        Assert.assertEquals(0, impl.getCacheUpdates());
+        Assertions.assertSame(mockBackendResponse, result);
+        Assertions.assertEquals(0, impl.getCacheMisses());
+        Assertions.assertEquals(1, impl.getCacheHits());
+        Assertions.assertEquals(0, impl.getCacheUpdates());
     }
 
     @Test
-    public void testRevalidationCallsHandleBackEndResponseWhenNot200Or304() throws Exception {
+    void testRevalidationCallsHandleBackEndResponseWhenNot200Or304() throws Exception {
         mockImplMethods(GET_CURRENT_DATE, HANDLE_BACKEND_RESPONSE);
 
         final HttpRequestWrapper validate = HttpRequestWrapper.wrap(
                 new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1));
         final CloseableHttpResponse originResponse = Proxies.enhanceResponse(
-                new BasicHttpResponse(HttpVersion.HTTP_1_1,  HttpStatus.SC_NOT_FOUND, "Not Found"));
+                new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_NOT_FOUND, "Not Found"));
         final CloseableHttpResponse finalResponse = Proxies.enhanceResponse(
                 HttpTestUtils.make200Response());
 
@@ -271,11 +271,11 @@ public class TestCachingExec extends TestCachingExecChain {
             impl.revalidateCacheEntry(route, request, context, null, entry);
         verifyMocks();
 
-        Assert.assertSame(finalResponse, result);
+        Assertions.assertSame(finalResponse, result);
     }
 
     @Test
-    public void testRevalidationUpdatesCacheEntryAndPutsItToCacheWhen304ReturningCachedResponse()
+    void testRevalidationUpdatesCacheEntryAndPutsItToCacheWhen304ReturningCachedResponse()
             throws Exception {
 
         mockImplMethods(GET_CURRENT_DATE);
@@ -307,7 +307,7 @@ public class TestCachingExec extends TestCachingExecChain {
     }
 
     @Test
-    public void testRevalidationRewritesAbsoluteUri() throws Exception {
+    void testRevalidationRewritesAbsoluteUri() throws Exception {
 
         mockImplMethods(GET_CURRENT_DATE);
 
@@ -326,7 +326,7 @@ public class TestCachingExec extends TestCachingExecChain {
 
         final CloseableHttpResponse resp = mockBackend.execute(EasyMock.isA(HttpRoute.class),
                 eqRequest(relativeValidate), EasyMock.isA(HttpClientContext.class),
-                EasyMock.<HttpExecutionAware> isNull());
+                EasyMock.<HttpExecutionAware>isNull());
         expect(resp).andReturn(originResponse);
 
         getCurrentDateReturns(responseDate);
@@ -337,7 +337,7 @@ public class TestCachingExec extends TestCachingExecChain {
     }
 
     @Test
-    public void testEndlessResponsesArePassedThrough() throws Exception {
+    void testEndlessResponsesArePassedThrough() throws Exception {
         impl = createCachingExecChain(mockBackend, new BasicHttpCache(), CacheConfig.DEFAULT);
 
         final HttpResponse resp1 = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
@@ -387,7 +387,7 @@ public class TestCachingExec extends TestCachingExecChain {
     }
 
     @Test
-    public void testCallBackendMakesBackEndRequestAndHandlesResponse() throws Exception {
+    void testCallBackendMakesBackEndRequestAndHandlesResponse() throws Exception {
         mockImplMethods(GET_CURRENT_DATE, HANDLE_BACKEND_RESPONSE);
         final HttpResponse resp = new BasicHttpResponse(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "OK");
         getCurrentDateReturns(requestDate);
@@ -403,7 +403,7 @@ public class TestCachingExec extends TestCachingExecChain {
     }
 
     @Test
-    public void testDoesNotFlushCachesOnCacheHit() throws Exception {
+    void testDoesNotFlushCachesOnCacheHit() throws Exception {
         requestPolicyAllowsCaching(true);
         requestIsFatallyNonCompliant(null);
 
@@ -419,7 +419,7 @@ public class TestCachingExec extends TestCachingExecChain {
         final HttpResponse result = impl.execute(route, request, context);
         verifyMocks();
 
-        Assert.assertSame(mockBackendResponse, result);
+        Assertions.assertSame(mockBackendResponse, result);
     }
 
     private IExpectationSetters<CloseableHttpResponse> implExpectsAnyRequestAndReturn(
@@ -436,7 +436,7 @@ public class TestCachingExec extends TestCachingExecChain {
         expect(mockCache.getVariantCacheEntriesWithEtags(host, request)).andReturn(result);
     }
 
-    private void cacheInvalidatorWasCalled()  throws IOException {
+    private void cacheInvalidatorWasCalled() throws IOException {
         mockCache.flushInvalidatedCacheEntriesFor(
                 (HttpHost)anyObject(),
                 (HttpRequest)anyObject());

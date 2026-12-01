@@ -65,11 +65,11 @@ import org.apache.http.protocol.ResponseContent;
 import org.apache.http.protocol.ResponseDate;
 import org.apache.http.protocol.ResponseServer;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestClientReauthentication extends LocalServerTestBase {
+class TestClientReauthentication extends LocalServerTestBase {
 
     public class ResponseBasicUnauthorized implements HttpResponseInterceptor {
 
@@ -84,8 +84,8 @@ public class TestClientReauthentication extends LocalServerTestBase {
 
     }
 
-    @Before @Override
-    public void setUp() throws Exception {
+    @BeforeEach @Override
+    protected void setUp() throws Exception {
         super.setUp();
         final HttpProcessor httpproc = HttpProcessorBuilder.create()
             .add(new ResponseDate())
@@ -154,7 +154,7 @@ public class TestClientReauthentication extends LocalServerTestBase {
     }
 
     @Test
-    public void testBasicAuthenticationSuccess() throws Exception {
+    void testBasicAuthenticationSuccess() throws Exception {
         this.serverBootstrap.registerHandler("*", new AuthHandler());
 
         final BasicSchemeFactory myBasicAuthSchemeFactory = new BasicSchemeFactory() {
@@ -206,8 +206,8 @@ public class TestClientReauthentication extends LocalServerTestBase {
             httpget.setConfig(config);
             final HttpResponse response = this.httpclient.execute(target, httpget, context);
             final HttpEntity entity = response.getEntity();
-            Assert.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-            Assert.assertNotNull(entity);
+            Assertions.assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
+            Assertions.assertNotNull(entity);
             EntityUtils.consume(entity);
         }
     }

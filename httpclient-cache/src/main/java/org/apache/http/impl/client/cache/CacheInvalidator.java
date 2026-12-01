@@ -82,7 +82,7 @@ class CacheInvalidator implements HttpCacheInvalidator {
      * @param req The HttpRequest to that host
      */
     @Override
-    public void flushInvalidatedCacheEntries(final HttpHost host, final HttpRequest req)  {
+    public void flushInvalidatedCacheEntries(final HttpHost host, final HttpRequest req) {
         final String theUri = cacheKeyGenerator.getURI(host, req);
         final HttpCacheEntry parent = getEntry(theUri);
 
@@ -118,7 +118,7 @@ class CacheInvalidator implements HttpCacheInvalidator {
     }
 
     private boolean requestIsGet(final HttpRequest req) {
-        return req.getRequestLine().getMethod().equals((HeaderConstants.GET_METHOD));
+        return req.getRequestLine().getMethod().equals(HeaderConstants.GET_METHOD);
     }
 
     private boolean isAHeadCacheEntry(final HttpCacheEntry parentCacheEntry) {
@@ -278,7 +278,7 @@ class CacheInvalidator implements HttpCacheInvalidator {
         if (entryEtag == null || responseEtag == null) {
             return false;
         }
-        return (!entryEtag.getValue().equals(responseEtag.getValue()));
+        return !entryEtag.getValue().equals(responseEtag.getValue());
     }
 
     private boolean responseDateOlderThanEntryDate(final HttpResponse response,

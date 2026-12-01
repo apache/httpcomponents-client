@@ -70,11 +70,11 @@ class CacheValidityPolicy {
             return 0;
         }
         final long diff = expiry.getTime() - dateValue.getTime();
-        return (diff / 1000);
+        return diff / 1000;
     }
 
     public boolean isResponseFresh(final HttpCacheEntry entry, final Date now) {
-        return (getCurrentAgeSecs(entry, now) < getFreshnessLifetimeSecs(entry));
+        return getCurrentAgeSecs(entry, now) < getFreshnessLifetimeSecs(entry);
     }
 
     /**
@@ -92,7 +92,7 @@ class CacheValidityPolicy {
      */
     public boolean isResponseHeuristicallyFresh(final HttpCacheEntry entry,
             final Date now, final float coefficient, final long defaultLifetime) {
-        return (getCurrentAgeSecs(entry, now) < getHeuristicFreshnessLifetimeSecs(entry, coefficient, defaultLifetime));
+        return getCurrentAgeSecs(entry, now) < getHeuristicFreshnessLifetimeSecs(entry, coefficient, defaultLifetime);
     }
 
     public long getHeuristicFreshnessLifetimeSecs(final HttpCacheEntry entry,
@@ -126,7 +126,7 @@ class CacheValidityPolicy {
 
     public boolean mayReturnStaleWhileRevalidating(final HttpCacheEntry entry, final Date now) {
         for (final Header h : entry.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.STALE_WHILE_REVALIDATE.equalsIgnoreCase(elt.getName())) {
                     try {
                         final int allowedStalenessLifetime = Integer.parseInt(elt.getValue());
@@ -154,8 +154,8 @@ class CacheValidityPolicy {
 
     private boolean mayReturnStaleIfError(final Header[] headers, final long stalenessSecs) {
         boolean result = false;
-        for(final Header h : headers) {
-            for(final HeaderElement elt : h.getElements()) {
+        for (final Header h : headers) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (HeaderConstants.STALE_IF_ERROR.equals(elt.getName())) {
                     try {
                         final int staleIfErrorSecs = Integer.parseInt(elt.getValue());
@@ -216,7 +216,7 @@ class CacheValidityPolicy {
      */
     protected boolean contentLengthHeaderMatchesActualLength(final HttpCacheEntry entry) {
         return !hasContentLengthHeader(entry) ||
-                (entry.getResource() != null && getContentLengthValue(entry) == entry.getResource().length());
+                entry.getResource() != null && getContentLengthValue(entry) == entry.getResource().length();
     }
 
     protected long getApparentAgeSecs(final HttpCacheEntry entry) {
@@ -228,7 +228,7 @@ class CacheValidityPolicy {
         if (diff < 0L) {
             return 0;
         }
-        return (diff / 1000);
+        return diff / 1000;
     }
 
     protected long getAgeValue(final HttpCacheEntry entry) {
@@ -256,7 +256,7 @@ class CacheValidityPolicy {
 
     protected long getResponseDelaySecs(final HttpCacheEntry entry) {
         final long diff = entry.getResponseDate().getTime() - entry.getRequestDate().getTime();
-        return (diff / 1000L);
+        return diff / 1000L;
     }
 
     protected long getCorrectedInitialAgeSecs(final HttpCacheEntry entry) {
@@ -265,7 +265,7 @@ class CacheValidityPolicy {
 
     protected long getResidentTimeSecs(final HttpCacheEntry entry, final Date now) {
         final long diff = now.getTime() - entry.getResponseDate().getTime();
-        return (diff / 1000L);
+        return diff / 1000L;
     }
 
     protected long getMaxAge(final HttpCacheEntry entry) {
@@ -300,7 +300,7 @@ class CacheValidityPolicy {
     public boolean hasCacheControlDirective(final HttpCacheEntry entry,
             final String directive) {
         for (final Header h : entry.getHeaders(HeaderConstants.CACHE_CONTROL)) {
-            for(final HeaderElement elt : h.getElements()) {
+            for (final HeaderElement elt : h.getElements()) {
                 if (directive.equalsIgnoreCase(elt.getName())) {
                     return true;
                 }
@@ -315,7 +315,7 @@ class CacheValidityPolicy {
         if (age <= freshness) {
             return 0L;
         }
-        return (age - freshness);
+        return age - freshness;
     }
 
 

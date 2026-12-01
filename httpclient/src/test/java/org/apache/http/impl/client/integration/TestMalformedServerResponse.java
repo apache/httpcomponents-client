@@ -43,10 +43,10 @@ import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.protocol.HttpRequestHandler;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestMalformedServerResponse extends LocalServerTestBase {
+class TestMalformedServerResponse extends LocalServerTestBase {
 
     static class BrokenServerConnection extends DefaultBHttpServerConnection {
 
@@ -84,7 +84,7 @@ public class TestMalformedServerResponse extends LocalServerTestBase {
     }
 
     @Test
-    public void testNoContentResponseWithGarbage() throws Exception {
+    void testNoContentResponseWithGarbage() throws Exception {
         this.serverBootstrap.setConnectionFactory(new BrokenServerConnectionFactory());
         this.serverBootstrap.registerHandler("/nostuff", new HttpRequestHandler() {
 
@@ -114,7 +114,7 @@ public class TestMalformedServerResponse extends LocalServerTestBase {
         final HttpGet get1 = new HttpGet("/nostuff");
         final CloseableHttpResponse response1 = this.httpclient.execute(target, get1);
         try {
-            Assert.assertEquals(HttpStatus.SC_NO_CONTENT, response1.getStatusLine().getStatusCode());
+            Assertions.assertEquals(HttpStatus.SC_NO_CONTENT, response1.getStatusLine().getStatusCode());
             EntityUtils.consume(response1.getEntity());
         } finally {
             response1.close();
@@ -122,7 +122,7 @@ public class TestMalformedServerResponse extends LocalServerTestBase {
         final HttpGet get2 = new HttpGet("/stuff");
         final CloseableHttpResponse response2 = this.httpclient.execute(target, get2);
         try {
-            Assert.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
+            Assertions.assertEquals(HttpStatus.SC_OK, response2.getStatusLine().getStatusCode());
             EntityUtils.consume(response2.getEntity());
         } finally {
             response2.close();

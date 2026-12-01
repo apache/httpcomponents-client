@@ -37,7 +37,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import junit.framework.TestCase;
+
 import net.sf.ehcache.Ehcache;
 import net.sf.ehcache.Element;
 
@@ -47,17 +47,22 @@ import org.apache.http.client.cache.HttpCacheUpdateCallback;
 import org.apache.http.client.cache.HttpCacheUpdateException;
 import org.apache.http.impl.client.cache.CacheConfig;
 import org.apache.http.impl.client.cache.HttpTestUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.fail;
 
 @SuppressWarnings("boxing") // test code
-public class TestEhcacheHttpCacheStorage extends TestCase {
+class TestEhcacheHttpCacheStorage {
 
     private Ehcache mockCache;
     private EhcacheHttpCacheStorage impl;
     private HttpCacheEntrySerializer mockSerializer;
 
-    @Override
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         mockCache = mock(Ehcache.class);
         final CacheConfig config = CacheConfig.custom().setMaxUpdateRetries(1).build();
         mockSerializer = mock(HttpCacheEntrySerializer.class);
@@ -65,7 +70,7 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCachePut() throws IOException {
+    void testCachePut() throws IOException {
         final String key = "foo";
         final HttpCacheEntry value = HttpTestUtils.makeCacheEntry();
 
@@ -78,7 +83,7 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheGetNullEntry() throws IOException {
+    void testCacheGetNullEntry() throws IOException {
         final String key = "foo";
 
         when(mockCache.get(key)).thenReturn(null);
@@ -91,7 +96,7 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheGet() throws IOException {
+    void testCacheGet() throws IOException {
         final String key = "foo";
         final HttpCacheEntry cachedValue = HttpTestUtils.makeCacheEntry();
 
@@ -111,7 +116,7 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheRemove() {
+    void testCacheRemove() {
         final String key = "foo";
 
         when(mockCache.remove(key)).thenReturn(true);
@@ -121,15 +126,15 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheUpdateNullEntry() throws IOException, HttpCacheUpdateException {
+    void testCacheUpdateNullEntry() throws IOException, HttpCacheUpdateException {
         final String key = "foo";
         final HttpCacheEntry updatedValue = HttpTestUtils.makeCacheEntry();
 
         final Element element = new Element(key, new byte[]{});
 
-        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback(){
+        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback() {
             @Override
-            public HttpCacheEntry update(final HttpCacheEntry old){
+            public HttpCacheEntry update(final HttpCacheEntry old) {
                 assertNull(old);
                 return updatedValue;
             }
@@ -149,16 +154,16 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheUpdate() throws IOException, HttpCacheUpdateException {
+    void testCacheUpdate() throws IOException, HttpCacheUpdateException {
         final String key = "foo";
         final HttpCacheEntry existingValue = HttpTestUtils.makeCacheEntry();
         final HttpCacheEntry updatedValue = HttpTestUtils.makeCacheEntry();
 
         final Element existingElement = new Element(key, new byte[]{});
 
-        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback(){
+        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback() {
             @Override
-            public HttpCacheEntry update(final HttpCacheEntry old){
+            public HttpCacheEntry update(final HttpCacheEntry old) {
                 assertEquals(existingValue, old);
                 return updatedValue;
             }
@@ -181,16 +186,16 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testSingleCacheUpdateRetry() throws IOException, HttpCacheUpdateException {
+    void testSingleCacheUpdateRetry() throws IOException, HttpCacheUpdateException {
         final String key = "foo";
         final HttpCacheEntry existingValue = HttpTestUtils.makeCacheEntry();
         final HttpCacheEntry updatedValue = HttpTestUtils.makeCacheEntry();
 
         final Element existingElement = new Element(key, new byte[]{});
 
-        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback(){
+        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback() {
             @Override
-            public HttpCacheEntry update(final HttpCacheEntry old){
+            public HttpCacheEntry update(final HttpCacheEntry old) {
                 assertEquals(existingValue, old);
                 return updatedValue;
             }
@@ -212,16 +217,16 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
     }
 
     @Test
-    public void testCacheUpdateFail() throws IOException {
+    void testCacheUpdateFail() throws IOException {
         final String key = "foo";
         final HttpCacheEntry existingValue = HttpTestUtils.makeCacheEntry();
         final HttpCacheEntry updatedValue = HttpTestUtils.makeCacheEntry();
 
         final Element existingElement = new Element(key, new byte[]{});
 
-        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback(){
+        final HttpCacheUpdateCallback callback = new HttpCacheUpdateCallback() {
             @Override
-            public HttpCacheEntry update(final HttpCacheEntry old){
+            public HttpCacheEntry update(final HttpCacheEntry old) {
                 assertEquals(existingValue, old);
                 return updatedValue;
             }
@@ -234,10 +239,10 @@ public class TestEhcacheHttpCacheStorage extends TestCase {
         // update but fail
         when(mockCache.replace(same(existingElement), isA(Element.class))).thenReturn(false);
 
-        try{
+        try {
             impl.updateEntry(key, callback);
             fail("Expected HttpCacheUpdateException");
-        } catch (final HttpCacheUpdateException e) { }
+        } catch (final HttpCacheUpdateException expected) { }
 
         verify(mockCache, times(2)).get(key);
         verify(mockSerializer, times(2)).readFrom(isA(InputStream.class));

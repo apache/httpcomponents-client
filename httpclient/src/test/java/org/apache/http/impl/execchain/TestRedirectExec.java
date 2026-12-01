@@ -50,9 +50,9 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.conn.routing.HttpRoutePlanner;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.auth.NTLMScheme;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Matchers;
@@ -65,7 +65,7 @@ import java.io.InputStream;
 import java.util.List;
 
 @SuppressWarnings({"boxing","static-access"}) // test code
-public class TestRedirectExec {
+class TestRedirectExec {
 
     @Mock
     private ClientExecChain requestExecutor;
@@ -79,15 +79,15 @@ public class TestRedirectExec {
     private RedirectExec redirectExec;
     private HttpHost target;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         MockitoAnnotations.initMocks(this);
         redirectExec = new RedirectExec(requestExecutor, httpRoutePlanner, redirectStrategy);
         target = new HttpHost("localhost", 80);
     }
 
     @Test
-    public void testFundamentals() throws Exception {
+    void testFundamentals() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpGet get = new HttpGet("/test");
         get.addHeader("header", "this");
@@ -143,15 +143,15 @@ public class TestRedirectExec {
                 Mockito.same(execAware));
 
         final List<HttpRequestWrapper> allValues = reqCaptor.getAllValues();
-        Assert.assertNotNull(allValues);
-        Assert.assertEquals(2, allValues.size());
-        Assert.assertSame(request, allValues.get(0));
+        Assertions.assertNotNull(allValues);
+        Assertions.assertEquals(2, allValues.size());
+        Assertions.assertSame(request, allValues.get(0));
         final HttpRequestWrapper redirectWrapper = allValues.get(1);
         final Header[] headers = redirectWrapper.getHeaders("header");
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(2, headers.length);
-        Assert.assertEquals("this", headers[0].getValue());
-        Assert.assertEquals("that", headers[1].getValue());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(2, headers.length);
+        Assertions.assertEquals("this", headers[0].getValue());
+        Assertions.assertEquals("that", headers[1].getValue());
 
         Mockito.verify(response1, Mockito.times(1)).close();
         Mockito.verify(inStream1, Mockito.times(1)).close();
@@ -159,80 +159,84 @@ public class TestRedirectExec {
         Mockito.verify(inStream2, Mockito.never()).close();
     }
 
-    @Test(expected = RedirectException.class)
-    public void testMaxRedirect() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
-        final RequestConfig config = RequestConfig.custom()
-                .setRedirectsEnabled(true)
-                .setMaxRedirects(3)
-                .build();
-        context.setRequestConfig(config);
+    @Test
+    void testMaxRedirect() throws Exception {
+        Assertions.assertThrows(RedirectException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
+            final RequestConfig config = RequestConfig.custom()
+                    .setRedirectsEnabled(true)
+                    .setMaxRedirects(3)
+                    .build();
+            context.setRequestConfig(config);
 
-        final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
-        final HttpGet redirect = new HttpGet("http://localhost:80/redirect");
+            final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
+            final HttpGet redirect = new HttpGet("http://localhost:80/redirect");
 
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response1);
-        Mockito.when(redirectStrategy.isRedirected(
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpResponse>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-        Mockito.when(redirectStrategy.getRedirect(
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpResponse>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(redirect);
-        Mockito.when(httpRoutePlanner.determineRoute(
-                Mockito.eq(target),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(route);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response1);
+            Mockito.when(redirectStrategy.isRedirected(
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpResponse>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+            Mockito.when(redirectStrategy.getRedirect(
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpResponse>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(redirect);
+            Mockito.when(httpRoutePlanner.determineRoute(
+                    Mockito.eq(target),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(route);
 
-        redirectExec.execute(route, request, context, execAware);
-    }
-
-    @Test(expected = HttpException.class)
-    public void testRelativeRedirect() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
-
-        final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
-        final CloseableHttpResponse response2 = Mockito.mock(CloseableHttpResponse.class);
-        final HttpGet redirect = new HttpGet("/redirect");
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response1);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                HttpRequestWrapperMatcher.same(redirect),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response2);
-        Mockito.when(redirectStrategy.isRedirected(
-                Mockito.same(get),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-        Mockito.when(redirectStrategy.getRedirect(
-                Mockito.same(get),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any())).thenReturn(redirect);
-        Mockito.when(httpRoutePlanner.determineRoute(
-                Mockito.eq(target),
-                Mockito.<HttpRequestWrapper>any(),
-                Mockito.<HttpClientContext>any())).thenReturn(route);
-
-        redirectExec.execute(route, request, context, execAware);
+            redirectExec.execute(route, request, context, execAware);
+        });
     }
 
     @Test
-    public void testCrossSiteRedirect() throws Exception {
+    void testRelativeRedirect() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
+
+            final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
+            final CloseableHttpResponse response2 = Mockito.mock(CloseableHttpResponse.class);
+            final HttpGet redirect = new HttpGet("/redirect");
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.same(request),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response1);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    HttpRequestWrapperMatcher.same(redirect),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response2);
+            Mockito.when(redirectStrategy.isRedirected(
+                    Mockito.same(get),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+            Mockito.when(redirectStrategy.getRedirect(
+                    Mockito.same(get),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any())).thenReturn(redirect);
+            Mockito.when(httpRoutePlanner.determineRoute(
+                    Mockito.eq(target),
+                    Mockito.<HttpRequestWrapper>any(),
+                    Mockito.<HttpClientContext>any())).thenReturn(route);
+
+            redirectExec.execute(route, request, context, execAware);
+        });
+    }
+
+    @Test
+    void testCrossSiteRedirect() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpGet get = new HttpGet("/test");
         final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
@@ -275,78 +279,82 @@ public class TestRedirectExec {
 
         redirectExec.execute(route, request, context, execAware);
 
-        Assert.assertNotNull(context.getTargetAuthState());
-        Assert.assertEquals(AuthProtocolState.UNCHALLENGED, context.getTargetAuthState().getState());
-        Assert.assertEquals(null, context.getTargetAuthState().getAuthScheme());
-        Assert.assertNotNull(context.getProxyAuthState());
-        Assert.assertEquals(AuthProtocolState.UNCHALLENGED, context.getProxyAuthState().getState());
-        Assert.assertEquals(null, context.getProxyAuthState().getAuthScheme());
+        Assertions.assertNotNull(context.getTargetAuthState());
+        Assertions.assertEquals(AuthProtocolState.UNCHALLENGED, context.getTargetAuthState().getState());
+        Assertions.assertEquals(null, context.getTargetAuthState().getAuthScheme());
+        Assertions.assertNotNull(context.getProxyAuthState());
+        Assertions.assertEquals(AuthProtocolState.UNCHALLENGED, context.getProxyAuthState().getState());
+        Assertions.assertEquals(null, context.getProxyAuthState().getAuthScheme());
     }
 
-    @Test(expected = RuntimeException.class)
-    public void testRedirectRuntimeException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testRedirectRuntimeException() throws Exception {
+        Assertions.assertThrows(RuntimeException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response1);
-        Mockito.when(redirectStrategy.isRedirected(
-                Mockito.same(request),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-        Mockito.doThrow(new RuntimeException("Oppsie")).when(redirectStrategy.getRedirect(
-                Mockito.same(request),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any()));
+            final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.same(request),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response1);
+            Mockito.when(redirectStrategy.isRedirected(
+                    Mockito.same(request),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+            Mockito.doThrow(new RuntimeException("Oppsie")).when(redirectStrategy.getRedirect(
+                    Mockito.same(request),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any()));
 
-        try {
-            redirectExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(response1).close();
-            throw ex;
-        }
+            try {
+                redirectExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(response1).close();
+                throw ex;
+            }
+        });
     }
 
-    @Test(expected = ProtocolException.class)
-    public void testRedirectProtocolException() throws Exception {
-        final HttpRoute route = new HttpRoute(target);
-        final HttpGet get = new HttpGet("/test");
-        final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
-        final HttpClientContext context = HttpClientContext.create();
+    @Test
+    void testRedirectProtocolException() throws Exception {
+        Assertions.assertThrows(ProtocolException.class, () -> {
+            final HttpRoute route = new HttpRoute(target);
+            final HttpGet get = new HttpGet("/test");
+            final HttpRequestWrapper request = HttpRequestWrapper.wrap(get);
+            final HttpClientContext context = HttpClientContext.create();
 
-        final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
-        final InputStream inStream1 = Mockito.spy(new ByteArrayInputStream(new byte[] {1, 2, 3}));
-        final HttpEntity entity1 = EntityBuilder.create()
-                .setStream(inStream1)
-                .build();
-        Mockito.when(response1.getEntity()).thenReturn(entity1);
-        Mockito.when(requestExecutor.execute(
-                Mockito.eq(route),
-                Mockito.same(request),
-                Mockito.<HttpClientContext>any(),
-                Mockito.<HttpExecutionAware>any())).thenReturn(response1);
-        Mockito.when(redirectStrategy.isRedirected(
-                Mockito.same(get),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
-        Mockito.doThrow(new ProtocolException("Oppsie")).when(redirectStrategy).getRedirect(
-                Mockito.same(get),
-                Mockito.same(response1),
-                Mockito.<HttpClientContext>any());
+            final CloseableHttpResponse response1 = Mockito.mock(CloseableHttpResponse.class);
+            final InputStream inStream1 = Mockito.spy(new ByteArrayInputStream(new byte[] {1, 2, 3}));
+            final HttpEntity entity1 = EntityBuilder.create()
+                    .setStream(inStream1)
+                    .build();
+            Mockito.when(response1.getEntity()).thenReturn(entity1);
+            Mockito.when(requestExecutor.execute(
+                    Mockito.eq(route),
+                    Mockito.same(request),
+                    Mockito.<HttpClientContext>any(),
+                    Mockito.<HttpExecutionAware>any())).thenReturn(response1);
+            Mockito.when(redirectStrategy.isRedirected(
+                    Mockito.same(get),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any())).thenReturn(Boolean.TRUE);
+            Mockito.doThrow(new ProtocolException("Oppsie")).when(redirectStrategy).getRedirect(
+                    Mockito.same(get),
+                    Mockito.same(response1),
+                    Mockito.<HttpClientContext>any());
 
-        try {
-            redirectExec.execute(route, request, context, execAware);
-        } catch (final Exception ex) {
-            Mockito.verify(inStream1).close();
-            Mockito.verify(response1).close();
-            throw ex;
-        }
+            try {
+                redirectExec.execute(route, request, context, execAware);
+            } catch (final Exception ex) {
+                Mockito.verify(inStream1).close();
+                Mockito.verify(response1).close();
+                throw ex;
+            }
+        });
     }
 
     static class HttpRequestWrapperMatcher extends ArgumentMatcher<HttpRequestWrapper> {

@@ -167,7 +167,7 @@ class ResponseCachingPolicy {
             return false;
         }
 
-        return (cacheable || isExplicitlyCacheable(response));
+        return cacheable || isExplicitlyCacheable(response);
     }
 
     private boolean unknownStatusCode(final int status) {
@@ -195,7 +195,7 @@ class ResponseCachingPolicy {
             for (final HeaderElement elem : header.getElements()) {
                 if (HeaderConstants.CACHE_CONTROL_NO_STORE.equals(elem.getName())
                         || HeaderConstants.CACHE_CONTROL_NO_CACHE.equals(elem.getName())
-                        || (sharedCache && HeaderConstants.PRIVATE.equals(elem.getName()))) {
+                        || sharedCache && HeaderConstants.PRIVATE.equals(elem.getName())) {
                     return true;
                 }
             }
@@ -295,7 +295,7 @@ class ResponseCachingPolicy {
     private boolean from1_0Origin(final HttpResponse response) {
         final Header via = response.getFirstHeader(HeaderConstants.VIA);
         if (via != null) {
-            for(final HeaderElement elt : via.getElements()) {
+            for (final HeaderElement elt : via.getElements()) {
                 final String proto = elt.toString().split("\\s")[0];
                 if (proto.contains("/")) {
                     return proto.equals("HTTP/1.0");

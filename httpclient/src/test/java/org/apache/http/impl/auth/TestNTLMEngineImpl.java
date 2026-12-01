@@ -27,18 +27,18 @@
 package org.apache.http.impl.auth;
 
 import org.apache.http.Consts;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import java.io.ByteArrayInputStream;
 import java.security.cert.CertificateFactory;
 import java.security.cert.Certificate;
 
-public class TestNTLMEngineImpl {
+class TestNTLMEngineImpl {
 
     @Test
-    public void testMD4() throws Exception {
+    void testMD4() throws Exception {
         checkMD4("", "31d6cfe0d16ae931b73c59d7e0c089c0");
         checkMD4("a", "bde52cb31de33e46245e05fbdbd6fb24");
         checkMD4("abc", "a448017aaf21d8525fc10ae87aa6729d");
@@ -95,7 +95,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testLMResponse() throws Exception {
+    void testLMResponse() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -115,7 +115,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testNTLMResponse() throws Exception {
+    void testNTLMResponse() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -135,7 +135,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testLMv2Response() throws Exception {
+    void testLMv2Response() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -155,7 +155,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testNTLMv2Response() throws Exception {
+    void testNTLMv2Response() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -177,7 +177,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testLM2SessionResponse() throws Exception {
+    void testLM2SessionResponse() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -197,7 +197,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testNTLM2SessionResponse() throws Exception {
+    void testNTLM2SessionResponse() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -217,7 +217,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testNTLMUserSessionKey() throws Exception {
+    void testNTLMUserSessionKey() throws Exception {
         final NTLMEngineImpl.CipherGen gen = new NTLMEngineImpl.CipherGen(
             new Random(1234),
             1234L,
@@ -237,14 +237,14 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testType1Message() throws Exception {
+    void testType1Message() throws Exception {
         final byte[] bytes = new NTLMEngineImpl.Type1Message("myhost", "mydomain").getBytes();
         final byte[] bytes2 = toBytes("4E544C4D5353500001000000018208A20C000C003800000010001000280000000501280A0000000F6D00790064006F006D00610069006E004D00590048004F0053005400");
         checkArraysMatch(bytes2, bytes);
     }
 
     @Test
-    public void testType3Message() throws Exception {
+    void testType3Message() throws Exception {
         final byte[] bytes = new NTLMEngineImpl.Type3Message(
             new Random(1234),
             1234L,
@@ -267,25 +267,25 @@ public class TestNTLMEngineImpl {
     }
 
     private static String cannedCert =
-        "-----BEGIN CERTIFICATE-----\n"+
-        "MIIDIDCCAgigAwIBAgIEOqKaWTANBgkqhkiG9w0BAQsFADBSMQswCQYDVQQGEwJVUzEQMA4GA1UEBxMH\n"+
-        "TXkgQ2l0eTEYMBYGA1UEChMPTXkgT3JnYW5pemF0aW9uMRcwFQYDVQQDEw5NeSBBcHBsaWNhdGlvbjAe\n"+
-        "Fw0xNzAzMTcxNDAyMzRaFw0yNzAzMTUxNDAyMzRaMFIxCzAJBgNVBAYTAlVTMRAwDgYDVQQHEwdNeSBD\n"+
-        "aXR5MRgwFgYDVQQKEw9NeSBPcmdhbml6YXRpb24xFzAVBgNVBAMTDk15IEFwcGxpY2F0aW9uMIIBIjAN\n"+
-        "BgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArc+mbViBaHeRSt82KrJ5IF+62b/Qob95Lca4DJIislTY\n"+
-        "vLPIo0R1faBV8BkEeUQwo01srkf3RaGLCHNZnFal4KEzbtiUy6W+n08G5E9w9YG+WSwW2dmjvEI7k2a2\n"+
-        "xqlaM4NdMKL4ONPXcxfZsMDqxDgpdkaNPKpZ10NDq6rmBTkQw/OSG0z1KLtwLkF1ZQ/3mXdjVzvP83V2\n"+
-        "g17AqBazb0Z1YHsVKmkGjPqnq3niJH/6Oke4N+5k/1cE5lSJcQNGP0nqeGdJfvqQZ+gk6gH/sOngZL9X\n"+
-        "hPVkpseAwHa+xuPneDSjibLgLmMt3XGDK6jGfjdp5FWqFvAD5E3LHbW9gwIDAQABMA0GCSqGSIb3DQEB\n"+
-        "CwUAA4IBAQCpUXUHhl5LyMSO5Q0OktEc9AaFjZtVfknpPde6Zeh35Pqd2354ErvJSBWgzFAphda0oh2s\n"+
-        "OIAFkM6LJQEnVDTbXDXN+YY8e3gb9ryfh85hkhC0XI9qp17WPSkmw8XgDfvRd6YQgKm1AnLxjOCwG2jg\n"+
-        "i09iZBIWkW3ZeRAMvWPHHjvq44iZB5ZrEl0apgumS6MxpUzKOr5Pcq0jxJDw2UCj5YloFMNl+UINv2vV\n"+
-        "aL/DR6ivc61dOfN1E/VNBGkkCk/AogNyucGiFMCq9hd25Y9EbkBBqObYTH1XMX+ufsJh+6hG7KDQ1e/F\n"+
-        "nRrlhKwM2uRe+aSH0D6/erjDBT7tXvwn\n"+
+        "-----BEGIN CERTIFICATE-----\n" +
+        "MIIDIDCCAgigAwIBAgIEOqKaWTANBgkqhkiG9w0BAQsFADBSMQswCQYDVQQGEwJVUzEQMA4GA1UEBxMH\n" +
+        "TXkgQ2l0eTEYMBYGA1UEChMPTXkgT3JnYW5pemF0aW9uMRcwFQYDVQQDEw5NeSBBcHBsaWNhdGlvbjAe\n" +
+        "Fw0xNzAzMTcxNDAyMzRaFw0yNzAzMTUxNDAyMzRaMFIxCzAJBgNVBAYTAlVTMRAwDgYDVQQHEwdNeSBD\n" +
+        "aXR5MRgwFgYDVQQKEw9NeSBPcmdhbml6YXRpb24xFzAVBgNVBAMTDk15IEFwcGxpY2F0aW9uMIIBIjAN\n" +
+        "BgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArc+mbViBaHeRSt82KrJ5IF+62b/Qob95Lca4DJIislTY\n" +
+        "vLPIo0R1faBV8BkEeUQwo01srkf3RaGLCHNZnFal4KEzbtiUy6W+n08G5E9w9YG+WSwW2dmjvEI7k2a2\n" +
+        "xqlaM4NdMKL4ONPXcxfZsMDqxDgpdkaNPKpZ10NDq6rmBTkQw/OSG0z1KLtwLkF1ZQ/3mXdjVzvP83V2\n" +
+        "g17AqBazb0Z1YHsVKmkGjPqnq3niJH/6Oke4N+5k/1cE5lSJcQNGP0nqeGdJfvqQZ+gk6gH/sOngZL9X\n" +
+        "hPVkpseAwHa+xuPneDSjibLgLmMt3XGDK6jGfjdp5FWqFvAD5E3LHbW9gwIDAQABMA0GCSqGSIb3DQEB\n" +
+        "CwUAA4IBAQCpUXUHhl5LyMSO5Q0OktEc9AaFjZtVfknpPde6Zeh35Pqd2354ErvJSBWgzFAphda0oh2s\n" +
+        "OIAFkM6LJQEnVDTbXDXN+YY8e3gb9ryfh85hkhC0XI9qp17WPSkmw8XgDfvRd6YQgKm1AnLxjOCwG2jg\n" +
+        "i09iZBIWkW3ZeRAMvWPHHjvq44iZB5ZrEl0apgumS6MxpUzKOr5Pcq0jxJDw2UCj5YloFMNl+UINv2vV\n" +
+        "aL/DR6ivc61dOfN1E/VNBGkkCk/AogNyucGiFMCq9hd25Y9EbkBBqObYTH1XMX+ufsJh+6hG7KDQ1e/F\n" +
+        "nRrlhKwM2uRe+aSH0D6/erjDBT7tXvwn\n" +
         "-----END CERTIFICATE-----";
 
     @Test
-    public void testType3MessageWithCert() throws Exception {
+    void testType3MessageWithCert() throws Exception {
         final ByteArrayInputStream fis = new ByteArrayInputStream(cannedCert.getBytes(Consts.ASCII));
 
         final CertificateFactory cf = CertificateFactory.getInstance("X.509");
@@ -309,7 +309,7 @@ public class TestNTLMEngineImpl {
     }
 
     @Test
-    public void testRC4() throws Exception {
+    void testRC4() throws Exception {
         checkArraysMatch(toBytes("e37f97f2544f4d7e"),
             NTLMEngineImpl.RC4(toBytes("0a003602317a759a"),
                 toBytes("2785f595293f3e2813439d73a223810d")));
@@ -318,9 +318,9 @@ public class TestNTLMEngineImpl {
     /* Byte array check helper */
     static void checkArraysMatch(final byte[] a1, final byte[] a2)
         throws Exception {
-        Assert.assertEquals(a1.length,a2.length);
+        Assertions.assertEquals(a1.length,a2.length);
         for (int i = 0; i < a1.length; i++) {
-            Assert.assertEquals(a1[i],a2[i]);
+            Assertions.assertEquals(a1[i],a2[i]);
         }
     }
 

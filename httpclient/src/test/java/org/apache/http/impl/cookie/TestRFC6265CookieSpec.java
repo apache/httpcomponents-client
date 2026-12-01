@@ -38,15 +38,15 @@ import org.apache.http.cookie.CookieOrigin;
 import org.apache.http.cookie.MalformedCookieException;
 import org.apache.http.cookie.SetCookie;
 import org.apache.http.message.BasicHeader;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
-public class TestRFC6265CookieSpec {
+class TestRFC6265CookieSpec {
 
     @Test
-    public void testParseCookieBasics() throws Exception {
+    void testParseCookieBasics() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -58,91 +58,95 @@ public class TestRFC6265CookieSpec {
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
 
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
-        Assert.assertEquals("/path", cookie.getPath());
-        Assert.assertEquals("host", cookie.getDomain());
-        Assert.assertTrue(cookie instanceof ClientCookie);
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
+        Assertions.assertEquals("/path", cookie.getPath());
+        Assertions.assertEquals("host", cookie.getDomain());
+        Assertions.assertTrue(cookie instanceof ClientCookie);
         final ClientCookie clientCookie = (ClientCookie) cookie;
-        Assert.assertEquals("stuff", clientCookie.getAttribute("this"));
-        Assert.assertEquals(null, clientCookie.getAttribute("that"));
+        Assertions.assertEquals("stuff", clientCookie.getAttribute("this"));
+        Assertions.assertEquals(null, clientCookie.getAttribute("that"));
 
         Mockito.verify(h1).parse(Matchers.<SetCookie>any(), Matchers.eq("stuff"));
         Mockito.verify(h2, Mockito.never()).parse(Matchers.<SetCookie>any(), Matchers.anyString());
     }
 
     @Test
-    public void testParseCookieQuotedValue() throws Exception {
+    void testParseCookieQuotedValue() throws Exception {
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
 
         final Header header = new BasicHeader("Set-Cookie", "name = \" one, two, three; four \" ; this = stuff;");
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
 
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals(" one, two, three; four ", cookie.getValue());
-        Assert.assertTrue(cookie instanceof ClientCookie);
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals(" one, two, three; four ", cookie.getValue());
+        Assertions.assertTrue(cookie instanceof ClientCookie);
         final ClientCookie clientCookie = (ClientCookie) cookie;
-        Assert.assertEquals("stuff", clientCookie.getAttribute("this"));
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseCookieWrongHeader() throws Exception {
-        final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
-
-        final Header header = new BasicHeader("Set-Cookie2", "blah");
-        final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
-        cookiespec.parse(header, origin);
+        Assertions.assertEquals("stuff", clientCookie.getAttribute("this"));
     }
 
     @Test
-    public void testParseCookieMissingName() throws Exception {
+    void testParseCookieWrongHeader() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
+
+            final Header header = new BasicHeader("Set-Cookie2", "blah");
+            final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
+            cookiespec.parse(header, origin);
+        });
+    }
+
+    @Test
+    void testParseCookieMissingName() throws Exception {
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
 
         final Header header = new BasicHeader("Set-Cookie", "=blah ; this = stuff;");
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertEquals(0, cookies.size());
+        Assertions.assertEquals(0, cookies.size());
     }
 
     @Test
-    public void testParseCookieMissingValue1() throws Exception {
+    void testParseCookieMissingValue1() throws Exception {
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
 
         final Header header = new BasicHeader("Set-Cookie", "blah");
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertEquals(0, cookies.size());
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseCookieMissingValue2() throws Exception {
-        final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
-
-        final Header header = new BasicHeader("Set-Cookie", "blah;");
-        final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
-        cookiespec.parse(header, origin);
+        Assertions.assertEquals(0, cookies.size());
     }
 
     @Test
-    public void testParseCookieEmptyValue() throws Exception {
+    void testParseCookieMissingValue2() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
+
+            final Header header = new BasicHeader("Set-Cookie", "blah;");
+            final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
+            cookiespec.parse(header, origin);
+        });
+    }
+
+    @Test
+    void testParseCookieEmptyValue() throws Exception {
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
 
         final Header header = new BasicHeader("Set-Cookie", "blah=;");
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("blah", cookie.getName());
-        Assert.assertEquals("", cookie.getValue());
+        Assertions.assertEquals("blah", cookie.getName());
+        Assertions.assertEquals("", cookie.getValue());
     }
 
     @Test
-    public void testParseCookieWithAttributes() throws Exception {
+    void testParseCookieWithAttributes() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -154,21 +158,21 @@ public class TestRFC6265CookieSpec {
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
 
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
-        Assert.assertTrue(cookie instanceof ClientCookie);
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
+        Assertions.assertTrue(cookie instanceof ClientCookie);
         final ClientCookie clientCookie = (ClientCookie) cookie;
-        Assert.assertEquals("v", clientCookie.getAttribute("p1"));
-        Assert.assertEquals("v,0", clientCookie.getAttribute("p2"));
-        Assert.assertTrue(clientCookie.containsAttribute("p3"));
-        Assert.assertTrue(clientCookie.containsAttribute("p4"));
-        Assert.assertFalse(clientCookie.containsAttribute("p5"));
+        Assertions.assertEquals("v", clientCookie.getAttribute("p1"));
+        Assertions.assertEquals("v,0", clientCookie.getAttribute("p2"));
+        Assertions.assertTrue(clientCookie.containsAttribute("p3"));
+        Assertions.assertTrue(clientCookie.containsAttribute("p4"));
+        Assertions.assertFalse(clientCookie.containsAttribute("p5"));
     }
 
     @Test
-    public void testParseCookieWithAttributes2() throws Exception {
+    void testParseCookieWithAttributes2() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -180,17 +184,17 @@ public class TestRFC6265CookieSpec {
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
 
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
-        Assert.assertTrue(cookie instanceof ClientCookie);
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
+        Assertions.assertTrue(cookie instanceof ClientCookie);
         final ClientCookie clientCookie = (ClientCookie) cookie;
-        Assert.assertEquals("v", clientCookie.getAttribute("p1"));
+        Assertions.assertEquals("v", clientCookie.getAttribute("p1"));
     }
 
     @Test
-    public void testParseCookieWithAttributes3() throws Exception {
+    void testParseCookieWithAttributes3() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -202,17 +206,17 @@ public class TestRFC6265CookieSpec {
         final CookieOrigin origin = new CookieOrigin("host", 80, "/path/", true);
         final List<Cookie> cookies = cookiespec.parse(header, origin);
 
-        Assert.assertEquals(1, cookies.size());
+        Assertions.assertEquals(1, cookies.size());
         final Cookie cookie = cookies.get(0);
-        Assert.assertEquals("name", cookie.getName());
-        Assert.assertEquals("value", cookie.getValue());
-        Assert.assertTrue(cookie instanceof ClientCookie);
+        Assertions.assertEquals("name", cookie.getName());
+        Assertions.assertEquals("value", cookie.getValue());
+        Assertions.assertTrue(cookie instanceof ClientCookie);
         final ClientCookie clientCookie = (ClientCookie) cookie;
-        Assert.assertEquals("", clientCookie.getAttribute("p1"));
+        Assertions.assertEquals("", clientCookie.getAttribute("p1"));
     }
 
     @Test
-    public void testValidateCookieBasics() throws Exception {
+    void testValidateCookieBasics() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -229,7 +233,7 @@ public class TestRFC6265CookieSpec {
     }
 
     @Test
-    public void testMatchCookie() throws Exception {
+    void testMatchCookie() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -243,14 +247,14 @@ public class TestRFC6265CookieSpec {
         Mockito.when(h1.match(cookie, origin)).thenReturn(true);
         Mockito.when(h2.match(cookie, origin)).thenReturn(true);
 
-        Assert.assertTrue(cookiespec.match(cookie, origin));
+        Assertions.assertTrue(cookiespec.match(cookie, origin));
 
         Mockito.verify(h1).match(cookie, origin);
         Mockito.verify(h2).match(cookie, origin);
     }
 
     @Test
-    public void testMatchCookieNoMatch() throws Exception {
+    void testMatchCookieNoMatch() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);
@@ -264,49 +268,49 @@ public class TestRFC6265CookieSpec {
         Mockito.when(h1.match(cookie, origin)).thenReturn(false);
         Mockito.when(h2.match(cookie, origin)).thenReturn(false);
 
-        Assert.assertFalse(cookiespec.match(cookie, origin));
+        Assertions.assertFalse(cookiespec.match(cookie, origin));
 
         Mockito.verify(h1).match(cookie, origin);
         Mockito.verify(h2, Mockito.never()).match(cookie, origin);
     }
 
     @Test
-    public void testLegacy() throws Exception {
+    void testLegacy() throws Exception {
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
 
-        Assert.assertEquals(0, cookiespec.getVersion());
-        Assert.assertEquals(null, cookiespec.getVersionHeader());
+        Assertions.assertEquals(0, cookiespec.getVersion());
+        Assertions.assertEquals(null, cookiespec.getVersionHeader());
     }
 
     @Test
-    public void testFormatCookiesBasics() throws Exception {
+    void testFormatCookiesBasics() throws Exception {
         final Cookie cookie1 = new BasicClientCookie("name1", "value");
 
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
         final List<Header> headers = cookiespec.formatCookies(Arrays.asList(cookie1));
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
         final Header header = headers.get(0);
-        Assert.assertEquals("Cookie", header.getName());
-        Assert.assertEquals("name1=value", header.getValue());
+        Assertions.assertEquals("Cookie", header.getName());
+        Assertions.assertEquals("name1=value", header.getValue());
     }
 
     @Test
-    public void testFormatCookiesIllegalCharsInValue() throws Exception {
+    void testFormatCookiesIllegalCharsInValue() throws Exception {
         final Cookie cookie1 = new BasicClientCookie("name1", "value");
         final Cookie cookie2 = new BasicClientCookie("name2", "some value");
         final Cookie cookie3 = new BasicClientCookie("name3", "\"\\\"");
         final RFC6265CookieSpec cookiespec = new RFC6265CookieSpec();
         final List<Header> headers = cookiespec.formatCookies(Arrays.asList(cookie1, cookie2, cookie3));
-        Assert.assertNotNull(headers);
-        Assert.assertEquals(1, headers.size());
+        Assertions.assertNotNull(headers);
+        Assertions.assertEquals(1, headers.size());
         final Header header = headers.get(0);
-        Assert.assertEquals("Cookie", header.getName());
-        Assert.assertEquals("name1=value; name2=\"some value\"; name3=\"\\\"\\\\\\\"\"", header.getValue());
+        Assertions.assertEquals("Cookie", header.getName());
+        Assertions.assertEquals("name1=value; name2=\"some value\"; name3=\"\\\"\\\\\\\"\"", header.getValue());
     }
 
     @Test
-    public void testParseCookieMultipleAttributes() throws Exception {
+    void testParseCookieMultipleAttributes() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("this");
 
@@ -321,7 +325,7 @@ public class TestRFC6265CookieSpec {
     }
 
     @Test
-    public void testParseCookieMaxAgeOverExpires() throws Exception {
+    void testParseCookieMaxAgeOverExpires() throws Exception {
         final CommonCookieAttributeHandler h1 = Mockito.mock(CommonCookieAttributeHandler.class);
         Mockito.when(h1.getAttributeName()).thenReturn("Expires");
         final CommonCookieAttributeHandler h2 = Mockito.mock(CommonCookieAttributeHandler.class);

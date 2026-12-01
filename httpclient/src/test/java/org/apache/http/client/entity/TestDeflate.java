@@ -33,13 +33,13 @@ import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestDeflate {
+class TestDeflate {
 
     @Test
-    public void testCompressDecompress() throws Exception {
+    void testCompressDecompress() throws Exception {
 
         final String s = "some kind of text";
         final byte[] input = s.getBytes(Consts.ASCII);
@@ -52,7 +52,7 @@ public class TestDeflate {
         final int len = compresser.deflate(compressed);
 
         final HttpEntity entity = new DeflateDecompressingEntity(new ByteArrayEntity(compressed, 0, len));
-        Assert.assertEquals(s, EntityUtils.toString(entity));
+        Assertions.assertEquals(s, EntityUtils.toString(entity));
     }
 
 }

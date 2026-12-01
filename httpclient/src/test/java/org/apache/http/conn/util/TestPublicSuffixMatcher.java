@@ -32,11 +32,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.List;
 
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestPublicSuffixMatcher {
+class TestPublicSuffixMatcher {
 
     private static final String SOURCE_FILE = "suffixlistmatcher.txt";
 
@@ -44,100 +44,100 @@ public class TestPublicSuffixMatcher {
 
     private static final Charset UTF_8 = Charset.forName("UTF-8");
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         final ClassLoader classLoader = getClass().getClassLoader();
         final InputStream in = classLoader.getResourceAsStream(SOURCE_FILE);
-        Assert.assertNotNull(in);
+        Assertions.assertNotNull(in);
         final List<PublicSuffixList> lists = new PublicSuffixListParser().parseByType(
                 new InputStreamReader(in, UTF_8));
         matcher = new PublicSuffixMatcher(lists);
     }
 
     @Test
-    public void testGetDomainRootAnyType() {
+    void testGetDomainRootAnyType() {
         // Private
-        Assert.assertEquals("xx", matcher.getDomainRoot("example.XX"));
-        Assert.assertEquals("xx", matcher.getDomainRoot("www.example.XX"));
-        Assert.assertEquals("xx", matcher.getDomainRoot("www.blah.blah.example.XX"));
-        Assert.assertEquals("appspot.com", matcher.getDomainRoot("example.appspot.com"));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("example.XX"));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("www.example.XX"));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("www.blah.blah.example.XX"));
+        Assertions.assertEquals("appspot.com", matcher.getDomainRoot("example.appspot.com"));
         // Too short
-        Assert.assertEquals(null, matcher.getDomainRoot("jp"));
-        Assert.assertEquals(null, matcher.getDomainRoot("ac.jp"));
-        Assert.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp"));
+        Assertions.assertEquals(null, matcher.getDomainRoot("jp"));
+        Assertions.assertEquals(null, matcher.getDomainRoot("ac.jp"));
+        Assertions.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp"));
         // ICANN
-        Assert.assertEquals("metro.tokyo.jp", matcher.getDomainRoot("metro.tokyo.jp"));
-        Assert.assertEquals("blah.blah.tokyo.jp", matcher.getDomainRoot("blah.blah.tokyo.jp"));
-        Assert.assertEquals("blah.ac.jp", matcher.getDomainRoot("blah.blah.ac.jp"));
+        Assertions.assertEquals("metro.tokyo.jp", matcher.getDomainRoot("metro.tokyo.jp"));
+        Assertions.assertEquals("blah.blah.tokyo.jp", matcher.getDomainRoot("blah.blah.tokyo.jp"));
+        Assertions.assertEquals("blah.ac.jp", matcher.getDomainRoot("blah.blah.ac.jp"));
         // Unknown
-        Assert.assertEquals("garbage", matcher.getDomainRoot("garbage"));
-        Assert.assertEquals("garbage", matcher.getDomainRoot("garbage.garbage"));
-        Assert.assertEquals("garbage", matcher.getDomainRoot("*.garbage.garbage"));
-        Assert.assertEquals("garbage", matcher.getDomainRoot("*.garbage.garbage.garbage"));
+        Assertions.assertEquals("garbage", matcher.getDomainRoot("garbage"));
+        Assertions.assertEquals("garbage", matcher.getDomainRoot("garbage.garbage"));
+        Assertions.assertEquals("garbage", matcher.getDomainRoot("*.garbage.garbage"));
+        Assertions.assertEquals("garbage", matcher.getDomainRoot("*.garbage.garbage.garbage"));
     }
 
     @Test
-    public void testGetDomainRootOnlyPRIVATE() {
+    void testGetDomainRootOnlyPRIVATE() {
         // Private
-        Assert.assertEquals("xx", matcher.getDomainRoot("example.XX", DomainType.PRIVATE));
-        Assert.assertEquals("xx", matcher.getDomainRoot("www.example.XX", DomainType.PRIVATE));
-        Assert.assertEquals("xx", matcher.getDomainRoot("www.blah.blah.example.XX", DomainType.PRIVATE));
-        Assert.assertEquals("appspot.com", matcher.getDomainRoot("example.appspot.com"));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("example.XX", DomainType.PRIVATE));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("www.example.XX", DomainType.PRIVATE));
+        Assertions.assertEquals("xx", matcher.getDomainRoot("www.blah.blah.example.XX", DomainType.PRIVATE));
+        Assertions.assertEquals("appspot.com", matcher.getDomainRoot("example.appspot.com"));
         // Too short
-        Assert.assertEquals(null, matcher.getDomainRoot("jp", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("ac.jp", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("ac.jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp", DomainType.PRIVATE));
         // ICANN
-        Assert.assertEquals(null, matcher.getDomainRoot("metro.tokyo.jp", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("blah.blah.tokyo.jp", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("blah.blah.ac.jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("metro.tokyo.jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("blah.blah.tokyo.jp", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("blah.blah.ac.jp", DomainType.PRIVATE));
         // Unknown
-        Assert.assertEquals(null, matcher.getDomainRoot("garbage", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("garbage.garbage", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage", DomainType.PRIVATE));
-        Assert.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage.garbage", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("garbage", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("garbage.garbage", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage", DomainType.PRIVATE));
+        Assertions.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage.garbage", DomainType.PRIVATE));
     }
 
     @Test
-    public void testGetDomainRootOnlyICANN() {
+    void testGetDomainRootOnlyICANN() {
         // Private
-        Assert.assertEquals(null, matcher.getDomainRoot("example.XX", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("www.example.XX", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("www.blah.blah.example.XX", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("example.XX", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("www.example.XX", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("www.blah.blah.example.XX", DomainType.ICANN));
         // Too short
-        Assert.assertEquals(null, matcher.getDomainRoot("xx", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("jp", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("ac.jp", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("xx", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("jp", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("ac.jp", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("any.tokyo.jp", DomainType.ICANN));
         // ICANN
-        Assert.assertEquals("metro.tokyo.jp", matcher.getDomainRoot("metro.tokyo.jp", DomainType.ICANN));
-        Assert.assertEquals("blah.blah.tokyo.jp", matcher.getDomainRoot("blah.blah.tokyo.jp", DomainType.ICANN));
-        Assert.assertEquals("blah.ac.jp", matcher.getDomainRoot("blah.blah.ac.jp", DomainType.ICANN));
+        Assertions.assertEquals("metro.tokyo.jp", matcher.getDomainRoot("metro.tokyo.jp", DomainType.ICANN));
+        Assertions.assertEquals("blah.blah.tokyo.jp", matcher.getDomainRoot("blah.blah.tokyo.jp", DomainType.ICANN));
+        Assertions.assertEquals("blah.ac.jp", matcher.getDomainRoot("blah.blah.ac.jp", DomainType.ICANN));
         // Unknown
-        Assert.assertEquals(null, matcher.getDomainRoot("garbage", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("garbage.garbage", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage", DomainType.ICANN));
-        Assert.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage.garbage", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("garbage", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("garbage.garbage", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage", DomainType.ICANN));
+        Assertions.assertEquals(null, matcher.getDomainRoot("*.garbage.garbage.garbage", DomainType.ICANN));
     }
 
 
     @Test
-    public void testMatch() {
-        Assert.assertTrue(matcher.matches(".jp"));
-        Assert.assertTrue(matcher.matches(".ac.jp"));
-        Assert.assertTrue(matcher.matches(".any.tokyo.jp"));
+    void testMatch() {
+        Assertions.assertTrue(matcher.matches(".jp"));
+        Assertions.assertTrue(matcher.matches(".ac.jp"));
+        Assertions.assertTrue(matcher.matches(".any.tokyo.jp"));
         // exception
-        Assert.assertFalse(matcher.matches(".metro.tokyo.jp"));
-        Assert.assertFalse(matcher.matches(".xx"));
-        Assert.assertFalse(matcher.matches(".appspot.com"));
+        Assertions.assertFalse(matcher.matches(".metro.tokyo.jp"));
+        Assertions.assertFalse(matcher.matches(".xx"));
+        Assertions.assertFalse(matcher.matches(".appspot.com"));
     }
 
     @Test
-    public void testMatchUnicode() {
-        Assert.assertTrue(matcher.matches(".h\u00E5.no")); // \u00E5 is <aring>
-        Assert.assertTrue(matcher.matches(".xn--h-2fa.no"));
-        Assert.assertTrue(matcher.matches(".h\u00E5.no"));
-        Assert.assertTrue(matcher.matches(".xn--h-2fa.no"));
+    void testMatchUnicode() {
+        Assertions.assertTrue(matcher.matches(".h\u00E5.no")); // \u00E5 is <aring>
+        Assertions.assertTrue(matcher.matches(".xn--h-2fa.no"));
+        Assertions.assertTrue(matcher.matches(".h\u00E5.no"));
+        Assertions.assertTrue(matcher.matches(".xn--h-2fa.no"));
     }
 
 }

@@ -65,14 +65,14 @@ import org.apache.http.protocol.ImmutableHttpProcessor;
 import org.apache.http.protocol.RequestConnControl;
 import org.apache.http.protocol.RequestContent;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for {@code PoolingHttpClientConnectionManager} that do require a server
  * to communicate with.
  */
-public class TestConnectionManagement extends LocalServerTestBase {
+class TestConnectionManagement extends LocalServerTestBase {
 
     private static HttpClientConnection getConnection(
             final HttpClientConnectionManager mgr,
@@ -94,14 +94,14 @@ public class TestConnectionManagement extends LocalServerTestBase {
      * Tests releasing and re-using a connection after a response is read.
      */
     @Test
-    public void testReleaseConnection() throws Exception {
+    void testReleaseConnection() throws Exception {
 
         this.connManager.setMaxTotal(1);
 
         final HttpHost target = start();
         final HttpRoute route = new HttpRoute(target, null, false);
-        final int      rsplen = 8;
-        final String      uri = "/random/" + rsplen;
+        final int rsplen = 8;
+        final String uri = "/random/" + rsplen;
 
         final HttpRequest request = new BasicHttpRequest("GET", uri, HttpVersion.HTTP_1_1);
         final HttpContext context = new BasicHttpContext();
@@ -120,19 +120,19 @@ public class TestConnectionManagement extends LocalServerTestBase {
         exec.preProcess(request, httpProcessor, context);
         HttpResponse response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in first response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in first response");
         byte[] data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of first response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of first response entity");
         // ignore data, but it must be read
 
         // check that there is no auto-release by default
         try {
             // this should fail quickly, connection has not been released
             getConnection(this.connManager, route, 10L, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException e) {
             // expected
         }
@@ -140,7 +140,7 @@ public class TestConnectionManagement extends LocalServerTestBase {
         conn.close();
         this.connManager.releaseConnection(conn, null, -1, null);
         conn = getConnection(this.connManager, route);
-        Assert.assertFalse("connection should have been closed", conn.isOpen());
+        Assertions.assertFalse(conn.isOpen(), "connection should have been closed");
 
         this.connManager.connect(conn, route, 0, context);
         this.connManager.routeComplete(conn, route, context);
@@ -149,30 +149,30 @@ public class TestConnectionManagement extends LocalServerTestBase {
         context.setAttribute(HttpCoreContext.HTTP_CONNECTION, conn);
         response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in second response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in second response");
         data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of second response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of second response entity");
         // ignore data, but it must be read
 
         // release connection after marking it for re-use
         // expect the next connection obtained to be open
         this.connManager.releaseConnection(conn, null, -1, null);
         conn = getConnection(this.connManager, route);
-        Assert.assertTrue("connection should have been open", conn.isOpen());
+        Assertions.assertTrue(conn.isOpen(), "connection should have been open");
 
         // repeat the communication, no need to prepare the request again
         context.setAttribute(HttpCoreContext.HTTP_CONNECTION, conn);
         response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in third response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in third response");
         data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of third response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of third response entity");
         // ignore data, but it must be read
 
         this.connManager.releaseConnection(conn, null, -1, null);
@@ -183,14 +183,14 @@ public class TestConnectionManagement extends LocalServerTestBase {
      * Tests releasing with time limits.
      */
     @Test
-    public void testReleaseConnectionWithTimeLimits() throws Exception {
+    void testReleaseConnectionWithTimeLimits() throws Exception {
 
         this.connManager.setMaxTotal(1);
 
         final HttpHost target = start();
         final HttpRoute route = new HttpRoute(target, null, false);
-        final int      rsplen = 8;
-        final String      uri = "/random/" + rsplen;
+        final int rsplen = 8;
+        final String uri = "/random/" + rsplen;
 
         final HttpRequest request = new BasicHttpRequest("GET", uri, HttpVersion.HTTP_1_1);
         final HttpContext context = new BasicHttpContext();
@@ -209,19 +209,19 @@ public class TestConnectionManagement extends LocalServerTestBase {
         exec.preProcess(request, httpProcessor, context);
         HttpResponse response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in first response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in first response");
         byte[] data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of first response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of first response entity");
         // ignore data, but it must be read
 
         // check that there is no auto-release by default
         try {
             // this should fail quickly, connection has not been released
             getConnection(this.connManager, route, 10L, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException e) {
             // expected
         }
@@ -229,7 +229,7 @@ public class TestConnectionManagement extends LocalServerTestBase {
         conn.close();
         this.connManager.releaseConnection(conn, null, 100, TimeUnit.MILLISECONDS);
         conn = getConnection(this.connManager, route);
-        Assert.assertFalse("connection should have been closed", conn.isOpen());
+        Assertions.assertFalse(conn.isOpen(), "connection should have been closed");
 
         // repeat the communication, no need to prepare the request again
         this.connManager.connect(conn, route, 0, context);
@@ -238,34 +238,34 @@ public class TestConnectionManagement extends LocalServerTestBase {
         context.setAttribute(HttpCoreContext.HTTP_CONNECTION, conn);
         response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in second response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in second response");
         data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of second response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of second response entity");
         // ignore data, but it must be read
 
         this.connManager.releaseConnection(conn, null, 100, TimeUnit.MILLISECONDS);
         conn = getConnection(this.connManager, route);
-        Assert.assertTrue("connection should have been open", conn.isOpen());
+        Assertions.assertTrue(conn.isOpen(), "connection should have been open");
 
         // repeat the communication, no need to prepare the request again
         context.setAttribute(HttpCoreContext.HTTP_CONNECTION, conn);
         response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in third response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in third response");
         data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of third response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of third response entity");
         // ignore data, but it must be read
 
         this.connManager.releaseConnection(conn, null, 100, TimeUnit.MILLISECONDS);
         Thread.sleep(150);
         conn = getConnection(this.connManager, route);
-        Assert.assertTrue("connection should have been closed", !conn.isOpen());
+        Assertions.assertTrue(!conn.isOpen(), "connection should have been closed");
 
         // repeat the communication, no need to prepare the request again
         this.connManager.connect(conn, route, 0, context);
@@ -274,19 +274,19 @@ public class TestConnectionManagement extends LocalServerTestBase {
         context.setAttribute(HttpCoreContext.HTTP_CONNECTION, conn);
         response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in third response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in third response");
         data = EntityUtils.toByteArray(response.getEntity());
-        Assert.assertEquals("wrong length of fourth response entity",
-                     rsplen, data.length);
+        Assertions.assertEquals(rsplen,
+                     data.length, "wrong length of fourth response entity");
         // ignore data, but it must be read
 
         this.connManager.shutdown();
     }
 
     @Test
-    public void testCloseExpiredIdleConnections() throws Exception {
+    void testCloseExpiredIdleConnections() throws Exception {
 
         this.connManager.setMaxTotal(1);
 
@@ -298,38 +298,38 @@ public class TestConnectionManagement extends LocalServerTestBase {
         this.connManager.connect(conn, route, 0, context);
         this.connManager.routeComplete(conn, route, context);
 
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getLeased());
-        Assert.assertEquals(1, this.connManager.getStats(route).getLeased());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getLeased());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getLeased());
 
         this.connManager.releaseConnection(conn, null, 100, TimeUnit.MILLISECONDS);
 
         // Released, still active.
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(1, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getAvailable());
 
         this.connManager.closeExpiredConnections();
 
         // Time has not expired yet.
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(1, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getAvailable());
 
         Thread.sleep(150);
 
         this.connManager.closeExpiredConnections();
 
         // Time expired now, connections are destroyed.
-        Assert.assertEquals(Collections.emptySet(), this.connManager.getRoutes());
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(0, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.emptySet(), this.connManager.getRoutes());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getStats(route).getAvailable());
 
         this.connManager.shutdown();
     }
 
     @Test
-    public void testCloseExpiredTTLConnections() throws Exception {
+    void testCloseExpiredTTLConnections() throws Exception {
 
         this.connManager = new PoolingHttpClientConnectionManager(
                 100, TimeUnit.MILLISECONDS);
@@ -345,32 +345,32 @@ public class TestConnectionManagement extends LocalServerTestBase {
         this.connManager.connect(conn, route, 0, context);
         this.connManager.routeComplete(conn, route, context);
 
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getLeased());
-        Assert.assertEquals(1, this.connManager.getStats(route).getLeased());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getLeased());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getLeased());
         // Release, let remain idle for forever
         this.connManager.releaseConnection(conn, null, -1, TimeUnit.MILLISECONDS);
 
         // Released, still active.
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(1, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getAvailable());
 
         this.connManager.closeExpiredConnections();
 
         // Time has not expired yet.
-        Assert.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
-        Assert.assertEquals(1, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(1, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.singleton(route), this.connManager.getRoutes());
+        Assertions.assertEquals(1, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(1, this.connManager.getStats(route).getAvailable());
 
         Thread.sleep(150);
 
         this.connManager.closeExpiredConnections();
 
         // TTL expired now, connections are destroyed.
-        Assert.assertEquals(Collections.emptySet(), this.connManager.getRoutes());
-        Assert.assertEquals(0, this.connManager.getTotalStats().getAvailable());
-        Assert.assertEquals(0, this.connManager.getStats(route).getAvailable());
+        Assertions.assertEquals(Collections.emptySet(), this.connManager.getRoutes());
+        Assertions.assertEquals(0, this.connManager.getTotalStats().getAvailable());
+        Assertions.assertEquals(0, this.connManager.getStats(route).getAvailable());
 
         this.connManager.shutdown();
     }
@@ -380,14 +380,14 @@ public class TestConnectionManagement extends LocalServerTestBase {
      * main execution thread while there is no blocking I/O operation.
      */
     @Test
-    public void testReleaseConnectionOnAbort() throws Exception {
+    void testReleaseConnectionOnAbort() throws Exception {
 
         this.connManager.setMaxTotal(1);
 
         final HttpHost target = start();
         final HttpRoute route = new HttpRoute(target, null, false);
-        final int      rsplen = 8;
-        final String      uri = "/random/" + rsplen;
+        final int rsplen = 8;
+        final String uri = "/random/" + rsplen;
         final HttpContext context = new BasicHttpContext();
 
         final HttpRequest request =
@@ -407,34 +407,34 @@ public class TestConnectionManagement extends LocalServerTestBase {
         exec.preProcess(request, httpProcessor, context);
         final HttpResponse response = exec.execute(request, conn, context);
 
-        Assert.assertEquals("wrong status in first response",
-                     HttpStatus.SC_OK,
-                     response.getStatusLine().getStatusCode());
+        Assertions.assertEquals(HttpStatus.SC_OK,
+                     response.getStatusLine().getStatusCode(),
+                     "wrong status in first response");
 
         // check that there are no connections available
         try {
             // this should fail quickly, connection has not been released
             getConnection(this.connManager, route, 100L, TimeUnit.MILLISECONDS);
-            Assert.fail("ConnectionPoolTimeoutException should have been thrown");
+            Assertions.fail("ConnectionPoolTimeoutException should have been thrown");
         } catch (final ConnectionPoolTimeoutException e) {
             // expected
         }
 
         // abort the connection
-        Assert.assertTrue(conn instanceof HttpClientConnection);
+        Assertions.assertTrue(conn instanceof HttpClientConnection);
         conn.shutdown();
         this.connManager.releaseConnection(conn, null, -1, null);
 
         // the connection is expected to be released back to the manager
         conn = getConnection(this.connManager, route, 5L, TimeUnit.SECONDS);
-        Assert.assertFalse("connection should have been closed", conn.isOpen());
+        Assertions.assertFalse(conn.isOpen(), "connection should have been closed");
 
         this.connManager.releaseConnection(conn, null, -1, null);
         this.connManager.shutdown();
     }
 
     @Test
-    public void testAbortDuringConnecting() throws Exception {
+    void testAbortDuringConnecting() throws Exception {
         final CountDownLatch connectLatch = new CountDownLatch(1);
         final StallingSocketFactory stallingSocketFactory = new StallingSocketFactory(
                 connectLatch, WaitPolicy.BEFORE_CONNECT, PlainConnectionSocketFactory.getSocketFactory());
@@ -473,26 +473,26 @@ public class TestConnectionManagement extends LocalServerTestBase {
         try {
             this.connManager.connect(conn, route, 0, context);
             this.connManager.routeComplete(conn, route, context);
-            Assert.fail("expected SocketException");
-        } catch(final SocketException expected) {}
+            Assertions.fail("expected SocketException");
+        } catch (final SocketException expected) { }
 
         abortingThread.join(5000);
-        if(throwRef.get() != null) {
+        if (throwRef.get() != null) {
             throw new RuntimeException(throwRef.get());
         }
 
-        Assert.assertFalse(conn.isOpen());
+        Assertions.assertFalse(conn.isOpen());
 
         // the connection is expected to be released back to the manager
         final HttpClientConnection conn2 = getConnection(this.connManager, route, 5L, TimeUnit.SECONDS);
-        Assert.assertFalse("connection should have been closed", conn2.isOpen());
+        Assertions.assertFalse(conn2.isOpen(), "connection should have been closed");
 
         this.connManager.releaseConnection(conn2, null, -1, null);
         this.connManager.shutdown();
     }
 
     @Test
-    public void testAbortBeforeSocketCreate() throws Exception {
+    void testAbortBeforeSocketCreate() throws Exception {
         final CountDownLatch connectLatch = new CountDownLatch(1);
         final StallingSocketFactory stallingSocketFactory = new StallingSocketFactory(
                 connectLatch, WaitPolicy.BEFORE_CREATE, PlainConnectionSocketFactory.getSocketFactory());
@@ -530,27 +530,27 @@ public class TestConnectionManagement extends LocalServerTestBase {
         try {
             this.connManager.connect(conn, route, 0, context);
             this.connManager.routeComplete(conn, route, context);
-            Assert.fail("IOException expected");
-        } catch(final IOException expected) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
 
         abortingThread.join(5000);
-        if(throwRef.get() != null) {
+        if (throwRef.get() != null) {
             throw new RuntimeException(throwRef.get());
         }
 
-        Assert.assertFalse(conn.isOpen());
+        Assertions.assertFalse(conn.isOpen());
 
         // the connection is expected to be released back to the manager
         final HttpClientConnection conn2 = getConnection(this.connManager, route, 5L, TimeUnit.SECONDS);
-        Assert.assertFalse("connection should have been closed", conn2.isOpen());
+        Assertions.assertFalse(conn2.isOpen(), "connection should have been closed");
 
         this.connManager.releaseConnection(conn2, null, -1, null);
         this.connManager.shutdown();
     }
 
     @Test
-    public void testAbortAfterSocketConnect() throws Exception {
+    void testAbortAfterSocketConnect() throws Exception {
         final CountDownLatch connectLatch = new CountDownLatch(1);
         final StallingSocketFactory stallingSocketFactory = new StallingSocketFactory(
                 connectLatch, WaitPolicy.AFTER_CONNECT, PlainConnectionSocketFactory.getSocketFactory());
@@ -588,20 +588,20 @@ public class TestConnectionManagement extends LocalServerTestBase {
         try {
             this.connManager.connect(conn, route, 0, context);
             this.connManager.routeComplete(conn, route, context);
-            Assert.fail("IOException expected");
-        } catch(final IOException expected) {
+            Assertions.fail("IOException expected");
+        } catch (final IOException expected) {
         }
 
         abortingThread.join(5000);
-        if(throwRef.get() != null) {
+        if (throwRef.get() != null) {
             throw new RuntimeException(throwRef.get());
         }
 
-        Assert.assertFalse(conn.isOpen());
+        Assertions.assertFalse(conn.isOpen());
 
         // the connection is expected to be released back to the manager
         final HttpClientConnection conn2 = getConnection(this.connManager, route, 5L, TimeUnit.SECONDS);
-        Assert.assertFalse("connection should have been closed", conn2.isOpen());
+        Assertions.assertFalse(conn2.isOpen(), "connection should have been closed");
 
         this.connManager.releaseConnection(conn2, null, -1, null);
         this.connManager.shutdown();
@@ -619,7 +619,7 @@ public class TestConnectionManagement extends LocalServerTestBase {
         }
 
         void waitForState() throws InterruptedException {
-            if(!waitLatch.await(1, TimeUnit.SECONDS)) {
+            if (!waitLatch.await(1, TimeUnit.SECONDS)) {
                 throw new RuntimeException("waited too long");
             }
         }
@@ -656,14 +656,14 @@ public class TestConnectionManagement extends LocalServerTestBase {
                 final InetSocketAddress remoteAddress,
                 final InetSocketAddress localAddress,
                 final HttpContext context) throws IOException, ConnectTimeoutException {
-            if(waitPolicy == WaitPolicy.BEFORE_CONNECT) {
+            if (waitPolicy == WaitPolicy.BEFORE_CONNECT) {
                 latch();
             }
 
             final Socket socket = delegate.connectSocket(
                     connectTimeout, sock, host, remoteAddress, localAddress, context);
 
-            if(waitPolicy == WaitPolicy.AFTER_CONNECT) {
+            if (waitPolicy == WaitPolicy.AFTER_CONNECT) {
                 latch();
             }
 
@@ -672,7 +672,7 @@ public class TestConnectionManagement extends LocalServerTestBase {
 
         @Override
         public Socket createSocket(final HttpContext context) throws IOException {
-            if(waitPolicy == WaitPolicy.BEFORE_CREATE) {
+            if (waitPolicy == WaitPolicy.BEFORE_CREATE) {
                 latch();
             }
 

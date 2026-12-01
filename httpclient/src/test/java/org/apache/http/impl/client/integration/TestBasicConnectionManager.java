@@ -32,35 +32,37 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.conn.BasicHttpClientConnectionManager;
 import org.apache.http.localserver.LocalServerTestBase;
 import org.apache.http.util.EntityUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestBasicConnectionManager extends LocalServerTestBase {
+class TestBasicConnectionManager extends LocalServerTestBase {
 
     @Test
-    public void testBasics() throws Exception {
+    void testBasics() throws Exception {
         this.clientBuilder.setConnectionManager(new BasicHttpClientConnectionManager());
 
         final HttpHost target = start();
         final HttpGet get = new HttpGet("/random/1024");
         final CloseableHttpResponse response = this.httpclient.execute(target, get);
         try {
-            Assert.assertEquals(200, response.getStatusLine().getStatusCode());
+            Assertions.assertEquals(200, response.getStatusLine().getStatusCode());
             EntityUtils.consume(response.getEntity());
         } finally {
             response.close();
         }
     }
 
-    @Test(expected=IllegalStateException.class)
-    public void testConnectionStillInUse() throws Exception {
-        this.clientBuilder.setConnectionManager(new BasicHttpClientConnectionManager());
+    @Test
+    void testConnectionStillInUse() throws Exception {
+        Assertions.assertThrows(IllegalStateException.class, () -> {
+            this.clientBuilder.setConnectionManager(new BasicHttpClientConnectionManager());
 
-        final HttpHost target = start();
-        final HttpGet get1 = new HttpGet("/random/1024");
-        this.httpclient.execute(target, get1);
-        final HttpGet get2 = new HttpGet("/random/1024");
-        this.httpclient.execute(target, get2);
+            final HttpHost target = start();
+            final HttpGet get1 = new HttpGet("/random/1024");
+            this.httpclient.execute(target, get1);
+            final HttpGet get2 = new HttpGet("/random/1024");
+            this.httpclient.execute(target, get2);
+        });
     }
 
 }

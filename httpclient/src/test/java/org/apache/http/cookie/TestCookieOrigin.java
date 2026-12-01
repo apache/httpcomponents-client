@@ -27,54 +27,54 @@
 
 package org.apache.http.cookie;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test cases for {@link CookieOrigin}.
  */
-public class TestCookieOrigin {
+class TestCookieOrigin {
 
     @Test
-    public void testConstructor() {
+    void testConstructor() {
         final CookieOrigin origin = new CookieOrigin("www.apache.org", 80, "/", false);
-        Assert.assertEquals("www.apache.org", origin.getHost());
-        Assert.assertEquals(80, origin.getPort());
-        Assert.assertEquals("/", origin.getPath());
-        Assert.assertFalse(origin.isSecure());
+        Assertions.assertEquals("www.apache.org", origin.getHost());
+        Assertions.assertEquals(80, origin.getPort());
+        Assertions.assertEquals("/", origin.getPath());
+        Assertions.assertFalse(origin.isSecure());
     }
 
     @SuppressWarnings("unused")
-    @Test(expected=IllegalArgumentException.class)
-    public void testNullHost() {
-        new CookieOrigin(null, 80, "/", false);
+    @Test
+    void testNullHost() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new CookieOrigin(null, 80, "/", false));
     }
 
     @SuppressWarnings("unused")
-    @Test(expected=IllegalArgumentException.class)
-    public void testEmptyHost() {
-        new CookieOrigin("   ", 80, "/", false);
+    @Test
+    void testEmptyHost() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new CookieOrigin("   ", 80, "/", false));
     }
 
     @SuppressWarnings("unused")
-    @Test(expected=IllegalArgumentException.class)
-    public void testNegativePort() {
-        new CookieOrigin("www.apache.org", -80, "/", false);
+    @Test
+    void testNegativePort() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new CookieOrigin("www.apache.org", -80, "/", false));
     }
 
     @SuppressWarnings("unused")
-    @Test(expected=IllegalArgumentException.class)
-    public void testNullPath() {
-        new CookieOrigin("www.apache.org", 80, null, false);
+    @Test
+    void testNullPath() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new CookieOrigin("www.apache.org", 80, null, false));
     }
 
     @Test
-    public void testEmptyPath() {
+    void testEmptyPath() {
         final CookieOrigin origin = new CookieOrigin("www.apache.org", 80, "", false);
-        Assert.assertEquals("www.apache.org", origin.getHost());
-        Assert.assertEquals(80, origin.getPort());
-        Assert.assertEquals("/", origin.getPath());
-        Assert.assertFalse(origin.isSecure());
+        Assertions.assertEquals("www.apache.org", origin.getHost());
+        Assertions.assertEquals(80, origin.getPort());
+        Assertions.assertEquals("/", origin.getPath());
+        Assertions.assertFalse(origin.isSecure());
     }
 
 }

@@ -86,7 +86,7 @@ public class InMemoryDnsResolver implements DnsResolver {
         if (log.isInfoEnabled()) {
             log.info("Resolving " + host + " to " + Arrays.deepToString(resolvedAddresses));
         }
-        if(resolvedAddresses == null){
+        if (resolvedAddresses == null) {
             throw new UnknownHostException(host + " cannot be resolved");
         }
         return resolvedAddresses;

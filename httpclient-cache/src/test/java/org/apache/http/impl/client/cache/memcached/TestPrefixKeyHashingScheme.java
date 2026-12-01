@@ -26,21 +26,21 @@
  */
 package org.apache.http.impl.client.cache.memcached;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
-public class TestPrefixKeyHashingScheme {
+class TestPrefixKeyHashingScheme {
 
     private static final String KEY = "key";
     private static final String PREFIX = "prefix";
     private PrefixKeyHashingScheme impl;
     private KeyHashingScheme scheme;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         scheme = new KeyHashingScheme() {
             @Override
             public String hash(final String storageKey) {
@@ -52,7 +52,7 @@ public class TestPrefixKeyHashingScheme {
     }
 
     @Test
-    public void addsPrefixToBackingScheme() {
+    void addsPrefixToBackingScheme() {
         assertEquals("prefixhash", impl.hash(KEY));
     }
 }

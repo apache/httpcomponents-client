@@ -27,116 +27,116 @@
 package org.apache.http.impl.client.cache;
 
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestCacheableRequestPolicy {
+class TestCacheableRequestPolicy {
 
     private CacheableRequestPolicy policy;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         policy = new CacheableRequestPolicy();
     }
 
     @Test
-    public void testIsGetServableFromCache() {
+    void testIsGetServableFromCache() {
         final BasicHttpRequest request = new BasicHttpRequest("GET", "someUri");
 
-        Assert.assertTrue(policy.isServableFromCache(request));
+        Assertions.assertTrue(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsGetWithCacheControlServableFromCache() {
+    void testIsGetWithCacheControlServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("GET", "someUri");
         request.addHeader("Cache-Control", "no-cache");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("GET", "someUri");
         request.addHeader("Cache-Control", "no-store");
         request.addHeader("Cache-Control", "max-age=20");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("GET", "someUri");
         request.addHeader("Cache-Control", "public");
         request.addHeader("Cache-Control", "no-store, max-age=20");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsGetWithPragmaServableFromCache() {
+    void testIsGetWithPragmaServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("GET", "someUri");
         request.addHeader("Pragma", "no-cache");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("GET", "someUri");
         request.addHeader("Pragma", "value1");
         request.addHeader("Pragma", "value2");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsHeadServableFromCache() {
+    void testIsHeadServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("HEAD", "someUri");
 
-        Assert.assertTrue(policy.isServableFromCache(request));
+        Assertions.assertTrue(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Cache-Control", "public");
         request.addHeader("Cache-Control", "max-age=20");
 
-        Assert.assertTrue(policy.isServableFromCache(request));
+        Assertions.assertTrue(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsHeadWithCacheControlServableFromCache() {
+    void testIsHeadWithCacheControlServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Cache-Control", "no-cache");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Cache-Control", "no-store");
         request.addHeader("Cache-Control", "max-age=20");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Cache-Control", "public");
         request.addHeader("Cache-Control", "no-store, max-age=20");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsHeadWithPragmaServableFromCache() {
+    void testIsHeadWithPragmaServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Pragma", "no-cache");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("HEAD", "someUri");
         request.addHeader("Pragma", "value1");
         request.addHeader("Pragma", "value2");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
     }
 
     @Test
-    public void testIsArbitraryMethodServableFromCache() {
+    void testIsArbitraryMethodServableFromCache() {
         BasicHttpRequest request = new BasicHttpRequest("TRACE", "someUri");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
         request = new BasicHttpRequest("get", "someUri");
 
-        Assert.assertFalse(policy.isServableFromCache(request));
+        Assertions.assertFalse(policy.isServableFromCache(request));
 
     }
 

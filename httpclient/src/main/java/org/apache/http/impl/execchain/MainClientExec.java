@@ -121,16 +121,16 @@ public class MainClientExec implements ClientExecChain {
         Args.notNull(targetAuthStrategy, "Target authentication strategy");
         Args.notNull(proxyAuthStrategy, "Proxy authentication strategy");
         Args.notNull(userTokenHandler, "User token handler");
-        this.authenticator      = new HttpAuthenticator();
-        this.routeDirector      = new BasicRouteDirector();
-        this.requestExecutor    = requestExecutor;
-        this.connManager        = connManager;
-        this.reuseStrategy      = reuseStrategy;
-        this.keepAliveStrategy  = keepAliveStrategy;
+        this.authenticator = new HttpAuthenticator();
+        this.routeDirector = new BasicRouteDirector();
+        this.requestExecutor = requestExecutor;
+        this.connManager = connManager;
+        this.reuseStrategy = reuseStrategy;
+        this.keepAliveStrategy = keepAliveStrategy;
         this.proxyHttpProcessor = proxyHttpProcessor;
         this.targetAuthStrategy = targetAuthStrategy;
-        this.proxyAuthStrategy  = proxyAuthStrategy;
-        this.userTokenHandler   = userTokenHandler;
+        this.proxyAuthStrategy = proxyAuthStrategy;
+        this.userTokenHandler = userTokenHandler;
     }
 
     public MainClientExec(
@@ -188,10 +188,10 @@ public class MainClientExec implements ClientExecChain {
         try {
             final int timeout = config.getConnectionRequestTimeout();
             managedConn = connRequest.get(timeout > 0 ? timeout : 0, TimeUnit.MILLISECONDS);
-        } catch(final InterruptedException interrupted) {
+        } catch (final InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new RequestAbortedException("Request aborted", interrupted);
-        } catch(final ExecutionException ex) {
+        } catch (final ExecutionException ex) {
             Throwable cause = ex.getCause();
             if (cause == null) {
                 cause = ex;
@@ -403,7 +403,7 @@ public class MainClientExec implements ClientExecChain {
                         route,
                         timeout > 0 ? timeout : 0,
                         context);
-                final HttpHost proxy  = route.getProxyHost();
+                final HttpHost proxy = route.getProxyHost();
                 tracker.connectProxy(proxy, route.isSecure() && !route.isTunnelled());
                 break;
             case HttpRouteDirector.TUNNEL_TARGET: {
@@ -411,18 +411,18 @@ public class MainClientExec implements ClientExecChain {
                         proxyAuthState, managedConn, route, request, context);
                 this.log.debug("Tunnel to target created.");
                 tracker.tunnelTarget(secure);
-            }   break;
+            } break;
 
             case HttpRouteDirector.TUNNEL_PROXY: {
                 // The most simple example for this case is a proxy chain
                 // of two proxies, where P1 must be tunnelled to P2.
                 // route: Source -> P1 -> P2 -> Target (3 hops)
                 // fact:  Source -> P1 -> Target       (2 hops)
-                final int hop = fact.getHopCount()-1; // the hop to establish
+                final int hop = fact.getHopCount() - 1; // the hop to establish
                 final boolean secure = createTunnelToProxy(route, hop, context);
                 this.log.debug("Tunnel to proxy created.");
                 tracker.tunnelProxy(route.getHopTarget(hop), secure);
-            }   break;
+            } break;
 
             case HttpRouteDirector.LAYER_PROTOCOL:
                 this.connManager.upgrade(managedConn, route, context);

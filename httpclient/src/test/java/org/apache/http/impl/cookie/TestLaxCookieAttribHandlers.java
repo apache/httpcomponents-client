@@ -32,294 +32,318 @@ import java.util.Date;
 
 import org.apache.http.cookie.CookieAttributeHandler;
 import org.apache.http.cookie.MalformedCookieException;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestLaxCookieAttribHandlers {
+class TestLaxCookieAttribHandlers {
 
     @Test
-    public void testParseMaxAge() throws Exception {
+    void testParseMaxAge() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         h.parse(cookie, "2000");
-        Assert.assertNotNull(cookie.getExpiryDate());
+        Assertions.assertNotNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testParseMaxNegative() throws Exception {
+    void testParseMaxNegative() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         h.parse(cookie, "-2000");
-        Assert.assertNotNull(cookie.getExpiryDate());
+        Assertions.assertNotNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testParseMaxZero() throws Exception {
+    void testParseMaxZero() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         h.parse(cookie, "0000");
-        Assert.assertNotNull(cookie.getExpiryDate());
+        Assertions.assertNotNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testBasicMaxAgeParseEmpty() throws Exception {
+    void testBasicMaxAgeParseEmpty() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         h.parse(cookie, "  ");
-        Assert.assertNull(cookie.getExpiryDate());
+        Assertions.assertNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testBasicMaxAgeParseInvalid() throws Exception {
+    void testBasicMaxAgeParseInvalid() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         h.parse(cookie, "garbage");
-        Assert.assertNull(cookie.getExpiryDate());
+        Assertions.assertNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testBasicMaxAgeInvalidInput() throws Exception {
+    void testBasicMaxAgeInvalidInput() throws Exception {
         final CookieAttributeHandler h = new LaxMaxAgeHandler();
         try {
             h.parse(null, "stuff");
-            Assert.fail("IllegalArgumentException must have been thrown");
+            Assertions.fail("IllegalArgumentException must have been thrown");
         } catch (final IllegalArgumentException ex) {
             // expected
         }
     }
 
-    @Test(expected = MalformedCookieException.class)
-    public void testExpiryGarbage() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, ";;blah,blah;yada  ");
+    @Test
+    void testExpiryGarbage() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, ";;blah,blah;yada  ");
+        });
     }
 
     @Test
-    public void testParseExpiry() throws Exception {
+    void testParseExpiry() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "1:0:12 8-jan-2012");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(2012, c.get(Calendar.YEAR));
-        Assert.assertEquals(Calendar.JANUARY, c.get(Calendar.MONTH));
-        Assert.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
-        Assert.assertEquals(1, c.get(Calendar.HOUR_OF_DAY));
-        Assert.assertEquals(0, c.get(Calendar.MINUTE));
-        Assert.assertEquals(12, c.get(Calendar.SECOND));
-        Assert.assertEquals(0, c.get(Calendar.MILLISECOND));
+        Assertions.assertEquals(2012, c.get(Calendar.YEAR));
+        Assertions.assertEquals(Calendar.JANUARY, c.get(Calendar.MONTH));
+        Assertions.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
+        Assertions.assertEquals(1, c.get(Calendar.HOUR_OF_DAY));
+        Assertions.assertEquals(0, c.get(Calendar.MINUTE));
+        Assertions.assertEquals(12, c.get(Calendar.SECOND));
+        Assertions.assertEquals(0, c.get(Calendar.MILLISECOND));
     }
 
     @Test
-    public void testParseExpiryInvalidTime0() throws Exception {
+    void testParseExpiryInvalidTime0() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, null);
-        Assert.assertNull(cookie.getExpiryDate());
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidTime1() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "1:0:122 8 dec 1980");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidTime2() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "24:00:00 8 dec 1980");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidTime3() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "23:60:00 8 dec 1980");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidTime4() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "23:00:60 8 dec 1980");
+        Assertions.assertNull(cookie.getExpiryDate());
     }
 
     @Test
-    public void testParseExpiryFunnyTime() throws Exception {
+    void testParseExpiryInvalidTime1() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "1:0:122 8 dec 1980");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidTime2() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "24:00:00 8 dec 1980");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidTime3() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "23:60:00 8 dec 1980");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidTime4() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "23:00:60 8 dec 1980");
+        });
+    }
+
+    @Test
+    void testParseExpiryFunnyTime() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "1:59:00blah; 8-feb-2000");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(2000, c.get(Calendar.YEAR));
-        Assert.assertEquals(Calendar.FEBRUARY, c.get(Calendar.MONTH));
-        Assert.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
-        Assert.assertEquals(1, c.get(Calendar.HOUR_OF_DAY));
-        Assert.assertEquals(59, c.get(Calendar.MINUTE));
-        Assert.assertEquals(0, c.get(Calendar.SECOND));
-        Assert.assertEquals(0, c.get(Calendar.MILLISECOND));
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidDayOfMonth1() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "12:00:00 888 mar 1880");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidDayOfMonth2() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "12:00:00 0 mar 1880");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidDayOfMonth3() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "12:00:00 32 mar 1880");
+        Assertions.assertEquals(2000, c.get(Calendar.YEAR));
+        Assertions.assertEquals(Calendar.FEBRUARY, c.get(Calendar.MONTH));
+        Assertions.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
+        Assertions.assertEquals(1, c.get(Calendar.HOUR_OF_DAY));
+        Assertions.assertEquals(59, c.get(Calendar.MINUTE));
+        Assertions.assertEquals(0, c.get(Calendar.SECOND));
+        Assertions.assertEquals(0, c.get(Calendar.MILLISECOND));
     }
 
     @Test
-    public void testParseExpiryFunnyDayOfMonth() throws Exception {
+    void testParseExpiryInvalidDayOfMonth1() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "12:00:00 888 mar 1880");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidDayOfMonth2() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "12:00:00 0 mar 1880");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidDayOfMonth3() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "12:00:00 32 mar 1880");
+        });
+    }
+
+    @Test
+    void testParseExpiryFunnyDayOfMonth() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "12:00:00 8blah;mar;1880");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(1880, c.get(Calendar.YEAR));
-        Assert.assertEquals(Calendar.MARCH, c.get(Calendar.MONTH));
-        Assert.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
-        Assert.assertEquals(12, c.get(Calendar.HOUR_OF_DAY));
-        Assert.assertEquals(0, c.get(Calendar.MINUTE));
-        Assert.assertEquals(0, c.get(Calendar.SECOND));
-        Assert.assertEquals(0, c.get(Calendar.MILLISECOND));
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidMonth() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "1:00:00 8 dek 80");
+        Assertions.assertEquals(1880, c.get(Calendar.YEAR));
+        Assertions.assertEquals(Calendar.MARCH, c.get(Calendar.MONTH));
+        Assertions.assertEquals(8, c.get(Calendar.DAY_OF_MONTH));
+        Assertions.assertEquals(12, c.get(Calendar.HOUR_OF_DAY));
+        Assertions.assertEquals(0, c.get(Calendar.MINUTE));
+        Assertions.assertEquals(0, c.get(Calendar.SECOND));
+        Assertions.assertEquals(0, c.get(Calendar.MILLISECOND));
     }
 
     @Test
-    public void testParseExpiryFunnyMonth() throws Exception {
+    void testParseExpiryInvalidMonth() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "1:00:00 8 dek 80");
+        });
+    }
+
+    @Test
+    void testParseExpiryFunnyMonth() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "23:59:59; 1-ApriLLLLL-2008");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(2008, c.get(Calendar.YEAR));
-        Assert.assertEquals(Calendar.APRIL, c.get(Calendar.MONTH));
-        Assert.assertEquals(1, c.get(Calendar.DAY_OF_MONTH));
-        Assert.assertEquals(23, c.get(Calendar.HOUR_OF_DAY));
-        Assert.assertEquals(59, c.get(Calendar.MINUTE));
-        Assert.assertEquals(59, c.get(Calendar.SECOND));
-        Assert.assertEquals(0, c.get(Calendar.MILLISECOND));
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidYearTooShort() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "1:00:00 8 dec 8");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidYearTooLong() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "1:00:00 8 dec 88888");
-    }
-
-    @Test(expected = MalformedCookieException.class)
-    public void testParseExpiryInvalidYearTooLongAgo() throws Exception {
-        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
-        final CookieAttributeHandler h = new LaxExpiresHandler();
-        h.parse(cookie, "1:00:00 8 dec 1600");
+        Assertions.assertEquals(2008, c.get(Calendar.YEAR));
+        Assertions.assertEquals(Calendar.APRIL, c.get(Calendar.MONTH));
+        Assertions.assertEquals(1, c.get(Calendar.DAY_OF_MONTH));
+        Assertions.assertEquals(23, c.get(Calendar.HOUR_OF_DAY));
+        Assertions.assertEquals(59, c.get(Calendar.MINUTE));
+        Assertions.assertEquals(59, c.get(Calendar.SECOND));
+        Assertions.assertEquals(0, c.get(Calendar.MILLISECOND));
     }
 
     @Test
-    public void testParseExpiryFunnyYear() throws Exception {
+    void testParseExpiryInvalidYearTooShort() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "1:00:00 8 dec 8");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidYearTooLong() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "1:00:00 8 dec 88888");
+        });
+    }
+
+    @Test
+    void testParseExpiryInvalidYearTooLongAgo() throws Exception {
+        Assertions.assertThrows(MalformedCookieException.class, () -> {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            final CookieAttributeHandler h = new LaxExpiresHandler();
+            h.parse(cookie, "1:00:00 8 dec 1600");
+        });
+    }
+
+    @Test
+    void testParseExpiryFunnyYear() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "23:59:59; 1-Apr-2008blah");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(2008, c.get(Calendar.YEAR));
-        Assert.assertEquals(Calendar.APRIL, c.get(Calendar.MONTH));
-        Assert.assertEquals(1, c.get(Calendar.DAY_OF_MONTH));
-        Assert.assertEquals(23, c.get(Calendar.HOUR_OF_DAY));
-        Assert.assertEquals(59, c.get(Calendar.MINUTE));
-        Assert.assertEquals(59, c.get(Calendar.SECOND));
-        Assert.assertEquals(0, c.get(Calendar.MILLISECOND));
+        Assertions.assertEquals(2008, c.get(Calendar.YEAR));
+        Assertions.assertEquals(Calendar.APRIL, c.get(Calendar.MONTH));
+        Assertions.assertEquals(1, c.get(Calendar.DAY_OF_MONTH));
+        Assertions.assertEquals(23, c.get(Calendar.HOUR_OF_DAY));
+        Assertions.assertEquals(59, c.get(Calendar.MINUTE));
+        Assertions.assertEquals(59, c.get(Calendar.SECOND));
+        Assertions.assertEquals(0, c.get(Calendar.MILLISECOND));
     }
 
     @Test
-    public void testParseExpiryYearTwoDigit1() throws Exception {
+    void testParseExpiryYearTwoDigit1() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "23:59:59; 1-Apr-70");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(1970, c.get(Calendar.YEAR));
+        Assertions.assertEquals(1970, c.get(Calendar.YEAR));
     }
 
     @Test
-    public void testParseExpiryYearTwoDigit2() throws Exception {
+    void testParseExpiryYearTwoDigit2() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "23:59:59; 1-Apr-99");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(1999, c.get(Calendar.YEAR));
+        Assertions.assertEquals(1999, c.get(Calendar.YEAR));
     }
 
     @Test
-    public void testParseExpiryYearTwoDigit3() throws Exception {
+    void testParseExpiryYearTwoDigit3() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = new LaxExpiresHandler();
         h.parse(cookie, "23:59:59; 1-Apr-00");
 
         final Date expiryDate = cookie.getExpiryDate();
-        Assert.assertNotNull(expiryDate);
+        Assertions.assertNotNull(expiryDate);
         final Calendar c = Calendar.getInstance();
         c.setTimeZone(LaxExpiresHandler.UTC);
         c.setTime(expiryDate);
-        Assert.assertEquals(2000, c.get(Calendar.YEAR));
+        Assertions.assertEquals(2000, c.get(Calendar.YEAR));
     }
 
 }

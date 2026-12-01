@@ -33,72 +33,72 @@ import org.apache.http.Consts;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.mime.content.InputStreamBody;
 import org.apache.http.entity.mime.content.StringBody;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestMultipartContentBody {
+class TestMultipartContentBody {
 
     @Test
-    public void testStringBody() throws Exception {
+    void testStringBody() throws Exception {
         final StringBody b1 = new StringBody("text", ContentType.DEFAULT_TEXT);
-        Assert.assertEquals(4, b1.getContentLength());
+        Assertions.assertEquals(4, b1.getContentLength());
 
-        Assert.assertEquals("ISO-8859-1", b1.getCharset());
+        Assertions.assertEquals("ISO-8859-1", b1.getCharset());
 
-        Assert.assertNull(b1.getFilename());
-        Assert.assertEquals("text/plain", b1.getMimeType());
-        Assert.assertEquals("text", b1.getMediaType());
-        Assert.assertEquals("plain", b1.getSubType());
+        Assertions.assertNull(b1.getFilename());
+        Assertions.assertEquals("text/plain", b1.getMimeType());
+        Assertions.assertEquals("text", b1.getMediaType());
+        Assertions.assertEquals("plain", b1.getSubType());
 
-        Assert.assertEquals(MIME.ENC_8BIT, b1.getTransferEncoding());
+        Assertions.assertEquals(MIME.ENC_8BIT, b1.getTransferEncoding());
 
         final StringBody b2 = new StringBody("more text",
                 ContentType.create("text/other", MIME.DEFAULT_CHARSET));
-        Assert.assertEquals(9, b2.getContentLength());
-        Assert.assertEquals(MIME.DEFAULT_CHARSET.name(), b2.getCharset());
+        Assertions.assertEquals(9, b2.getContentLength());
+        Assertions.assertEquals(MIME.DEFAULT_CHARSET.name(), b2.getCharset());
 
-        Assert.assertNull(b2.getFilename());
-        Assert.assertEquals("text/other", b2.getMimeType());
-        Assert.assertEquals("text", b2.getMediaType());
-        Assert.assertEquals("other", b2.getSubType());
+        Assertions.assertNull(b2.getFilename());
+        Assertions.assertEquals("text/other", b2.getMimeType());
+        Assertions.assertEquals("text", b2.getMediaType());
+        Assertions.assertEquals("other", b2.getSubType());
 
-        Assert.assertEquals(MIME.ENC_8BIT, b2.getTransferEncoding());
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testStringBodyInvalidConstruction1() throws Exception {
-        Assert.assertNotNull(new StringBody(null, ContentType.DEFAULT_TEXT)); // avoid unused warning
-    }
-
-    @Test(expected=IllegalArgumentException.class)
-    public void testStringBodyInvalidConstruction2() throws Exception {
-        Assert.assertNotNull(new StringBody("stuff", (ContentType) null)); // avoid unused warning
+        Assertions.assertEquals(MIME.ENC_8BIT, b2.getTransferEncoding());
     }
 
     @Test
-    public void testInputStreamBody() throws Exception {
+    void testStringBodyInvalidConstruction1() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> Assertions.assertNotNull(new StringBody(null, ContentType.DEFAULT_TEXT))); // avoid unused warning
+    }
+
+    @Test
+    void testStringBodyInvalidConstruction2() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> Assertions.assertNotNull(new StringBody("stuff", (ContentType) null))); // avoid unused warning
+    }
+
+    @Test
+    void testInputStreamBody() throws Exception {
         final byte[] stuff = "Stuff".getBytes(Consts.ASCII);
         final InputStreamBody b1 = new InputStreamBody(new ByteArrayInputStream(stuff), "stuff");
-        Assert.assertEquals(-1, b1.getContentLength());
+        Assertions.assertEquals(-1, b1.getContentLength());
 
-        Assert.assertNull(b1.getCharset());
-        Assert.assertEquals("stuff", b1.getFilename());
-        Assert.assertEquals("application/octet-stream", b1.getMimeType());
-        Assert.assertEquals("application", b1.getMediaType());
-        Assert.assertEquals("octet-stream", b1.getSubType());
+        Assertions.assertNull(b1.getCharset());
+        Assertions.assertEquals("stuff", b1.getFilename());
+        Assertions.assertEquals("application/octet-stream", b1.getMimeType());
+        Assertions.assertEquals("application", b1.getMediaType());
+        Assertions.assertEquals("octet-stream", b1.getSubType());
 
-        Assert.assertEquals(MIME.ENC_BINARY, b1.getTransferEncoding());
+        Assertions.assertEquals(MIME.ENC_BINARY, b1.getTransferEncoding());
 
         final InputStreamBody b2 = new InputStreamBody(
                 new ByteArrayInputStream(stuff), ContentType.create("some/stuff"), "stuff");
-        Assert.assertEquals(-1, b2.getContentLength());
-        Assert.assertNull(b2.getCharset());
-        Assert.assertEquals("stuff", b2.getFilename());
-        Assert.assertEquals("some/stuff", b2.getMimeType());
-        Assert.assertEquals("some", b2.getMediaType());
-        Assert.assertEquals("stuff", b2.getSubType());
+        Assertions.assertEquals(-1, b2.getContentLength());
+        Assertions.assertNull(b2.getCharset());
+        Assertions.assertEquals("stuff", b2.getFilename());
+        Assertions.assertEquals("some/stuff", b2.getMimeType());
+        Assertions.assertEquals("some", b2.getMediaType());
+        Assertions.assertEquals("stuff", b2.getSubType());
 
-        Assert.assertEquals(MIME.ENC_BINARY, b2.getTransferEncoding());
+        Assertions.assertEquals(MIME.ENC_BINARY, b2.getTransferEncoding());
     }
 
 }

@@ -81,7 +81,7 @@ public class EhcacheHttpCacheStorage implements HttpCacheStorage {
      *   the setting for max object size <b>will be ignored</b> and
      *   should be configured in the Ehcache instead.
      */
-    public EhcacheHttpCacheStorage(final Ehcache cache, final CacheConfig config){
+    public EhcacheHttpCacheStorage(final Ehcache cache, final CacheConfig config) {
         this(cache, config, new DefaultHttpCacheEntrySerializer());
     }
 
@@ -95,7 +95,7 @@ public class EhcacheHttpCacheStorage implements HttpCacheStorage {
      *   should be configured in the Ehcache instead.
      * @param serializer alternative serialization mechanism
      */
-    public EhcacheHttpCacheStorage(final Ehcache cache, final CacheConfig config, final HttpCacheEntrySerializer serializer){
+    public EhcacheHttpCacheStorage(final Ehcache cache, final CacheConfig config, final HttpCacheEntrySerializer serializer) {
         this.cache = cache;
         this.maxUpdateRetries = config.getMaxUpdateRetries();
         this.serializer = serializer;
@@ -111,7 +111,7 @@ public class EhcacheHttpCacheStorage implements HttpCacheStorage {
     @Override
     public synchronized HttpCacheEntry getEntry(final String key) throws IOException {
         final Element e = cache.get(key);
-        if(e == null){
+        if (e == null) {
             return null;
         }
 
@@ -128,11 +128,11 @@ public class EhcacheHttpCacheStorage implements HttpCacheStorage {
     public synchronized void updateEntry(final String key, final HttpCacheUpdateCallback callback)
             throws IOException, HttpCacheUpdateException {
         int numRetries = 0;
-        do{
+        do {
             final Element oldElement = cache.get(key);
 
             HttpCacheEntry existingEntry = null;
-            if(oldElement != null){
+            if (oldElement != null) {
                 final byte[] data = (byte[])oldElement.getObjectValue();
                 existingEntry = serializer.readFrom(new ByteArrayInputStream(data));
             }
@@ -151,11 +151,11 @@ public class EhcacheHttpCacheStorage implements HttpCacheStorage {
                 final Element newElement = new Element(key, bos.toByteArray());
                 if (cache.replace(oldElement, newElement)) {
                     return;
-                }else{
+                } else {
                     numRetries++;
                 }
             }
-        }while(numRetries <= maxUpdateRetries);
+        } while (numRetries <= maxUpdateRetries);
         throw new HttpCacheUpdateException("Failed to update");
     }
 }

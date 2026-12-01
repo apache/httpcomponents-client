@@ -27,7 +27,7 @@
   <parent>
     <groupId>org.apache.httpcomponents</groupId>
     <artifactId>httpcomponents-parent</artifactId>
-    <version>11</version>
+    <version>15</version>
   </parent>
   <modelVersion>4.0.0</modelVersion>
   <artifactId>httpcomponents-client</artifactId>
@@ -72,19 +72,27 @@
   </distributionManagement>
 
   <properties>
+    <minimalJavaBuildVersion>17</minimalJavaBuildVersion>
     <maven.compiler.source>1.6</maven.compiler.source>
     <maven.compiler.target>1.6</maven.compiler.target>
+    <maven.compiler.testSource>8</maven.compiler.testSource>
+    <maven.compiler.testTarget>8</maven.compiler.testTarget>
+    <!-- ECJ targets Java 6; Animal Sniffer checks the Java 6 APIs. -->
+    <maven.compiler.release/>
+    <!-- Required by Mockito 1.x and the cache serialization test on Java 17 and later. -->
+    <argLine>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.net=ALL-UNNAMED --add-exports java.sql.rowset/com.sun.rowset=ALL-UNNAMED</argLine>
     <httpcore.version>4.4.16</httpcore.version>
-    <commons-logging.version>1.4.0</commons-logging.version>
+    <commons-logging.version>1.2</commons-logging.version>
     <commons-codec.version>1.11</commons-codec.version>
     <ehcache.version>2.6.11</ehcache.version>
     <memcached.version>2.12.3</memcached.version>
-    <junit.version>4.13.2</junit.version>
+    <junit.version>5.14.5</junit.version>
     <easymock.version>2.5.2</easymock.version>
     <mockito.version>1.10.19</mockito.version>
     <jna.version>4.5.2</jna.version>
     <hc.stylecheck.version>1</hc.stylecheck.version>
     <api.comparison.version>4.5</api.comparison.version>
+    <hc.animal-sniffer.version>1.29.2</hc.animal-sniffer.version>
   </properties>
 
   <dependencyManagement>
@@ -125,8 +133,8 @@
         <version>${jna.version}</version>
       </dependency>
       <dependency>
-        <groupId>junit</groupId>
-        <artifactId>junit</artifactId>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
         <version>${junit.version}</version>
         <scope>test</scope>
       </dependency>
@@ -163,6 +171,36 @@
   <build>
     <defaultGoal>clean verify</defaultGoal>
     <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <compilerId>eclipse</compilerId>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>org.codehaus.plexus</groupId>
+            <artifactId>plexus-compiler-eclipse</artifactId>
+            <version>2.15.0</version>
+          </dependency>
+          <dependency>
+            <groupId>org.eclipse.jdt</groupId>
+            <artifactId>ecj</artifactId>
+            <!-- Supports Java 6 output and package deprecation annotations. -->
+            <version>3.38.0</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+      <plugin>
+        <artifactId>maven-toolchains-plugin</artifactId>
+        <version>3.3.0</version>
+        <configuration>
+          <toolchains>
+            <jdk>
+              <version>[${minimalJavaBuildVersion},)</version>
+            </jdk>
+          </toolchains>
+        </configuration>
+      </plugin>
       <plugin>
         <artifactId>maven-jar-plugin</artifactId>
         <configuration>
@@ -218,6 +256,8 @@
         <configuration>
           <!-- reduce console output. Can override with -Dquiet=false -->
           <quiet>true</quiet>
+          <!-- JDK 17's Javadoc cannot use Java 6; this does not affect bytecode. -->
+          <release>8</release>
           <links>
             <link>http://docs.oracle.com/javase/6/docs/api/</link>
             <link>https://hc.apache.org/httpcomponents-core-4.4.x/current/httpcore/apidocs/</link>
@@ -373,7 +413,6 @@
     </plugins>
   </reporting>
 
-  <!-- remove once 'ignore' configuration can be configured through HC Parent -->
   <profiles>
     <profile>
       <id>animal-sniffer</id>
@@ -402,7 +441,6 @@
                 <artifactId>java16</artifactId>
                 <version>1.1</version>
               </signature>
-              <ignores>java.util.concurrent.ConcurrentHashMap*</ignores>
             </configuration>
           </plugin>
 

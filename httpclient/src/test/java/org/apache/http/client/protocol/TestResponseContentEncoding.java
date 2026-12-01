@@ -38,24 +38,24 @@ import org.apache.http.entity.StringEntity;
 import org.apache.http.message.BasicHttpResponse;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestResponseContentEncoding {
+class TestResponseContentEncoding {
 
     @Test
-    public void testContentEncodingNoEntity() throws Exception {
+    void testContentEncodingNoEntity() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final HttpContext context = new BasicHttpContext();
 
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNull(entity);
+        Assertions.assertNull(entity);
     }
 
     @Test
-    public void testNoContentEncoding() throws Exception {
+    void testNoContentEncoding() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("plain stuff");
         response.setEntity(original);
@@ -64,12 +64,12 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof StringEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof StringEntity);
     }
 
     @Test
-    public void testGzipContentEncoding() throws Exception {
+    void testGzipContentEncoding() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("encoded stuff");
         original.setContentEncoding("GZip");
@@ -79,12 +79,12 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof DecompressingEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof DecompressingEntity);
     }
 
     @Test
-    public void testGzipContentEncodingZeroLength() throws Exception {
+    void testGzipContentEncodingZeroLength() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("");
         original.setContentEncoding("GZip");
@@ -94,12 +94,12 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof StringEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof StringEntity);
     }
 
     @Test
-    public void testXGzipContentEncoding() throws Exception {
+    void testXGzipContentEncoding() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("encoded stuff");
         original.setContentEncoding("x-gzip");
@@ -109,12 +109,12 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof DecompressingEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof DecompressingEntity);
     }
 
     @Test
-    public void testDeflateContentEncoding() throws Exception {
+    void testDeflateContentEncoding() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("encoded stuff");
         original.setContentEncoding("deFlaTe");
@@ -124,12 +124,12 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof DecompressingEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof DecompressingEntity);
     }
 
     @Test
-    public void testIdentityContentEncoding() throws Exception {
+    void testIdentityContentEncoding() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("encoded stuff");
         original.setContentEncoding("identity");
@@ -139,24 +139,26 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity instanceof StringEntity);
-    }
-
-    @Test(expected=HttpException.class)
-    public void testUnknownContentEncoding() throws Exception {
-        final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
-        final StringEntity original = new StringEntity("encoded stuff");
-        original.setContentEncoding("whatever");
-        response.setEntity(original);
-        final HttpContext context = new BasicHttpContext();
-
-        final HttpResponseInterceptor interceptor = new ResponseContentEncoding(false);
-        interceptor.process(response, context);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity instanceof StringEntity);
     }
 
     @Test
-    public void testContentEncodingRequestParameter() throws Exception {
+    void testUnknownContentEncoding() throws Exception {
+        Assertions.assertThrows(HttpException.class, () -> {
+            final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
+            final StringEntity original = new StringEntity("encoded stuff");
+            original.setContentEncoding("whatever");
+            response.setEntity(original);
+            final HttpContext context = new BasicHttpContext();
+
+            final HttpResponseInterceptor interceptor = new ResponseContentEncoding(false);
+            interceptor.process(response, context);
+        });
+    }
+
+    @Test
+    void testContentEncodingRequestParameter() throws Exception {
         final HttpResponse response = new BasicHttpResponse(HttpVersion.HTTP_1_1, 200, "OK");
         final StringEntity original = new StringEntity("encoded stuff");
         original.setContentEncoding("GZip");
@@ -172,8 +174,8 @@ public class TestResponseContentEncoding {
         final HttpResponseInterceptor interceptor = new ResponseContentEncoding();
         interceptor.process(response, context);
         final HttpEntity entity = response.getEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertFalse(entity instanceof GzipDecompressingEntity);
+        Assertions.assertNotNull(entity);
+        Assertions.assertFalse(entity instanceof GzipDecompressingEntity);
     }
 
 }

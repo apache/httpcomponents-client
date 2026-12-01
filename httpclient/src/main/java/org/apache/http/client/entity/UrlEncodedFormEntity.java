@@ -53,7 +53,7 @@ public class UrlEncodedFormEntity extends StringEntity {
      * @throws UnsupportedEncodingException if the encoding isn't supported
      */
     public UrlEncodedFormEntity (
-        final List <? extends NameValuePair> parameters,
+        final List<? extends NameValuePair> parameters,
         final String charset) throws UnsupportedEncodingException {
         super(URLEncodedUtils.format(parameters,
                 charset != null ? charset : HTTP.DEF_CONTENT_CHARSET.name()),
@@ -70,7 +70,7 @@ public class UrlEncodedFormEntity extends StringEntity {
      * @since 4.2
      */
     public UrlEncodedFormEntity (
-        final Iterable <? extends NameValuePair> parameters,
+        final Iterable<? extends NameValuePair> parameters,
         final Charset charset) {
         super(URLEncodedUtils.format(parameters,
                 charset != null ? charset : HTTP.DEF_CONTENT_CHARSET),
@@ -85,7 +85,7 @@ public class UrlEncodedFormEntity extends StringEntity {
      * @throws UnsupportedEncodingException if the default encoding isn't supported
      */
     public UrlEncodedFormEntity (
-        final List <? extends NameValuePair> parameters) throws UnsupportedEncodingException {
+        final List<? extends NameValuePair> parameters) throws UnsupportedEncodingException {
         this(parameters, (Charset) null);
     }
 
@@ -98,7 +98,7 @@ public class UrlEncodedFormEntity extends StringEntity {
      * @since 4.2
      */
     public UrlEncodedFormEntity (
-        final Iterable <? extends NameValuePair> parameters) {
+        final Iterable<? extends NameValuePair> parameters) {
         this(parameters, null);
     }
 

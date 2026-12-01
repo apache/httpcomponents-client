@@ -83,6 +83,6 @@ public final class CookieSpecRegistries {
         return createDefaultBuilder(publicSuffixMatcher).build();
     }
 
-    private CookieSpecRegistries() {}
+    private CookieSpecRegistries() { }
 
 }

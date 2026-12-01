@@ -26,13 +26,13 @@
  */
 package org.apache.http.client.cache;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
 import java.util.Date;
@@ -46,10 +46,10 @@ import org.apache.http.StatusLine;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicStatusLine;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestHttpCacheEntry {
+class TestHttpCacheEntry {
 
     private Date now;
     private Date elevenSecondsAgo;
@@ -58,8 +58,8 @@ public class TestHttpCacheEntry {
     private StatusLine statusLine;
     private HttpCacheEntry entry;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         now = new Date();
         elevenSecondsAgo = new Date(now.getTime() - 11 * 1000L);
         nineSecondsAgo = new Date(now.getTime() - 9 * 1000L);
@@ -74,7 +74,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testGetHeadersReturnsCorrectHeaders() {
+    void testGetHeadersReturnsCorrectHeaders() {
         final Header[] headers = { new BasicHeader("foo", "fooValue"),
                 new BasicHeader("bar", "barValue1"),
                 new BasicHeader("bar", "barValue2")
@@ -84,7 +84,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testGetFirstHeaderReturnsCorrectHeader() {
+    void testGetFirstHeaderReturnsCorrectHeader() {
         final Header[] headers = { new BasicHeader("foo", "fooValue"),
                 new BasicHeader("bar", "barValue1"),
                 new BasicHeader("bar", "barValue2")
@@ -94,7 +94,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testGetHeadersReturnsEmptyArrayIfNoneMatch() {
+    void testGetHeadersReturnsEmptyArrayIfNoneMatch() {
         final Header[] headers = { new BasicHeader("foo", "fooValue"),
                 new BasicHeader("bar", "barValue1"),
                 new BasicHeader("bar", "barValue2")
@@ -104,7 +104,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testGetFirstHeaderReturnsNullIfNoneMatch() {
+    void testGetFirstHeaderReturnsNullIfNoneMatch() {
         final Header[] headers = { new BasicHeader("foo", "fooValue"),
                 new BasicHeader("bar", "barValue1"),
                 new BasicHeader("bar", "barValue2")
@@ -114,21 +114,21 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testCacheEntryWithNoVaryHeaderDoesNotHaveVariants() {
+    void testCacheEntryWithNoVaryHeaderDoesNotHaveVariants() {
         final Header[] headers = new Header[0];
         entry = makeEntry(headers);
         assertFalse(entry.hasVariants());
     }
 
     @Test
-    public void testCacheEntryWithOneVaryHeaderHasVariants() {
+    void testCacheEntryWithOneVaryHeaderHasVariants() {
         final Header[] headers = { new BasicHeader("Vary", "User-Agent") };
         entry = makeEntry(headers);
         assertTrue(entry.hasVariants());
     }
 
     @Test
-    public void testCacheEntryWithMultipleVaryHeadersHasVariants() {
+    void testCacheEntryWithMultipleVaryHeadersHasVariants() {
         final Header[] headers = { new BasicHeader("Vary", "User-Agent"),
                 new BasicHeader("Vary", "Accept-Encoding")
         };
@@ -137,7 +137,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testCacheEntryWithVaryStarHasVariants(){
+    void testCacheEntryWithVaryStarHasVariants() {
         final Header[] headers = { new BasicHeader("Vary", "*") };
         entry = makeEntry(headers);
         assertTrue(entry.hasVariants());
@@ -145,7 +145,7 @@ public class TestHttpCacheEntry {
 
     @SuppressWarnings("unused")
     @Test
-    public void mustProvideRequestDate() {
+    void mustProvideRequestDate() {
         try {
             new HttpCacheEntry(null, new Date(), statusLine,
                     new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
@@ -156,7 +156,7 @@ public class TestHttpCacheEntry {
 
     @SuppressWarnings("unused")
     @Test
-    public void mustProvideResponseDate() {
+    void mustProvideResponseDate() {
         try {
             new HttpCacheEntry(new Date(), null, statusLine,
                     new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
@@ -167,7 +167,7 @@ public class TestHttpCacheEntry {
 
     @SuppressWarnings("unused")
     @Test
-    public void mustProvideStatusLine() {
+    void mustProvideStatusLine() {
         try {
             new HttpCacheEntry(new Date(), new Date(), null,
                     new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
@@ -178,7 +178,7 @@ public class TestHttpCacheEntry {
 
     @SuppressWarnings("unused")
     @Test
-    public void mustProvideResponseHeaders() {
+    void mustProvideResponseHeaders() {
         try {
             new HttpCacheEntry(new Date(), new Date(), statusLine,
                     null, mockResource, HeaderConstants.GET_METHOD);
@@ -188,14 +188,14 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void canRetrieveOriginalStatusLine() {
+    void canRetrieveOriginalStatusLine() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertSame(statusLine, entry.getStatusLine());
     }
 
     @Test
-    public void protocolVersionComesFromOriginalStatusLine() {
+    void protocolVersionComesFromOriginalStatusLine() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertSame(statusLine.getProtocolVersion(),
@@ -203,21 +203,21 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void reasonPhraseComesFromOriginalStatusLine() {
+    void reasonPhraseComesFromOriginalStatusLine() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertSame(statusLine.getReasonPhrase(), entry.getReasonPhrase());
     }
 
     @Test
-    public void statusCodeComesFromOriginalStatusLine() {
+    void statusCodeComesFromOriginalStatusLine() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertEquals(statusLine.getStatusCode(), entry.getStatusCode());
     }
 
     @Test
-    public void canGetOriginalRequestDate() {
+    void canGetOriginalRequestDate() {
         final Date requestDate = new Date();
         entry = new HttpCacheEntry(requestDate, new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
@@ -225,7 +225,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void canGetOriginalResponseDate() {
+    void canGetOriginalResponseDate() {
         final Date responseDate = new Date();
         entry = new HttpCacheEntry(new Date(), responseDate, statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
@@ -233,14 +233,14 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void canGetOriginalResource() {
+    void canGetOriginalResource() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertSame(mockResource, entry.getResource());
     }
 
     @Test
-    public void canGetOriginalHeaders() {
+    void canGetOriginalHeaders() {
         final Header[] headers = {
                 new BasicHeader("Server", "MockServer/1.0"),
                 new BasicHeader("Date", DateUtils.formatDate(now))
@@ -249,28 +249,28 @@ public class TestHttpCacheEntry {
                 headers, mockResource, HeaderConstants.GET_METHOD);
         final Header[] result = entry.getAllHeaders();
         assertEquals(headers.length, result.length);
-        for(int i=0; i<headers.length; i++) {
+        for (int i = 0; i < headers.length; i++) {
             assertEquals(headers[i], result[i]);
         }
     }
 
     @SuppressWarnings("unused")
     @Test
-    public void canConstructWithoutVariants() {
+    void canConstructWithoutVariants() {
         new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
     }
 
     @SuppressWarnings("unused")
     @Test
-    public void canProvideVariantMap() {
+    void canProvideVariantMap() {
         new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource,
                 new HashMap<String,String>(), HeaderConstants.GET_METHOD);
     }
 
     @Test
-    public void canRetrieveOriginalVariantMap() {
+    void canRetrieveOriginalVariantMap() {
         final Map<String,String> variantMap = new HashMap<String,String>();
         variantMap.put("A","B");
         variantMap.put("C","D");
@@ -284,7 +284,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void retrievedVariantMapIsNotModifiable() {
+    void retrievedVariantMapIsNotModifiable() {
         final Map<String,String> variantMap = new HashMap<String,String>();
         variantMap.put("A","B");
         variantMap.put("C","D");
@@ -305,7 +305,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void canConvertToString() {
+    void canConvertToString() {
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                 new Header[]{}, mockResource, HeaderConstants.GET_METHOD);
         assertNotNull(entry.toString());
@@ -313,7 +313,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testMissingDateHeaderIsIgnored() {
+    void testMissingDateHeaderIsIgnored() {
         final Header[] headers = new Header[] {};
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                                    headers, mockResource, HeaderConstants.GET_METHOD);
@@ -321,7 +321,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testMalformedDateHeaderIsIgnored() {
+    void testMalformedDateHeaderIsIgnored() {
         final Header[] headers = new Header[] { new BasicHeader("Date", "asdf") };
         entry = new HttpCacheEntry(new Date(), new Date(), statusLine,
                                    headers, mockResource, HeaderConstants.GET_METHOD);
@@ -329,7 +329,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testValidDateHeaderIsParsed() {
+    void testValidDateHeaderIsParsed() {
         final long nowMs = System.currentTimeMillis();
         // round down to nearest second to make comparison easier
         final Date date = new Date(nowMs - (nowMs % 1000L));
@@ -342,7 +342,7 @@ public class TestHttpCacheEntry {
     }
 
     @Test
-    public void testGetMethodReturnsCorrectRequestMethod() {
+    void testGetMethodReturnsCorrectRequestMethod() {
         final Header[] headers = { new BasicHeader("foo", "fooValue"),
                 new BasicHeader("bar", "barValue1"),
                 new BasicHeader("bar", "barValue2")

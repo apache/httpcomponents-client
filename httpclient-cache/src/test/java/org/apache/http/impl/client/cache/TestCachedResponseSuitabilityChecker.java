@@ -36,11 +36,11 @@ import org.apache.http.client.cache.HttpCacheEntry;
 import org.apache.http.client.utils.DateUtils;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicHttpRequest;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class TestCachedResponseSuitabilityChecker {
+class TestCachedResponseSuitabilityChecker {
 
     private Date now;
     private Date elevenSecondsAgo;
@@ -52,8 +52,8 @@ public class TestCachedResponseSuitabilityChecker {
     private HttpCacheEntry entry;
     private CachedResponseSuitabilityChecker impl;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         now = new Date();
         elevenSecondsAgo = new Date(now.getTime() - 11 * 1000L);
         tenSecondsAgo = new Date(now.getTime() - 10 * 1000L);
@@ -71,40 +71,40 @@ public class TestCachedResponseSuitabilityChecker {
     }
 
     @Test
-    public void testNotSuitableIfContentLengthHeaderIsWrong() {
+    void testNotSuitableIfContentLengthHeaderIsWrong() {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=3600"),
                 new BasicHeader("Content-Length","1")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfCacheEntryIsFresh() {
+    void testSuitableIfCacheEntryIsFresh() {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=3600"),
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfCacheEntryIsNotFresh() {
+    void testNotSuitableIfCacheEntryIsNotFresh() {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=5"),
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfRequestHasNoCache() {
+    void testNotSuitableIfRequestHasNoCache() {
         request.addHeader("Cache-Control", "no-cache");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -112,11 +112,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfAgeExceedsRequestMaxAge() {
+    void testNotSuitableIfAgeExceedsRequestMaxAge() {
         request.addHeader("Cache-Control", "max-age=10");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -124,11 +124,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfFreshAndAgeIsUnderRequestMaxAge() {
+    void testSuitableIfFreshAndAgeIsUnderRequestMaxAge() {
         request.addHeader("Cache-Control", "max-age=15");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -136,11 +136,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfFreshAndFreshnessLifetimeGreaterThanRequestMinFresh() {
+    void testSuitableIfFreshAndFreshnessLifetimeGreaterThanRequestMinFresh() {
         request.addHeader("Cache-Control", "min-fresh=10");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -148,11 +148,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfFreshnessLifetimeLessThanRequestMinFresh() {
+    void testNotSuitableIfFreshnessLifetimeLessThanRequestMinFresh() {
         request.addHeader("Cache-Control", "min-fresh=10");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -160,11 +160,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableEvenIfStaleButPermittedByRequestMaxStale() {
+    void testSuitableEvenIfStaleButPermittedByRequestMaxStale() {
         request.addHeader("Cache-Control", "max-stale=10");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -172,11 +172,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfStaleButTooStaleForRequestMaxStale() {
+    void testNotSuitableIfStaleButTooStaleForRequestMaxStale() {
         request.addHeader("Cache-Control", "max-stale=2");
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -184,12 +184,12 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
 
     @Test
-    public void testMalformedCacheControlMaxAgeRequestHeaderCausesUnsuitableEntry() {
+    void testMalformedCacheControlMaxAgeRequestHeaderCausesUnsuitableEntry() {
         request.addHeader(new BasicHeader("Cache-Control", "max-age=foo"));
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -197,11 +197,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testMalformedCacheControlMinFreshRequestHeaderCausesUnsuitableEntry() {
+    void testMalformedCacheControlMinFreshRequestHeaderCausesUnsuitableEntry() {
         request.addHeader(new BasicHeader("Cache-Control", "min-fresh=foo"));
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -209,11 +209,11 @@ public class TestCachedResponseSuitabilityChecker {
                 new BasicHeader("Content-Length","128")
         };
         entry = getEntry(headers);
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfCacheEntryIsHeuristicallyFreshEnough() {
+    void testSuitableIfCacheEntryIsHeuristicallyFreshEnough() {
         final Date oneSecondAgo = new Date(now.getTime() - 1 * 1000L);
         final Date twentyOneSecondsAgo = new Date(now.getTime() - 21 * 1000L);
 
@@ -230,11 +230,11 @@ public class TestCachedResponseSuitabilityChecker {
             .setHeuristicCoefficient(0.1f).build();
         impl = new CachedResponseSuitabilityChecker(config);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfCacheEntryIsHeuristicallyFreshEnoughByDefault() {
+    void testSuitableIfCacheEntryIsHeuristicallyFreshEnoughByDefault() {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Content-Length", "128")
@@ -248,11 +248,11 @@ public class TestCachedResponseSuitabilityChecker {
             .build();
         impl = new CachedResponseSuitabilityChecker(config);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableIfRequestMethodisHEAD() {
+    void testSuitableIfRequestMethodisHEAD() {
         final HttpRequest headRequest = new BasicHttpRequest("HEAD", "/foo", HttpVersion.HTTP_1_1);
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -261,11 +261,11 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = getEntry(headers);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, headRequest, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, headRequest, entry, now));
     }
 
     @Test
-    public void testNotSuitableIfRequestMethodIsGETAndEntryResourceIsNull() {
+    void testNotSuitableIfRequestMethodIsGETAndEntryResourceIsNull() {
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
                 new BasicHeader("Cache-Control", "max-age=3600"),
@@ -273,11 +273,11 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = HttpTestUtils.makeHeadCacheEntry(headers);
 
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testNotSuitableForGETIfEntryDoesNotSpecifyARequestMethodOrEntity() {
+    void testNotSuitableForGETIfEntryDoesNotSpecifyARequestMethodOrEntity() {
         impl = new CachedResponseSuitabilityChecker(CacheConfig.custom().build());
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -286,11 +286,11 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = HttpTestUtils.makeCacheEntryWithNoRequestMethodOrEntity(headers);
 
-        Assert.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertFalse(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableForGETIfEntryDoesNotSpecifyARequestMethodButContainsEntity() {
+    void testSuitableForGETIfEntryDoesNotSpecifyARequestMethodButContainsEntity() {
         impl = new CachedResponseSuitabilityChecker(CacheConfig.custom().build());
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -299,11 +299,11 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = HttpTestUtils.makeCacheEntryWithNoRequestMethod(headers);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableForGETIfHeadResponseCachingEnabledAndEntryDoesNotSpecifyARequestMethodButContains204Response() {
+    void testSuitableForGETIfHeadResponseCachingEnabledAndEntryDoesNotSpecifyARequestMethodButContains204Response() {
         impl = new CachedResponseSuitabilityChecker(CacheConfig.custom().build());
         final Header[] headers = {
                 new BasicHeader("Date", DateUtils.formatDate(tenSecondsAgo)),
@@ -311,11 +311,11 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = HttpTestUtils.make204CacheEntryWithNoRequestMethod(headers);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, request, entry, now));
     }
 
     @Test
-    public void testSuitableForHEADIfHeadResponseCachingEnabledAndEntryDoesNotSpecifyARequestMethod() {
+    void testSuitableForHEADIfHeadResponseCachingEnabledAndEntryDoesNotSpecifyARequestMethod() {
         final HttpRequest headRequest = new BasicHttpRequest("HEAD", "/foo", HttpVersion.HTTP_1_1);
         impl = new CachedResponseSuitabilityChecker(CacheConfig.custom().build());
         final Header[] headers = {
@@ -325,6 +325,6 @@ public class TestCachedResponseSuitabilityChecker {
         };
         entry = HttpTestUtils.makeHeadCacheEntryWithNoRequestMethod(headers);
 
-        Assert.assertTrue(impl.canCachedResponseBeUsed(host, headRequest, entry, now));
+        Assertions.assertTrue(impl.canCachedResponseBeUsed(host, headRequest, entry, now));
     }
 }

@@ -35,78 +35,78 @@ import org.apache.http.Consts;
 import org.apache.http.Header;
 import org.apache.http.entity.ContentType;
 import org.apache.http.message.BasicNameValuePair;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class TestMultipartEntityBuilder {
+class TestMultipartEntityBuilder {
 
     @Test
-    public void testBasics() throws Exception {
+    void testBasics() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create().buildEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity.getMultipart() instanceof HttpStrictMultipart);
-        Assert.assertEquals(0, entity.getMultipart().getBodyParts().size());
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity.getMultipart() instanceof HttpStrictMultipart);
+        Assertions.assertEquals(0, entity.getMultipart().getBodyParts().size());
     }
 
     @Test
-    public void testMultipartOptions() throws Exception {
+    void testMultipartOptions() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create()
                 .setBoundary("blah-blah")
                 .setCharset(Consts.UTF_8)
                 .setLaxMode()
                 .buildEntity();
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity.getMultipart() instanceof HttpBrowserCompatibleMultipart);
-        Assert.assertEquals("blah-blah", entity.getMultipart().boundary);
-        Assert.assertEquals(Consts.UTF_8, entity.getMultipart().charset);
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity.getMultipart() instanceof HttpBrowserCompatibleMultipart);
+        Assertions.assertEquals("blah-blah", entity.getMultipart().boundary);
+        Assertions.assertEquals(Consts.UTF_8, entity.getMultipart().charset);
     }
 
     @Test
-    public void testAddBodyParts() throws Exception {
+    void testAddBodyParts() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create()
                 .addTextBody("p1", "stuff")
                 .addBinaryBody("p2", new File("stuff"))
                 .addBinaryBody("p3", new byte[]{})
                 .addBinaryBody("p4", new ByteArrayInputStream(new byte[]{}))
                 .buildEntity();
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         final List<FormBodyPart> bodyParts = entity.getMultipart().getBodyParts();
-        Assert.assertNotNull(bodyParts);
-        Assert.assertEquals(4, bodyParts.size());
+        Assertions.assertNotNull(bodyParts);
+        Assertions.assertEquals(4, bodyParts.size());
     }
 
     @Test
-    public void testMultipartCustomContentType() throws Exception {
+    void testMultipartCustomContentType() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create()
                 .setContentType(ContentType.APPLICATION_XML)
                 .setBoundary("blah-blah")
                 .setCharset(Consts.UTF_8)
                 .setLaxMode()
                 .buildEntity();
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         final Header contentType = entity.getContentType();
-        Assert.assertNotNull(contentType);
-        Assert.assertEquals("application/xml; boundary=blah-blah; charset=UTF-8", contentType.getValue());
+        Assertions.assertNotNull(contentType);
+        Assertions.assertEquals("application/xml; boundary=blah-blah; charset=UTF-8", contentType.getValue());
     }
 
     @Test
-    public void testMultipartContentTypeParameter() throws Exception {
+    void testMultipartContentTypeParameter() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create()
                 .setContentType(ContentType.MULTIPART_FORM_DATA.withParameters(
                         new BasicNameValuePair("boundary", "yada-yada"),
                         new BasicNameValuePair("charset", "ascii")))
                 .buildEntity();
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         final Header contentType = entity.getContentType();
-        Assert.assertNotNull(contentType);
-        Assert.assertEquals("multipart/form-data; boundary=yada-yada; charset=US-ASCII",
+        Assertions.assertNotNull(contentType);
+        Assertions.assertEquals("multipart/form-data; boundary=yada-yada; charset=US-ASCII",
                 contentType.getValue());
-        Assert.assertEquals("yada-yada", entity.getMultipart().boundary);
-        Assert.assertEquals(Consts.ASCII, entity.getMultipart().charset);
+        Assertions.assertEquals("yada-yada", entity.getMultipart().boundary);
+        Assertions.assertEquals(Consts.ASCII, entity.getMultipart().charset);
     }
 
     @Test
-    public void testMultipartCustomContentTypeParameterOverrides() throws Exception {
+    void testMultipartCustomContentTypeParameterOverrides() throws Exception {
         final MultipartFormEntity entity = MultipartEntityBuilder.create()
                 .setContentType(ContentType.MULTIPART_FORM_DATA.withParameters(
                         new BasicNameValuePair("boundary", "yada-yada"),
@@ -116,10 +116,10 @@ public class TestMultipartEntityBuilder {
                 .setCharset(Consts.UTF_8)
                 .setLaxMode()
                 .buildEntity();
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         final Header contentType = entity.getContentType();
-        Assert.assertNotNull(contentType);
-        Assert.assertEquals("multipart/form-data; boundary=blah-blah; charset=UTF-8; my=stuff",
+        Assertions.assertNotNull(contentType);
+        Assertions.assertEquals("multipart/form-data; boundary=blah-blah; charset=UTF-8; my=stuff",
                 contentType.getValue());
     }
 

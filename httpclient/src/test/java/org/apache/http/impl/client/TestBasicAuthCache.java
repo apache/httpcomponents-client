@@ -32,67 +32,69 @@ import org.apache.http.auth.AuthScheme;
 import org.apache.http.conn.SchemePortResolver;
 import org.apache.http.impl.auth.BasicScheme;
 import org.apache.http.impl.auth.NTLMScheme;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  * Unit tests for {@link BasicAuthCache}.
  */
 @SuppressWarnings("boxing") // test code
-public class TestBasicAuthCache {
+class TestBasicAuthCache {
 
     @Test
-    public void testBasicStoreRestore() throws Exception {
+    void testBasicStoreRestore() throws Exception {
         final BasicAuthCache cache = new BasicAuthCache();
         final AuthScheme authScheme = new BasicScheme();
         cache.put(new HttpHost("localhost", 80), authScheme);
-        Assert.assertNotNull(cache.get(new HttpHost("localhost", 80)));
+        Assertions.assertNotNull(cache.get(new HttpHost("localhost", 80)));
         cache.remove(new HttpHost("localhost", 80));
-        Assert.assertNull(cache.get(new HttpHost("localhost", 80)));
+        Assertions.assertNull(cache.get(new HttpHost("localhost", 80)));
         cache.put(new HttpHost("localhost", 80), authScheme);
         cache.clear();
-        Assert.assertNull(cache.get(new HttpHost("localhost", 80)));
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testNullKey() throws Exception {
-        final BasicAuthCache cache = new BasicAuthCache();
-        final AuthScheme authScheme = new BasicScheme();
-        cache.put(null, authScheme);
+        Assertions.assertNull(cache.get(new HttpHost("localhost", 80)));
     }
 
     @Test
-    public void testNullAuthScheme() throws Exception {
+    void testNullKey() throws Exception {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            final BasicAuthCache cache = new BasicAuthCache();
+            final AuthScheme authScheme = new BasicScheme();
+            cache.put(null, authScheme);
+        });
+    }
+
+    @Test
+    void testNullAuthScheme() throws Exception {
         final BasicAuthCache cache = new BasicAuthCache();
         cache.put(new HttpHost("localhost", 80), null);
-        Assert.assertNull(cache.get(new HttpHost("localhost", 80)));
+        Assertions.assertNull(cache.get(new HttpHost("localhost", 80)));
     }
 
     @Test
-    public void testGetKey() throws Exception {
+    void testGetKey() throws Exception {
         final BasicAuthCache cache = new BasicAuthCache();
         final HttpHost target = new HttpHost("localhost", 443, "https");
-        Assert.assertSame(target, cache.getKey(target));
-        Assert.assertEquals(target, cache.getKey(new HttpHost("localhost", -1, "https")));
+        Assertions.assertSame(target, cache.getKey(target));
+        Assertions.assertEquals(target, cache.getKey(new HttpHost("localhost", -1, "https")));
     }
 
     @Test
-    public void testGetKeyWithSchemeRegistry() throws Exception {
+    void testGetKeyWithSchemeRegistry() throws Exception {
         final SchemePortResolver schemePortResolver = Mockito.mock(SchemePortResolver.class);
         final BasicAuthCache cache = new BasicAuthCache(schemePortResolver);
         Mockito.when(schemePortResolver.resolve(new HttpHost("localhost", -1, "https"))).thenReturn(443);
         final HttpHost target = new HttpHost("localhost", 443, "https");
-        Assert.assertSame(target, cache.getKey(target));
-        Assert.assertEquals(target, cache.getKey(new HttpHost("localhost", -1, "https")));
+        Assertions.assertSame(target, cache.getKey(target));
+        Assertions.assertEquals(target, cache.getKey(new HttpHost("localhost", -1, "https")));
     }
 
     @Test
-    public void testStoreNonserializable() throws Exception {
+    void testStoreNonserializable() throws Exception {
         final BasicAuthCache cache = new BasicAuthCache();
         final AuthScheme authScheme = new NTLMScheme();
         cache.put(new HttpHost("localhost", 80), authScheme);
-        Assert.assertNull(cache.get(new HttpHost("localhost", 80)));
+        Assertions.assertNull(cache.get(new HttpHost("localhost", 80)));
     }
 
 }

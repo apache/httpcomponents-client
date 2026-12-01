@@ -73,7 +73,7 @@ public class HttpClientUtils {
             if (entity != null) {
                 try {
                     EntityUtils.consume(entity);
-                } catch (final IOException ex) {
+                } catch (final IOException ignore) {
                 }
             }
         }

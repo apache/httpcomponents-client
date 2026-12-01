@@ -37,22 +37,22 @@ import org.apache.http.conn.routing.HttpRoute;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.http.protocol.BasicHttpContext;
 import org.apache.http.protocol.HttpContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
  * Tests for {@link DefaultProxyRoutePlanner}.
  */
-public class TestDefaultProxyRoutePlanner {
+class TestDefaultProxyRoutePlanner {
 
     private HttpHost defaultProxy;
     private SchemePortResolver schemePortResolver;
     private DefaultProxyRoutePlanner routePlanner;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         defaultProxy = new HttpHost("default.proxy.host", 8888);
         schemePortResolver = Mockito.mock(SchemePortResolver.class);
         routePlanner = new DefaultProxyRoutePlanner(defaultProxy,
@@ -60,21 +60,21 @@ public class TestDefaultProxyRoutePlanner {
     }
 
     @Test
-    public void testDefaultProxyDirect() throws Exception {
+    void testDefaultProxyDirect() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80, "http");
         final HttpRequest request = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
 
         final HttpContext context = new BasicHttpContext();
         final HttpRoute route = routePlanner.determineRoute(target, request, context);
 
-        Assert.assertEquals(target, route.getTargetHost());
-        Assert.assertEquals(defaultProxy, route.getProxyHost());
-        Assert.assertEquals(2, route.getHopCount());
-        Assert.assertFalse(route.isSecure());
+        Assertions.assertEquals(target, route.getTargetHost());
+        Assertions.assertEquals(defaultProxy, route.getProxyHost());
+        Assertions.assertEquals(2, route.getHopCount());
+        Assertions.assertFalse(route.isSecure());
     }
 
     @Test
-    public void testViaProxy() throws Exception {
+    void testViaProxy() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80, "http");
         final HttpHost proxy = new HttpHost("custom.proxy.host", 8080);
         final HttpRequest request = new BasicHttpRequest("GET", "/", HttpVersion.HTTP_1_1);
@@ -83,10 +83,10 @@ public class TestDefaultProxyRoutePlanner {
         context.setRequestConfig(RequestConfig.custom().setProxy(proxy).build());
         final HttpRoute route = routePlanner.determineRoute(target, request, context);
 
-        Assert.assertEquals(target, route.getTargetHost());
-        Assert.assertEquals(proxy, route.getProxyHost());
-        Assert.assertEquals(2, route.getHopCount());
-        Assert.assertFalse(route.isSecure());
+        Assertions.assertEquals(target, route.getTargetHost());
+        Assertions.assertEquals(proxy, route.getProxyHost());
+        Assertions.assertEquals(2, route.getHopCount());
+        Assertions.assertFalse(route.isSecure());
     }
 
 }

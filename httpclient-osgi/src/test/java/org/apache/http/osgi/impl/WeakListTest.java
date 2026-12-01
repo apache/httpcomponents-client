@@ -26,19 +26,19 @@
  */
 package org.apache.http.osgi.impl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class WeakListTest {
+class WeakListTest {
 
     @Test
-    public void testWeakList() {
+    void testWeakList() {
         final WeakList<Object> list = new WeakList<Object>();
         list.add("hello");
         list.add(null);
@@ -60,7 +60,7 @@ public class WeakListTest {
     }
 
     @Test
-    public void clearSupported() {
+    void clearSupported() {
         final WeakList<Object> list = new WeakList<Object>();
 
         list.add("hello");
