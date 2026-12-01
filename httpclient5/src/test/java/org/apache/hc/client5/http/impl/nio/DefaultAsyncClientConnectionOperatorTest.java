@@ -29,17 +29,22 @@ package org.apache.hc.client5.http.impl.nio;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.security.cert.CertificateException;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.nio.ManagedAsyncClientConnection;
@@ -55,6 +60,8 @@ import org.apache.hc.core5.reactor.ssl.TransportSecurityLayer;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
@@ -439,6 +446,69 @@ class DefaultAsyncClientConnectionOperatorTest {
     @Test
     void testCancelDuringHandshakeDoesNotStartNewAttemptRacing() throws Exception {
         assertEquals(1, cancelDuringHandshakeThenReportedFailed(true));
+    }
+
+    /**
+     * A TLS failure caused by the peer's certificate would fail the same way on every
+     * address, so it must end the operation at once instead of trying the next address, with
+     * or without racing, exactly as the classic transport does.
+     */
+    @ParameterizedTest(name = "happyEyeballs={0}")
+    @ValueSource(booleans = {false, true})
+    void testTlsCertificateFailureDoesNotFallBackToNextAddress(final boolean happyEyeballs) throws Exception {
+        final SSLHandshakeException untrusted = new SSLHandshakeException("PKIX path building failed");
+        untrusted.initCause(new CertificateException("unable to find valid certification path"));
+        assertSame(untrusted, failFirstTlsHandshake(happyEyeballs, untrusted));
+    }
+
+    @ParameterizedTest(name = "happyEyeballs={0}")
+    @ValueSource(booleans = {false, true})
+    void testTlsPeerUnverifiedFailureDoesNotFallBackToNextAddress(final boolean happyEyeballs) throws Exception {
+        final SSLHandshakeException hostnameMismatch = new SSLHandshakeException("TLS upgrade failed");
+        hostnameMismatch.initCause(new SSLPeerUnverifiedException("Certificate for <somehost> doesn't match"));
+        assertSame(hostnameMismatch, failFirstTlsHandshake(happyEyeballs, hostnameMismatch));
+    }
+
+    /**
+     * Connects to two addresses, fails the first address's TLS handshake with {@code failure},
+     * checks that no connection to the second address was attempted, and returns the cause the
+     * operation failed with.
+     */
+    private Throwable failFirstTlsHandshake(final boolean happyEyeballs, final Exception failure) throws Exception {
+        final DnsResolver dnsResolver = Mockito.mock(DnsResolver.class);
+        final InetSocketAddress address1 = new InetSocketAddress(InetAddress.getByAddress(new byte[]{10, 0, 0, 1}), 443);
+        final InetSocketAddress address2 = new InetSocketAddress(InetAddress.getByAddress(new byte[]{10, 0, 0, 2}), 443);
+        Mockito.when(dnsResolver.resolve("somehost", 443)).thenReturn(Arrays.asList(address1, address2));
+
+        final TlsStrategy tlsStrategy = Mockito.mock(TlsStrategy.class);
+        final DefaultAsyncClientConnectionOperator operator = new DefaultAsyncClientConnectionOperator(
+                RegistryBuilder.<TlsStrategy>create().register("https", tlsStrategy).build(), null, dnsResolver,
+                happyEyeballs, TimeValue.ofMilliseconds(250));
+
+        final IOSession firstSession = Mockito.mock(IOSession.class);
+        final ConnectionInitiator connectionInitiator = Mockito.mock(ConnectionInitiator.class);
+        Mockito.when(connectionInitiator.connect(any(), any(), any(), any(), any(), any()))
+                .thenAnswer(invocation -> {
+                    final FutureCallback<IOSession> callback = invocation.getArgument(5);
+                    callback.completed(firstSession);
+                    return CompletableFuture.completedFuture(firstSession);
+                })
+                .thenAnswer(invocation -> new CompletableFuture<IOSession>());
+
+        final HttpHost target = new HttpHost("https", null, "somehost", 443);
+        final Future<ManagedAsyncClientConnection> future = operator.connect(
+                connectionInitiator, target, null, null, Timeout.ofSeconds(30), null, null, null);
+
+        @SuppressWarnings("unchecked")
+        final ArgumentCaptor<FutureCallback<TransportSecurityLayer>> tlsCallbackCaptor = ArgumentCaptor.forClass(FutureCallback.class);
+        Mockito.verify(tlsStrategy, Mockito.times(1)).upgrade(any(), any(), any(), any(), tlsCallbackCaptor.capture());
+        tlsCallbackCaptor.getValue().failed(failure);
+
+        Mockito.verify(connectionInitiator, Mockito.times(1)).connect(any(), any(), any(), any(), any(), any());
+        Mockito.verify(firstSession).close(CloseMode.IMMEDIATE);
+        assertTrue(future.isDone());
+        final ExecutionException ex = assertThrows(ExecutionException.class, future::get);
+        return ex.getCause();
     }
 
 }

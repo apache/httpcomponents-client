@@ -241,7 +241,9 @@ final class MultihomeIOSessionRequester {
      * address, if one remains, rather than surfacing a connected session that failed a check
      * layered on top of the raw connection (for example a TLS handshake) as a successful
      * outcome. Within a race, a rejection ends racing rather than continuing it: the remaining
-     * addresses, if any, are tried sequentially (see {@link Race#onWinnerRejected}).
+     * addresses, if any, are tried sequentially (see {@link Race#onWinnerRejected}). A rejection
+     * caused by the peer's certificate (see {@link ConnectExceptionSupport#isPeerCertificateFailure})
+     * is final and no other address is tried.
      *
      * <p>The exception type reported to the final {@code callback} on rejection is not
      * necessarily the one this validator reported: a rejection that exhausts every address is
@@ -317,7 +319,9 @@ final class MultihomeIOSessionRequester {
     /**
      * Connects to each of {@code remoteAddresses} in turn, stopping at the first one that
      * completes both the TCP connection and, where {@code validator} is given, its check. A
-     * TCP-level failure or a validator rejection moves on to the next address; the last
+     * TCP-level failure or a validator rejection moves on to the next address, unless the
+     * rejection was caused by the peer's certificate (see
+     * {@link ConnectExceptionSupport#isPeerCertificateFailure}), which is final; the last
      * address's failure is reported via {@code future}, enhanced via
      * {@link ConnectExceptionSupport}.
      */
@@ -418,7 +422,8 @@ final class MultihomeIOSessionRequester {
                     // nobody will ever use.
                     return;
                 }
-                if (attempt.get() >= remoteAddresses.size()) {
+                // A rejected peer certificate would be rejected on every address alike.
+                if (attempt.get() >= remoteAddresses.size() || ConnectExceptionSupport.isPeerCertificateFailure(cause)) {
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("{}:{} connection to {} failed ({}); terminating operation",
                                 remoteEndpoint.getHostName(), remoteEndpoint.getPort(), remoteAddress, cause.getClass());
@@ -641,9 +646,10 @@ final class MultihomeIOSessionRequester {
          */
         private void onWinnerRejected(final InetSocketAddress winnerAddress, final Exception cause) {
             final List<InetSocketAddress> remaining = withoutAddress(remoteAddresses, winnerAddress);
-            if (remaining.isEmpty()) {
+            // A rejected peer certificate would be rejected on every address alike.
+            if (remaining.isEmpty() || ConnectExceptionSupport.isPeerCertificateFailure(cause)) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("{}:{} connection to {} failed validation after racing ({}); no address remains",
+                    LOG.debug("{}:{} connection to {} failed validation after racing ({}); not retrying other addresses",
                             remoteEndpoint.getHostName(), remoteEndpoint.getPort(), winnerAddress, cause.getClass());
                 }
                 enhanceAndFail(future, remoteEndpoint, cause, new InetAddress[] { winnerAddress.getAddress() });

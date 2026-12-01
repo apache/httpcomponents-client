@@ -30,7 +30,13 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
+import java.security.cert.CertificateException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+
+import javax.net.ssl.SSLPeerUnverifiedException;
 
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.net.NamedEndpoint;
@@ -81,6 +87,34 @@ public final class ConnectExceptionSupport {
         } else {
             return cause;
         }
+    }
+
+    /**
+     * Determines whether a connection attempt failed because the peer's certificate or
+     * identity was rejected: an untrusted, expired or otherwise invalid certificate, or a
+     * host name that does not match it. The whole cause chain is examined, since TLS
+     * implementations usually report such failures as an {@link javax.net.ssl.SSLHandshakeException}
+     * caused by a {@link CertificateException}.
+     * <p>
+     * All addresses of a host are expected to present the same certificate, so such a failure
+     * is final: trying the next resolved address would fail in the same way. Any other
+     * {@link IOException}, including a handshake timeout, a connection reset or a TLS alert,
+     * may well succeed on another address.
+     * </p>
+     *
+     * @param ex the exception to examine; may be {@code null}.
+     * @return {@code true} if {@code ex} or any of its causes is a {@link CertificateException}
+     * or an {@link SSLPeerUnverifiedException}.
+     * @since 5.7
+     */
+    public static boolean isPeerCertificateFailure(final Throwable ex) {
+        final Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Throwable cause = ex; cause != null && seen.add(cause); cause = cause.getCause()) {
+            if (cause instanceof CertificateException || cause instanceof SSLPeerUnverifiedException) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

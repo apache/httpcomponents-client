@@ -29,6 +29,11 @@ package org.apache.hc.client5.http;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
+import java.security.cert.CertificateException;
+
+import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 
 import org.apache.hc.core5.http.HttpHost;
 import org.junit.jupiter.api.Assertions;
@@ -101,6 +106,31 @@ class ConnectExceptionSupportTest {
         final HttpHostConnectException ctx = ConnectExceptionSupport.createHttpHostConnectException(cause, target,
                 remoteAddress1, remoteAddress2);
         Assertions.assertEquals("Connect to http://localhost [/1.2.3.4, /5.6.7.8] refused", ctx.getMessage());
+    }
+
+    @Test
+    void testIsPeerCertificateFailure() {
+        final SSLHandshakeException untrusted = new SSLHandshakeException("PKIX path building failed");
+        untrusted.initCause(new CertificateException("unable to find valid certification path"));
+        Assertions.assertTrue(ConnectExceptionSupport.isPeerCertificateFailure(untrusted));
+        Assertions.assertTrue(ConnectExceptionSupport.isPeerCertificateFailure(
+                new IOException(new IOException(new SSLPeerUnverifiedException("Certificate doesn't match")))));
+        Assertions.assertTrue(ConnectExceptionSupport.isPeerCertificateFailure(
+                new SSLPeerUnverifiedException("Certificate doesn't match")));
+    }
+
+    @Test
+    void testIsNotPeerCertificateFailure() {
+        Assertions.assertFalse(ConnectExceptionSupport.isPeerCertificateFailure(null));
+        Assertions.assertFalse(ConnectExceptionSupport.isPeerCertificateFailure(
+                new SSLHandshakeException("Remote host terminated the handshake")));
+        Assertions.assertFalse(ConnectExceptionSupport.isPeerCertificateFailure(
+                new SocketTimeoutException("Read timed out")));
+        // A cyclic cause chain must not loop forever.
+        final IOException first = new IOException("first");
+        final IOException second = new IOException("second", first);
+        first.initCause(second);
+        Assertions.assertFalse(ConnectExceptionSupport.isPeerCertificateFailure(first));
     }
 
 }
