@@ -33,6 +33,8 @@ import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
@@ -45,10 +47,10 @@ import org.apache.hc.client5.http.nio.ManagedAsyncClientConnection;
 import org.apache.hc.client5.http.routing.RoutingSupport;
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.concurrent.CallbackContribution;
+import org.apache.hc.core5.concurrent.Cancellable;
 import org.apache.hc.core5.concurrent.ComplexCancellable;
 import org.apache.hc.core5.concurrent.ComplexFuture;
 import org.apache.hc.core5.concurrent.FutureCallback;
-import org.apache.hc.core5.concurrent.FutureContribution;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.URIScheme;
 import org.apache.hc.core5.http.config.Lookup;
@@ -159,10 +161,24 @@ public class DefaultAsyncClientConnectionOperator implements AsyncClientConnecti
             LOG.debug("{} connecting {}->{} ({})", endpointHost, localAddress, remoteAddress, connectTimeout);
         }
 
+        // Set by the validator once an attempt is accepted; may run more than once with
+        // racing or multiple resolved addresses.
+        final AtomicReference<DefaultManagedAsyncClientConnection> acceptedConnection = new AtomicReference<>();
+
         // The session request may complete before connect returns, and its callback can register the
         // TLS handshake with the future. Install a holder first so the session request cannot replace it.
         final ComplexCancellable sessionCancellable = new ComplexCancellable();
         future.setDependency(sessionCancellable);
+        // sessionFuture is not available yet when the validator below is built; this holder lets
+        // cancelSessionFuture reach it once connect() returns.
+        final AtomicReference<Future<IOSession>> sessionFutureRef = new AtomicReference<>();
+        final Cancellable cancelSessionFuture = () -> {
+            final Future<IOSession> sf = sessionFutureRef.get();
+            return sf != null && sf.cancel(true);
+        };
+        // Set before connect() is called: a synchronous ConnectionInitiator can invoke the
+        // validator, which moves the dependency on, before connect() returns.
+        sessionCancellable.setDependency(cancelSessionFuture);
         final Future<IOSession> sessionFuture = sessionRequester.connect(
                 connectionInitiator,
                 remoteEndpoint,
@@ -170,56 +186,96 @@ public class DefaultAsyncClientConnectionOperator implements AsyncClientConnecti
                 localAddress,
                 connectTimeout,
                 tlsConfig.getHttpVersionPolicy(),
+                (session, validated) -> {
+                    // Runs the TLS handshake as the session requester's validation step; see
+                    // MultihomeIOSessionRequester.SessionValidator.
+                    final DefaultManagedAsyncClientConnection connection = new DefaultManagedAsyncClientConnection(session);
+                    onAfterSocketConnect(context, endpointHost);
+                    if (LOG.isDebugEnabled()) {
+                        LOG.debug("{} {} connected {}->{}", ConnPoolSupport.getId(connection), endpointHost,
+                                connection.getLocalAddress(), connection.getRemoteAddress());
+                    }
+                    final TlsStrategy tlsStrategy = tlsStrategyLookup != null ? tlsStrategyLookup.lookup(endpointHost.getSchemeName()) : null;
+                    if (tlsStrategy != null) {
+                        // Guards against a TlsStrategy that reports and then throws: only the
+                        // first signal counts, not a double-advance of the fallback.
+                        final AtomicBoolean settled = new AtomicBoolean();
+                        try {
+                            final Timeout socketTimeout = connection.getSocketTimeout();
+                            final Timeout handshakeTimeout = tlsConfig.getHandshakeTimeout() != null ? tlsConfig.getHandshakeTimeout() : connectTimeout;
+                            final NamedEndpoint tlsName = endpointName != null ? endpointName : endpointHost;
+                            // The session request is already done; track closing this connection
+                            // instead while the handshake is in flight. Reverts to
+                            // cancelSessionFuture on rejection.
+                            sessionCancellable.setDependency(() -> {
+                                connection.close(CloseMode.IMMEDIATE);
+                                return true;
+                            });
+                            onBeforeTlsHandshake(context, endpointHost);
+                            if (LOG.isDebugEnabled()) {
+                                LOG.debug("{} {} upgrading to TLS", ConnPoolSupport.getId(connection), tlsName);
+                            }
+                            tlsStrategy.upgrade(
+                                    connection,
+                                    tlsName,
+                                    attachment,
+                                    handshakeTimeout,
+                                    new FutureCallback<TransportSecurityLayer>() {
+
+                                        @Override
+                                        public void completed(final TransportSecurityLayer transportSecurityLayer) {
+                                            if (!settled.compareAndSet(false, true)) {
+                                                return;
+                                            }
+                                            // Report before the hook runs, so a throwing hook cannot
+                                            // orphan an already-accepted result.
+                                            connection.setSocketTimeout(socketTimeout);
+                                            acceptedConnection.set(connection);
+                                            validated.completed(session);
+                                            onAfterTlsHandshake(context, endpointHost);
+                                            if (LOG.isDebugEnabled()) {
+                                                LOG.debug("{} {} upgraded to TLS", ConnPoolSupport.getId(connection), tlsName);
+                                            }
+                                        }
+
+                                        @Override
+                                        public void failed(final Exception ex) {
+                                            if (!settled.compareAndSet(false, true)) {
+                                                return;
+                                            }
+                                            sessionCancellable.setDependency(cancelSessionFuture);
+                                            validated.failed(ex);
+                                        }
+
+                                        @Override
+                                        public void cancelled() {
+                                            if (!settled.compareAndSet(false, true)) {
+                                                return;
+                                            }
+                                            // Unlike #failed, cancellation is terminal: nothing
+                                            // tries another address afterward.
+                                            validated.cancelled();
+                                        }
+
+                                    });
+                        } catch (final Exception ex) {
+                            if (!settled.compareAndSet(false, true)) {
+                                return;
+                            }
+                            sessionCancellable.setDependency(cancelSessionFuture);
+                            validated.failed(ex);
+                        }
+                    } else {
+                        acceptedConnection.set(connection);
+                        validated.completed(session);
+                    }
+                },
                 new FutureCallback<IOSession>() {
 
                     @Override
                     public void completed(final IOSession session) {
-                        final DefaultManagedAsyncClientConnection connection = new DefaultManagedAsyncClientConnection(session);
-                        onAfterSocketConnect(context, endpointHost);
-                        if (LOG.isDebugEnabled()) {
-                            LOG.debug("{} {} connected {}->{}", ConnPoolSupport.getId(connection), endpointHost,
-                                    connection.getLocalAddress(), connection.getRemoteAddress());
-                        }
-                        final TlsStrategy tlsStrategy = tlsStrategyLookup != null ? tlsStrategyLookup.lookup(endpointHost.getSchemeName()) : null;
-                        if (tlsStrategy != null) {
-                            try {
-                                final Timeout socketTimeout = connection.getSocketTimeout();
-                                final Timeout handshakeTimeout = tlsConfig.getHandshakeTimeout() != null ? tlsConfig.getHandshakeTimeout() : connectTimeout;
-                                final NamedEndpoint tlsName = endpointName != null ? endpointName : endpointHost;
-                                // The session request is already done, so cancelling it would not stop
-                                // the handshake. Close the connection instead.
-                                future.setDependency(() -> {
-                                    connection.close(CloseMode.IMMEDIATE);
-                                    return true;
-                                });
-                                onBeforeTlsHandshake(context, endpointHost);
-                                if (LOG.isDebugEnabled()) {
-                                    LOG.debug("{} {} upgrading to TLS", ConnPoolSupport.getId(connection), tlsName);
-                                }
-                                tlsStrategy.upgrade(
-                                        connection,
-                                        tlsName,
-                                        attachment,
-                                        handshakeTimeout,
-                                        new FutureContribution<TransportSecurityLayer>(future) {
-
-                                            @Override
-                                            public void completed(final TransportSecurityLayer transportSecurityLayer) {
-                                                connection.setSocketTimeout(socketTimeout);
-                                                future.completed(connection);
-                                                onAfterTlsHandshake(context, endpointHost);
-                                                if (LOG.isDebugEnabled()) {
-                                                    LOG.debug("{} {} upgraded to TLS", ConnPoolSupport.getId(connection), tlsName);
-                                                }
-                                            }
-
-                                        });
-                            } catch (final Exception ex) {
-                                future.failed(ex);
-                            }
-                        } else {
-                            future.completed(connection);
-                        }
+                        // The validator already built and TLS-upgraded whichever attempt was accepted.
+                        future.completed(acceptedConnection.get());
                     }
 
                     @Override
@@ -233,7 +289,8 @@ public class DefaultAsyncClientConnectionOperator implements AsyncClientConnecti
                     }
 
                 });
-        sessionCancellable.setDependency(() -> sessionFuture.cancel(true));
+        // Does not move sessionCancellable's dependency; the validator may already have.
+        sessionFutureRef.set(sessionFuture);
         return future;
     }
 
