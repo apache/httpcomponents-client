@@ -111,8 +111,13 @@ public class MimeField {
         parameters.forEach(parameter -> {
             sb.append("; ");
             sb.append(parameter.getName());
-            sb.append("=\"");
             final String v = parameter.getValue();
+            if (MimeConsts.FIELD_PARAM_FILENAME_START.equalsIgnoreCase(parameter.getName()) && v.startsWith("UTF-8''")) {
+                // RFC 8187 ext-value must not be quoted
+                sb.append("=").append(v);
+                return;
+            }
+            sb.append("=\"");
             for (int n = 0; n < v.length(); n++) {
                 final char ch = v.charAt(n);
                 if (ch == '"' || ch == '\\' ) {
