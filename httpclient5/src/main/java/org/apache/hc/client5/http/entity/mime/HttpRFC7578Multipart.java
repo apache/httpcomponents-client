@@ -98,7 +98,9 @@ class HttpRFC7578Multipart extends AbstractMultipartFormat {
                     final String value = parameter.getValue();
                     writeBytes("; ", out);
                     writeBytes(name, out);
-                    writeBytes("=\"", out);
+                    // RFC 8187 ext-value must not be quoted
+                    final boolean quoted = !name.equalsIgnoreCase(MimeConsts.FIELD_PARAM_FILENAME_START);
+                    writeBytes(quoted ? "=\"" : "=", out);
                     if (value != null) {
                         if (name.equalsIgnoreCase(MimeConsts.FIELD_PARAM_FILENAME_START)) {
                             if (value.startsWith("UTF-8''")) {
@@ -122,7 +124,9 @@ class HttpRFC7578Multipart extends AbstractMultipartFormat {
                             writeBytes(stripLineBreaks(escapeQuoted(value)), out);
                         }
                     }
-                    writeBytes("\"", out);
+                    if (quoted) {
+                        writeBytes("\"", out);
+                    }
                 }
                 writeBytes(CR_LF, out);
             } else {
