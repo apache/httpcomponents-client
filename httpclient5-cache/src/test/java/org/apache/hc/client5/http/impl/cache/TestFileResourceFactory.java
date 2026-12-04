@@ -35,7 +35,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 
-import org.apache.hc.client5.http.cache.ResourceIOException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,11 +102,52 @@ class TestFileResourceFactory {
             Assumptions.abort("symbolic links are not supported here");
         }
 
-        final FileResourceFactory factory = new FileResourceFactory(cacheDir.toFile());
-        Assertions.assertThrows(ResourceIOException.class,
-                () -> factory.generate(requestId, "\"v1\"", content, 0, content.length));
+        new FileResourceFactory(cacheDir.toFile()).generate(requestId, "\"v1\"", content, 0, content.length);
+
         Assertions.assertEquals("untouched",
                 new String(Files.readAllBytes(outside), StandardCharsets.US_ASCII));
+        Assertions.assertFalse(Files.isSymbolicLink(link));
+        Assertions.assertEquals("response body",
+                new String(Files.readAllBytes(link), StandardCharsets.US_ASCII));
+    }
+
+    @Test
+    void testGenerateReplacesPreexistingFile(@TempDir final Path cacheDir) throws Exception {
+        Assumptions.assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        final String requestId = keyGenerator.generateKey(new URI("http://localhost/stuff"));
+        final byte[] content = "secret".getBytes(StandardCharsets.US_ASCII);
+        final Path file = cacheDir.resolve(
+                FileResourceFactory.generateUniqueCacheFileName(requestId, "\"v1\"", content, 0, content.length));
+        Files.write(file, "planted".getBytes(StandardCharsets.US_ASCII));
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-rw-rw-"));
+
+        new FileResourceFactory(cacheDir.toFile()).generate(requestId, "\"v1\"", content, 0, content.length);
+
+        Assertions.assertEquals("rw-------",
+                PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+        Assertions.assertEquals("secret", new String(Files.readAllBytes(file), StandardCharsets.US_ASCII));
+    }
+
+    @Test
+    void testGenerateDoesNotWriteThroughHardLink(@TempDir final Path cacheDir, @TempDir final Path otherDir) throws Exception {
+        final String requestId = keyGenerator.generateKey(new URI("http://localhost/stuff"));
+        final byte[] content = "response body".getBytes(StandardCharsets.US_ASCII);
+        final Path outside = otherDir.resolve("outside");
+        Files.write(outside, "untouched".getBytes(StandardCharsets.US_ASCII));
+        final Path link = cacheDir.resolve(
+                FileResourceFactory.generateUniqueCacheFileName(requestId, "\"v1\"", content, 0, content.length));
+        try {
+            Files.createLink(link, outside);
+        } catch (final IOException | UnsupportedOperationException ex) {
+            Assumptions.abort("hard links are not supported here");
+        }
+
+        new FileResourceFactory(cacheDir.toFile()).generate(requestId, "\"v1\"", content, 0, content.length);
+
+        Assertions.assertEquals("untouched",
+                new String(Files.readAllBytes(outside), StandardCharsets.US_ASCII));
+        Assertions.assertEquals("response body",
+                new String(Files.readAllBytes(link), StandardCharsets.US_ASCII));
     }
 
 }

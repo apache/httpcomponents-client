@@ -29,16 +29,18 @@ package org.apache.hc.client5.http.impl.cache;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.file.FileAlreadyExistsException;
+import java.nio.channels.Channels;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
+import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.EnumSet;
+import java.util.Set;
 
 import org.apache.hc.client5.http.cache.Resource;
 import org.apache.hc.client5.http.cache.ResourceFactory;
@@ -63,6 +65,14 @@ public class FileResourceFactory implements ResourceFactory {
      * systems without POSIX file permissions, where the file inherits the directory's ACL.
      */
     private static final FileAttribute<?>[] OWNER_ONLY = ownerOnlyAttributes();
+
+    /**
+     * Cache files are always created anew. {@code CREATE_NEW} fails if anything, including a
+     * symbolic link, exists at the path, so a write can never land in a file this factory did
+     * not create.
+     */
+    private static final Set<? extends OpenOption> CREATE_EXCLUSIVE =
+            EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
 
     private final File cacheDir;
 
@@ -120,13 +130,12 @@ public class FileResourceFactory implements ResourceFactory {
 
     private static void writeCacheFile(
             final Path file, final byte[] content, final int off, final int len) throws IOException {
-        try {
-            Files.createFile(file, OWNER_ONLY);
-        } catch (final FileAlreadyExistsException ignore) {
-            // The entry is being regenerated; the file is rewritten below.
-        }
-        try (OutputStream outStream = Files.newOutputStream(file,
-                StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS)) {
+        // Whatever is at the path is not reused: a pre-existing file keeps its own mode and may be
+        // a hard link to a file outside the cache directory. Remove it (a symbolic link is removed,
+        // not followed) and create the cache file exclusively with owner-only permissions.
+        Files.deleteIfExists(file);
+        try (OutputStream outStream = Channels.newOutputStream(
+                Files.newByteChannel(file, CREATE_EXCLUSIVE, OWNER_ONLY))) {
             if (content != null) {
                 outStream.write(content, off, len);
             }
