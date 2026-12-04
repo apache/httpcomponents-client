@@ -29,13 +29,17 @@ package org.apache.hc.client5.http.impl.classic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.Socket;
 
 import org.apache.hc.client5.http.auth.Credentials;
@@ -43,6 +47,7 @@ import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.io.ManagedHttpClientConnection;
 import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.impl.io.HttpRequestExecutor;
@@ -108,6 +113,34 @@ class TestProxyClient {
         final Socket resultSocket = client.tunnel(proxy, target, credentials);
         assertNotNull(resultSocket, "Expected a valid socket object");
         assertEquals(mockSocket, resultSocket, "Expected the mock socket to be returned");
+    }
+
+    @Test
+    void testTunnelClosesConnectionWhenConsumingErrorResponseFails() throws IOException, HttpException {
+        final HttpConnectionFactory<ManagedHttpClientConnection> connFactory = mock(HttpConnectionFactory.class);
+        final ManagedHttpClientConnection managedConnection = mock(ManagedHttpClientConnection.class);
+        when(managedConnection.isOpen()).thenReturn(true);
+        when(connFactory.createConnection(null)).thenReturn(managedConnection);
+
+        final IOException consumeFailure = new IOException("Failed to consume proxy response");
+        final InputStream content = mock(InputStream.class);
+        doThrow(consumeFailure).when(content).close();
+        final HttpEntity entity = mock(HttpEntity.class);
+        when(entity.isStreaming()).thenReturn(true);
+        when(entity.getContent()).thenReturn(content);
+        final ClassicHttpResponse response = mock(ClassicHttpResponse.class);
+        when(response.getCode()).thenReturn(500);
+        when(response.getEntity()).thenReturn(entity);
+        when(managedConnection.receiveResponseHeader()).thenReturn(response);
+
+        final ProxyClient client = new ProxyClient(connFactory, null, null, RequestConfig.DEFAULT);
+        final HttpHost proxy = new HttpHost("proxy.example.com", 8080);
+        final HttpHost target = new HttpHost("target.example.com", 80);
+        final Credentials credentials = new UsernamePasswordCredentials("user", "pass".toCharArray());
+
+        assertSame(consumeFailure, assertThrows(IOException.class,
+                () -> client.tunnel(proxy, target, credentials)));
+        verify(managedConnection).close();
     }
 
 }

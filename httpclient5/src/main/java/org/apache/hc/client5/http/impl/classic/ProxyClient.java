@@ -202,8 +202,11 @@ public class ProxyClient {
         final int status = response.getCode();
 
         if (status > 299) {
-            EntityUtils.consume(response.getEntity());
-            conn.close();
+            try {
+                EntityUtils.consume(response.getEntity());
+            } finally {
+                conn.close();
+            }
             throw new HttpException("Tunnel refused: " + new StatusLine(response));
         }
         return conn.getSocket();
