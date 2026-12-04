@@ -183,8 +183,9 @@ public class HttpCacheEntryFactory {
         Args.notNull(response, "Origin response");
         final String uri = CacheSupport.requestUriNormalized(host, request);
         final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
-        // Strip AUTHORIZATION from request headers
+        // Strip AUTHORIZATION and COOKIE from request headers
         requestHeaders.removeHeaders(HttpHeaders.AUTHORIZATION);
+        requestHeaders.removeHeaders(HttpHeaders.COOKIE);
         final HeaderGroup responseHeaders = filterHopByHopHeaders(response);
         ensureDate(responseHeaders, responseInstant);
         return new HttpCacheEntry(
@@ -229,8 +230,9 @@ public class HttpCacheEntryFactory {
         }
         final String uri = CacheSupport.requestUriNormalized(host, request);
         final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
-        // Strip AUTHORIZATION from request headers
+        // Strip AUTHORIZATION and COOKIE from request headers
         requestHeaders.removeHeaders(HttpHeaders.AUTHORIZATION);
+        requestHeaders.removeHeaders(HttpHeaders.COOKIE);
         final HeaderGroup mergedHeaders = mergeHeaders(entry, response);
         return new HttpCacheEntry(
                 requestInstant,

@@ -282,6 +282,30 @@ class TestHttpCacheEntryFactory {
     }
 
     @Test
+    void testCredentialRequestHeadersAreNotStored() {
+        request.setHeaders(
+                new BasicHeader(HttpHeaders.ACCEPT, "stuff"),
+                new BasicHeader(HttpHeaders.AUTHORIZATION, "Bearer super-secret"),
+                new BasicHeader(HttpHeaders.COOKIE, "SESSION=super-secret")
+        );
+        response.setHeaders(
+                new BasicHeader(HttpHeaders.DATE, DateUtils.formatStandardDate(twoSecondsAgo)),
+                new BasicHeader(HttpHeaders.ETAG, "\"some-etag\"")
+        );
+
+        final Resource resource = HttpTestUtils.makeRandomResource(128);
+        final HttpCacheEntry newEntry = impl.create(tenSecondsAgo, oneSecondAgo, host, request, response, resource);
+        Assertions.assertFalse(newEntry.requestHeaders().containsHeader(HttpHeaders.AUTHORIZATION));
+        Assertions.assertFalse(newEntry.requestHeaders().containsHeader(HttpHeaders.COOKIE));
+        Assertions.assertTrue(newEntry.requestHeaders().containsHeader(HttpHeaders.ACCEPT));
+
+        final HttpCacheEntry updatedEntry = impl.createUpdated(oneSecondAgo, now, host, request, response, newEntry);
+        Assertions.assertFalse(updatedEntry.requestHeaders().containsHeader(HttpHeaders.AUTHORIZATION));
+        Assertions.assertFalse(updatedEntry.requestHeaders().containsHeader(HttpHeaders.COOKIE));
+        Assertions.assertTrue(updatedEntry.requestHeaders().containsHeader(HttpHeaders.ACCEPT));
+    }
+
+    @Test
     void testCreateEntryWithRequestContent() {
         final byte[] requestContent = "{\"criteria\":\"value\"}".getBytes(StandardCharsets.UTF_8);
         final Resource resource = HttpTestUtils.makeRandomResource(128);
