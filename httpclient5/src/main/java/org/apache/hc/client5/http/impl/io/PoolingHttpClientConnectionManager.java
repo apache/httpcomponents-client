@@ -550,6 +550,7 @@ public class PoolingHttpClientConnectionManager
         }
         final HttpRoute route = poolEntry.getRoute();
         final Path unixDomainSocket = route.getUnixDomainSocket();
+        final String namedPipe = route.getNamedPipe();
         final HttpHost firstHop = route.getProxyHost() != null ? route.getProxyHost() : route.getTargetHost();
         final SocketConfig socketConfig = resolveSocketConfig(route);
         final ConnectionConfig connectionConfig = resolveConnectionConfig(route);
@@ -568,6 +569,7 @@ public class PoolingHttpClientConnectionManager
                 // The target name applies to the target only, never to an intermediate proxy
                 route.getProxyHost() != null ? null : route.getTargetName(),
                 unixDomainSocket,
+                namedPipe,
                 route.getLocalSocketAddress(),
                 connectTimeout,
                 socketConfig,
