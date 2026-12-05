@@ -27,10 +27,10 @@
 package org.apache.hc.client5.http.impl.cache;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.hc.client5.http.cache.Resource;
@@ -42,6 +42,10 @@ import org.apache.hc.core5.util.ByteArrayBuffer;
 
 /**
  * Cache resource backed by a file.
+ * <p>
+ * The cache directory must be writable only by the application; the symlink check on
+ * read is defense in depth, not a security boundary.
+ * </p>
  *
  * @since 4.1
  */
@@ -70,7 +74,7 @@ public class FileResource extends Resource {
         if (file == null) {
             throw new ResourceIOException("Resource already disposed");
         }
-        try (final InputStream in = new FileInputStream(file)) {
+        try (final InputStream in = openStream(file)) {
             final ByteArrayBuffer buf = new ByteArrayBuffer(1024);
             final byte[] tmp = new byte[2048];
             int len;
@@ -88,12 +92,19 @@ public class FileResource extends Resource {
         final File file = this.fileRef.get();
         if (file != null) {
             try {
-                return new FileInputStream(file);
-            } catch (final FileNotFoundException ex) {
+                return openStream(file);
+            } catch (final IOException ex) {
                 throw new ResourceIOException(ex.getMessage(), ex);
             }
         }
         throw new ResourceIOException("Resource already disposed");
+    }
+
+    /**
+     * Opens the file without following a symbolic link planted at its path.
+     */
+    private static InputStream openStream(final File file) throws IOException {
+        return Files.newInputStream(file.toPath(), LinkOption.NOFOLLOW_LINKS);
     }
 
     @Override
