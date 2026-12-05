@@ -70,7 +70,10 @@ class TestHttpAsyncMinimalTlsHandshake extends AbstractIntegrationTestBase {
 
     @Test
     void testTlsHandshakeFailure() throws Exception {
-        final HttpHost target = startServer();
+        // "localhost" may resolve to both 127.0.0.1 and ::1; falling back to the address the
+        // server isn't listening on would mask the TLS failure this test asserts.
+        final HttpHost serverHost = startServer();
+        final HttpHost target = new HttpHost(serverHost.getSchemeName(), "127.0.0.1", serverHost.getPort());
 
         configureClient(builder ->
                 builder.setTlsStrategy(new DefaultClientTlsStrategy(SSLContexts.createDefault())));
