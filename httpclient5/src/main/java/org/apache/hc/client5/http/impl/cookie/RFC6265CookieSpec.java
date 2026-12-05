@@ -27,6 +27,7 @@
 
 package org.apache.hc.client5.http.impl.cookie;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,6 +68,12 @@ public class RFC6265CookieSpec implements CookieSpec {
     private final static char EQUAL_CHAR = '=';
     private final static char DQUOTE_CHAR = '"';
     private final static char ESCAPE_CHAR = '\\';
+
+    private final static String SECURE_PREFIX = "__Secure-";
+    private final static String HOST_PREFIX = "__Host-";
+
+    private final static int MAX_NAME_VALUE_LENGTH = 4096;
+    private final static int MAX_ATTRIBUTE_VALUE_LENGTH = 1024;
 
     // IMPORTANT!
     // These private static variables must be treated as immutable and never exposed outside this class
@@ -112,7 +119,7 @@ public class RFC6265CookieSpec implements CookieSpec {
         Args.notNull(origin, "Cookie origin");
         final RawCookie rawCookie = MessageSupport.parseHeaderValue(header, this::parseCookie);
         if (rawCookie == null) {
-            throw new MalformedCookieException("Cookie value is invalid");
+            return Collections.emptyList();
         }
 
         final BasicClientCookie cookie = new BasicClientCookie(rawCookie.name, rawCookie.value);
@@ -153,21 +160,28 @@ public class RFC6265CookieSpec implements CookieSpec {
 
     private RawCookie parseCookie(final CharSequence buffer,
                                   final Tokenizer.Cursor cursor) {
-        final String name = tokenParser.parseToken(buffer, cursor, TOKEN_DELIMS);
-        if (name.isEmpty()) {
-            return null;
-        }
-        if (cursor.atEnd()) {
-            return null;
-        }
-        final int valueDelim = buffer.charAt(cursor.getPos());
-        cursor.updatePos(cursor.getPos() + 1);
-        if (valueDelim != '=') {
-            return null;
-        }
-        final String value = tokenParser.parseValue(buffer, cursor, VALUE_DELIMS);
-        if (!cursor.atEnd()) {
+        final String token = tokenParser.parseToken(buffer, cursor, TOKEN_DELIMS);
+        final String name;
+        final String value;
+        if (!cursor.atEnd() && buffer.charAt(cursor.getPos()) == '=') {
             cursor.updatePos(cursor.getPos() + 1);
+            name = token;
+            value = tokenParser.parseValue(buffer, cursor, VALUE_DELIMS);
+            if (!cursor.atEnd()) {
+                cursor.updatePos(cursor.getPos() + 1);
+            }
+        } else {
+            name = "";
+            value = token;
+            if (!cursor.atEnd()) {
+                cursor.updatePos(cursor.getPos() + 1);
+            }
+        }
+        if (name.isEmpty() && value.isEmpty()) {
+            return null;
+        }
+        if (byteLength(name) + byteLength(value) > MAX_NAME_VALUE_LENGTH) {
+            return null;
         }
 
         final Map<String, String> attribMap = new LinkedHashMap<>();
@@ -184,6 +198,9 @@ public class RFC6265CookieSpec implements CookieSpec {
                         cursor.updatePos(cursor.getPos() + 1);
                     }
                 }
+            }
+            if (paramValue != null && byteLength(paramValue) > MAX_ATTRIBUTE_VALUE_LENGTH) {
+                continue;
             }
             if (!Cookie.DOMAIN_ATTR.equals(paramName) || !TextUtils.isBlank(paramValue)) {
                 attribMap.put(paramName, paramValue);
@@ -210,6 +227,40 @@ public class RFC6265CookieSpec implements CookieSpec {
         }
         for (final CookieAttributeHandler handler: this.attribHandlers) {
             handler.validate(cookie, origin);
+        }
+        validateNamePrefix(cookie);
+    }
+
+    private static void validateNamePrefix(final Cookie cookie) throws MalformedCookieException {
+        final String name = cookie.getName();
+        if (name == null || name.isEmpty()) {
+            final String value = cookie.getValue();
+            if (value != null
+                    && (value.regionMatches(true, 0, HOST_PREFIX, 0, HOST_PREFIX.length())
+                        || value.regionMatches(true, 0, SECURE_PREFIX, 0, SECURE_PREFIX.length()))) {
+                throw new MalformedCookieException(
+                        "Nameless cookie value '" + value + "' uses a reserved name prefix");
+            }
+            return;
+        }
+        if (name.regionMatches(true, 0, HOST_PREFIX, 0, HOST_PREFIX.length())) {
+            if (!cookie.isSecure()) {
+                throw new MalformedCookieException("Cookie '" + name
+                        + "' uses the \"__Host-\" name prefix but is not secure");
+            }
+            if (cookie.containsAttribute(Cookie.DOMAIN_ATTR)) {
+                throw new MalformedCookieException("Cookie '" + name
+                        + "' uses the \"__Host-\" name prefix but carries a domain attribute");
+            }
+            if (!cookie.containsAttribute(Cookie.PATH_ATTR) || !"/".equals(cookie.getPath())) {
+                throw new MalformedCookieException("Cookie '" + name
+                        + "' uses the \"__Host-\" name prefix but does not specify an explicit path of \"/\"");
+            }
+        } else if (name.regionMatches(true, 0, SECURE_PREFIX, 0, SECURE_PREFIX.length())) {
+            if (!cookie.isSecure()) {
+                throw new MalformedCookieException("Cookie '" + name
+                        + "' uses the \"__Secure-\" name prefix but is not secure");
+            }
         }
     }
 
@@ -245,14 +296,19 @@ public class RFC6265CookieSpec implements CookieSpec {
                 buffer.append(PARAM_DELIMITER);
                 buffer.append(' ');
             }
-            final String name = cookie.getName();
-            for (int i = 0; i < name.length(); i++) {
-                final char ch = name.charAt(i);
-                buffer.append(isControlChar(ch) ? '?' : ch);
+            final String cookieName = cookie.getName();
+            final boolean named = cookieName != null && !cookieName.isEmpty();
+            if (named) {
+                for (int i = 0; i < cookieName.length(); i++) {
+                    final char ch = cookieName.charAt(i);
+                    buffer.append(isControlChar(ch) ? '?' : ch);
+                }
             }
             final String value = cookie.getValue();
             if (value != null) {
-                buffer.append(EQUAL_CHAR);
+                if (named) {
+                    buffer.append(EQUAL_CHAR);
+                }
                 if (containsSpecialChar(value)) {
                     buffer.append(DQUOTE_CHAR);
                     for (int i = 0; i < value.length(); i++) {
@@ -314,6 +370,10 @@ public class RFC6265CookieSpec implements CookieSpec {
 
     private static boolean isControlChar(final char ch) {
         return ch < 0x20 || ch == 0x7f;
+    }
+
+    private static int byteLength(final String s) {
+        return s != null ? s.getBytes(StandardCharsets.UTF_8).length : 0;
     }
 
 }
