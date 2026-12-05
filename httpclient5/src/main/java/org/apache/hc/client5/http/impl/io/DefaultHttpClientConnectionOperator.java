@@ -282,7 +282,11 @@ public class DefaultHttpClientConnectionOperator implements HttpClientConnection
             } catch (final IOException ex) {
                 Closer.closeQuietly(socket);
                 final List<InetSocketAddress> remaining = withoutAddress(remoteAddresses, winnerAddress);
-                if (remaining.isEmpty()) {
+                // A rejected peer certificate would be rejected on every address alike.
+                if (remaining.isEmpty() || ConnectExceptionSupport.isPeerCertificateFailure(ex)) {
+                    if (LOG.isDebugEnabled()) {
+                        LOG.debug("{} connection to {} failed after racing ({}); terminating operation", endpointHost, winnerAddress, ex.getClass());
+                    }
                     throw ConnectExceptionSupport.enhance(ex, endpointHost);
                 }
                 if (LOG.isDebugEnabled()) {
@@ -318,7 +322,9 @@ public class DefaultHttpClientConnectionOperator implements HttpClientConnection
     /**
      * Connects to each of {@code remoteAddresses} in turn, stopping at the first one that
      * completes both the TCP connection and, where configured, the TLS handshake. An
-     * {@link IOException} from either step moves on to the next address; the last address's
+     * {@link IOException} from either step moves on to the next address, unless the peer's
+     * certificate was rejected (see {@link ConnectExceptionSupport#isPeerCertificateFailure}),
+     * which is final; the last address's
      * failure is rethrown, enhanced via {@link ConnectExceptionSupport}. A {@link
      * RuntimeException} is never retried, exactly as on the address it was thrown for.
      */
@@ -364,7 +370,8 @@ public class DefaultHttpClientConnectionOperator implements HttpClientConnection
                 throw ex;
             } catch (final IOException ex) {
                 Closer.closeQuietly(socket);
-                if (last) {
+                // A rejected peer certificate would be rejected on every address alike.
+                if (last || ConnectExceptionSupport.isPeerCertificateFailure(ex)) {
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("{} connection to {} failed ({}); terminating operation", endpointHost, remoteAddress, ex.getClass());
                     }

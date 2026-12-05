@@ -27,6 +27,7 @@
 package org.apache.hc.client5.http.impl.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,6 +38,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.security.cert.CertificateException;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
@@ -44,6 +46,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLSocket;
 
 import org.apache.hc.client5.http.DnsResolver;
@@ -272,6 +276,85 @@ class DefaultHttpClientConnectionOperatorTest {
                     assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
                             operator.connect(conn, new HttpHost("https", "somehost", 443), null,
                                     TimeValue.ofSeconds(5), SocketConfig.DEFAULT, HttpClientContext.create())));
+        }
+    }
+
+    /**
+     * A TLS failure caused by the peer's certificate (an untrusted certificate, or a host name
+     * that does not match it) would fail the same way on every address, so it must be reported
+     * at once instead of trying the remaining addresses.
+     */
+    @ParameterizedTest(name = "happyEyeballs={0}")
+    @ValueSource(booleans = {false, true})
+    void tlsCertificateFailureDoesNotFallBackToNextAddress(final boolean happyEyeballs) throws Exception {
+        final SSLHandshakeException untrusted = new SSLHandshakeException("PKIX path building failed");
+        untrusted.initCause(new CertificateException("unable to find valid certification path"));
+        final IOException ex = assertThrows(IOException.class, () ->
+                connectWithFirstAddressFailing(happyEyeballs, untrusted, 1));
+        assertSame(untrusted, ex);
+    }
+
+    @ParameterizedTest(name = "happyEyeballs={0}")
+    @ValueSource(booleans = {false, true})
+    void tlsPeerUnverifiedFailureDoesNotFallBackToNextAddress(final boolean happyEyeballs) throws Exception {
+        // A host name mismatch found after the handshake, wrapped one level deeper.
+        final IOException hostnameMismatch = new IOException("TLS upgrade failed",
+                new SSLPeerUnverifiedException("Certificate for <somehost> doesn't match"));
+        final IOException ex = assertThrows(IOException.class, () ->
+                connectWithFirstAddressFailing(happyEyeballs, hostnameMismatch, 1));
+        assertSame(hostnameMismatch, ex);
+    }
+
+    /**
+     * A handshake failure that is not about the certificate, such as the peer closing the
+     * connection mid-handshake, may well succeed on another address.
+     */
+    @ParameterizedTest(name = "happyEyeballs={0}")
+    @ValueSource(booleans = {false, true})
+    void tlsNonCertificateHandshakeFailureFallsBackToNextAddress(final boolean happyEyeballs) throws Exception {
+        connectWithFirstAddressFailing(happyEyeballs, new SSLHandshakeException("Remote host terminated the handshake"), 2);
+    }
+
+    /**
+     * Connects to two loopback addresses whose TLS upgrade fails with {@code failure} on the
+     * first one and succeeds on the second one, and checks that exactly
+     * {@code expectedHandshakes} handshakes were attempted.
+     */
+    private static void connectWithFirstAddressFailing(
+            final boolean happyEyeballs,
+            final IOException failure,
+            final int expectedHandshakes) throws Exception {
+        try (ServerSocket first = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
+             ServerSocket second = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            final List<InetSocketAddress> remoteAddresses = Arrays.asList(
+                    new InetSocketAddress(InetAddress.getLoopbackAddress(), first.getLocalPort()),
+                    new InetSocketAddress(InetAddress.getLoopbackAddress(), second.getLocalPort()));
+            final DnsResolver dnsResolver = Mockito.mock(DnsResolver.class);
+            Mockito.when(dnsResolver.resolve(Mockito.anyString(), Mockito.anyInt())).thenReturn(remoteAddresses);
+
+            final AtomicInteger handshakes = new AtomicInteger();
+            final TlsSocketStrategy tls = (socket, target, port, attachment, context) -> {
+                handshakes.incrementAndGet();
+                if (socket.getPort() == first.getLocalPort()) {
+                    throw failure;
+                }
+                return Mockito.mock(SSLSocket.class);
+            };
+            final Lookup<TlsSocketStrategy> tlsLookup = scheme -> tls;
+
+            final DefaultHttpClientConnectionOperator operator = new DefaultHttpClientConnectionOperator(
+                    proxy -> new Socket(), DefaultSchemePortResolver.INSTANCE, dnsResolver, tlsLookup,
+                    happyEyeballs, TimeValue.ofMilliseconds(250));
+            final DefaultManagedHttpClientConnection conn = new DefaultManagedHttpClientConnection(
+                    "test", null, null, null, null, null, null, null, null);
+
+            try {
+                assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
+                        operator.connect(conn, new HttpHost("https", "somehost", 443), null,
+                                TimeValue.ofSeconds(5), SocketConfig.DEFAULT, HttpClientContext.create()));
+            } finally {
+                assertEquals(expectedHandshakes, handshakes.get());
+            }
         }
     }
 }
