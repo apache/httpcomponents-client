@@ -39,12 +39,18 @@ import java.net.SocketOptions;
 import java.net.SocketTimeoutException;
 import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
+import java.nio.channels.ClosedChannelException;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 final class Jep380SocketChannelImplAdapter extends SocketImpl {
     private final SocketChannel channel;
+    private final Lock lock = new ReentrantLock();
+    private InputStreamAdapter inputStream;
+    private OutputStreamAdapter outputStream;
     volatile int soTimeoutMs = 0;
 
     public Jep380SocketChannelImplAdapter(final SocketChannel channel) throws IOException {
@@ -53,17 +59,62 @@ final class Jep380SocketChannelImplAdapter extends SocketImpl {
 
     @Override
     protected void close() throws IOException {
-        channel.close();
+        lock.lock();
+        try (Selector inputSelector = inputStream == null ? null : inputStream.sel;
+             Selector outputSelector = outputStream == null ? null : outputStream.sel) {
+            channel.close();
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     protected InputStream getInputStream() throws IOException {
-        return new InputStreamAdapter();
+        lock.lock();
+        try {
+            checkOpen();
+            if (inputStream == null) {
+                inputStream = new InputStreamAdapter();
+            }
+            return inputStream;
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     protected OutputStream getOutputStream() throws IOException {
-        return new OutputStreamAdapter();
+        lock.lock();
+        try {
+            checkOpen();
+            if (outputStream == null) {
+                outputStream = new OutputStreamAdapter();
+            }
+            return outputStream;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void checkOpen() throws ClosedChannelException {
+        if (!channel.isOpen()) {
+            throw new ClosedChannelException();
+        }
+    }
+
+    private Selector openSelector(final int interestOps) throws IOException {
+        final Selector selector = channel.provider().openSelector();
+        try {
+            channel.register(selector, interestOps);
+            return selector;
+        } catch (final IOException | RuntimeException ex) {
+            try {
+                selector.close();
+            } catch (final IOException closeException) {
+                ex.addSuppressed(closeException);
+            }
+            throw ex;
+        }
     }
 
     @Override
@@ -150,11 +201,9 @@ final class Jep380SocketChannelImplAdapter extends SocketImpl {
 
     private class InputStreamAdapter extends InputStream {
         private final Selector sel;
-        private final SelectionKey key;
 
         private InputStreamAdapter() throws IOException {
-            this.sel = Selector.open();
-            this.key = channel.register(sel, SelectionKey.OP_READ);
+            this.sel = openSelector(SelectionKey.OP_READ);
         }
 
         @Override
@@ -182,19 +231,15 @@ final class Jep380SocketChannelImplAdapter extends SocketImpl {
 
         @Override
         public void close() throws IOException {
-            key.cancel();
-            sel.close();
-            channel.close();
+            Jep380SocketChannelImplAdapter.this.close();
         }
     }
 
     private class OutputStreamAdapter extends OutputStream {
         private final Selector sel;
-        private final SelectionKey key;
 
         private OutputStreamAdapter() throws IOException {
-            this.sel = Selector.open();
-            this.key = channel.register(sel, SelectionKey.OP_WRITE);
+            this.sel = openSelector(SelectionKey.OP_WRITE);
         }
 
         @Override
@@ -223,9 +268,7 @@ final class Jep380SocketChannelImplAdapter extends SocketImpl {
 
         @Override
         public void close() throws IOException {
-            key.cancel();
-            sel.close();
-            channel.close();
+            Jep380SocketChannelImplAdapter.this.close();
         }
     }
 }
