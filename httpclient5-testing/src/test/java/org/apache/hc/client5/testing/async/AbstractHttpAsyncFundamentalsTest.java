@@ -31,6 +31,7 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -44,16 +45,19 @@ import org.apache.hc.client5.testing.extension.async.ServerProtocolLevel;
 import org.apache.hc.client5.testing.extension.async.TestAsyncClient;
 import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.Message;
 import org.apache.hc.core5.http.Method;
+import org.apache.hc.core5.http.ProtocolException;
 import org.apache.hc.core5.http.URIScheme;
 import org.apache.hc.core5.http.nio.entity.AsyncEntityProducers;
 import org.apache.hc.core5.http.nio.entity.BasicAsyncEntityConsumer;
 import org.apache.hc.core5.http.nio.support.BasicRequestProducer;
 import org.apache.hc.core5.http.nio.support.BasicResponseConsumer;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 abstract class AbstractHttpAsyncFundamentalsTest extends AbstractIntegrationTestBase {
@@ -227,6 +231,25 @@ abstract class AbstractHttpAsyncFundamentalsTest extends AbstractIntegrationTest
             }
             Assertions.assertEquals(200, response.getCode());
         }
+    }
+
+    @Test
+    void testTraceRequestWithAuthorizationRejected() throws Exception {
+        Assumptions.assumeTrue(
+                getClientProtocolLevel() == ClientProtocolLevel.STANDARD
+                        || getClientProtocolLevel() == ClientProtocolLevel.H2_ONLY,
+                "Minimal clients do not run the protocol interceptor chain");
+        configureServer(bootstrap -> bootstrap.register("/random/*", AsyncRandomHandler::new));
+        final HttpHost target = startServer();
+        final TestAsyncClient client = startClient();
+        final Future<SimpleHttpResponse> future = client.execute(
+                SimpleRequestBuilder.trace()
+                        .setHttpHost(target)
+                        .setPath("/random/1024")
+                        .addHeader(HttpHeaders.AUTHORIZATION, "Basic dXNlcjpzZWNyZXQ=")
+                        .build(), null);
+        final ExecutionException exception = Assertions.assertThrows(ExecutionException.class, future::get);
+        Assertions.assertInstanceOf(ProtocolException.class, exception.getCause());
     }
 
     @Test
