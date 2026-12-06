@@ -26,12 +26,18 @@
  */
 package org.apache.hc.client5.http.observation.impl;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+
+import javax.net.ssl.SSLPeerUnverifiedException;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -47,6 +53,7 @@ import org.apache.hc.core5.concurrent.BasicFuture;
 import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.http.protocol.HttpCoreContext;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.reactor.ConnectionInitiator;
 import org.apache.hc.core5.util.TimeValue;
@@ -144,6 +151,10 @@ class MeteredConnectionManagerTest {
     }
 
     private static final class DummyAsyncConnectionManager implements AsyncClientConnectionManager {
+
+        final AtomicBoolean upgradedWithoutCallback = new AtomicBoolean();
+        final AtomicBoolean upgradedWithCallback = new AtomicBoolean();
+
         @Override
         public java.util.concurrent.Future<AsyncConnectionEndpoint> lease(final String id,
                                                                           final HttpRoute route,
@@ -173,6 +184,16 @@ class MeteredConnectionManagerTest {
 
         @Override
         public void upgrade(final AsyncConnectionEndpoint endpoint, final Object attachment, final HttpContext context) {
+            upgradedWithoutCallback.set(true);
+        }
+
+        @Override
+        public void upgrade(final AsyncConnectionEndpoint endpoint,
+                            final Object attachment,
+                            final HttpContext context,
+                            final FutureCallback<AsyncConnectionEndpoint> callback) {
+            upgradedWithCallback.set(true);
+            callback.failed(new SSLPeerUnverifiedException("Certificate for <example.com> doesn't match"));
         }
 
         @Override
@@ -226,5 +247,43 @@ class MeteredConnectionManagerTest {
         assertTrue(registry.find("async.pool.lease").timer().count() >= 1L);
         assertNotNull(registry.find("async.pool.leases").counter());
         assertTrue(registry.find("async.pool.leases").counter().count() >= 1.0d);
+    }
+
+    @Test
+    void propagatesAsyncTlsUpgradeFailure() throws java.io.IOException {
+        final MeterRegistry registry = new SimpleMeterRegistry();
+        final DummyAsyncConnectionManager delegate = new DummyAsyncConnectionManager();
+        final AsyncClientConnectionManager metered = new MeteredAsyncConnectionManager(
+                delegate, registry, MetricConfig.builder().prefix("async").build(), ObservingOptions.DEFAULT);
+
+        final AtomicBoolean upgraded = new AtomicBoolean();
+        final AtomicReference<Exception> failure = new AtomicReference<>();
+        try {
+            metered.upgrade(new DummyAsyncEndpoint(), null, HttpCoreContext.create(),
+                    new FutureCallback<AsyncConnectionEndpoint>() {
+
+                        @Override
+                        public void completed(final AsyncConnectionEndpoint result) {
+                            upgraded.set(true);
+                        }
+
+                        @Override
+                        public void failed(final Exception ex) {
+                            failure.set(ex);
+                        }
+
+                        @Override
+                        public void cancelled() {
+                        }
+
+                    });
+        } finally {
+            metered.close();
+        }
+
+        assertTrue(delegate.upgradedWithCallback.get());
+        assertFalse(delegate.upgradedWithoutCallback.get());
+        assertFalse(upgraded.get());
+        assertInstanceOf(SSLPeerUnverifiedException.class, failure.get());
     }
 }

@@ -169,6 +169,14 @@ public final class MeteredAsyncConnectionManager implements AsyncClientConnectio
     }
 
     @Override
+    public void upgrade(final AsyncConnectionEndpoint endpoint,
+                        final Object attachment,
+                        final HttpContext context,
+                        final FutureCallback<AsyncConnectionEndpoint> callback) {
+        delegate.upgrade(endpoint, attachment, context, callback);
+    }
+
+    @Override
     public void close() throws java.io.IOException {
         delegate.close();
     }
