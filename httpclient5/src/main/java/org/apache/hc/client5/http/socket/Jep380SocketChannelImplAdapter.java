@@ -43,9 +43,12 @@ import java.nio.channels.ClosedChannelException;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 final class Jep380SocketChannelImplAdapter extends SocketImpl {
     private final SocketChannel channel;
+    private final Lock lock = new ReentrantLock();
     private InputStreamAdapter inputStream;
     private OutputStreamAdapter outputStream;
     volatile int soTimeoutMs = 0;
@@ -55,29 +58,42 @@ final class Jep380SocketChannelImplAdapter extends SocketImpl {
     }
 
     @Override
-    protected synchronized void close() throws IOException {
+    protected void close() throws IOException {
+        lock.lock();
         try (Selector inputSelector = inputStream == null ? null : inputStream.sel;
              Selector outputSelector = outputStream == null ? null : outputStream.sel) {
             channel.close();
+        } finally {
+            lock.unlock();
         }
     }
 
     @Override
-    protected synchronized InputStream getInputStream() throws IOException {
-        checkOpen();
-        if (inputStream == null) {
-            inputStream = new InputStreamAdapter();
+    protected InputStream getInputStream() throws IOException {
+        lock.lock();
+        try {
+            checkOpen();
+            if (inputStream == null) {
+                inputStream = new InputStreamAdapter();
+            }
+            return inputStream;
+        } finally {
+            lock.unlock();
         }
-        return inputStream;
     }
 
     @Override
-    protected synchronized OutputStream getOutputStream() throws IOException {
-        checkOpen();
-        if (outputStream == null) {
-            outputStream = new OutputStreamAdapter();
+    protected OutputStream getOutputStream() throws IOException {
+        lock.lock();
+        try {
+            checkOpen();
+            if (outputStream == null) {
+                outputStream = new OutputStreamAdapter();
+            }
+            return outputStream;
+        } finally {
+            lock.unlock();
         }
-        return outputStream;
     }
 
     private void checkOpen() throws ClosedChannelException {
