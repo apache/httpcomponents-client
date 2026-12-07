@@ -1,3 +1,58 @@
+Release 5.6.6
+------------------
+
+This maintenance release fixes several defects found since the previous release and improves
+performance of request preprosessing by optimizing the request path prefix extraction code.
+
+
+Change Log
+-------------------
+
+* HTTPCLIENT-2421: DefaultHttpRequestRetryStrategy: Use effective retry interval for response
+  timeout check.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* Fluent: Clear the auth cache in fluent Executor#clearAuth.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* SpkiPinningClientTlsStrategy: Restrict pinning to the peer's leaf certificate.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* HTTPCLIENT-2438: AsyncIoByteCounterExec: Create counter builders per request.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* PublicSuffixMatcher: Fix public suffix matching for IDN labels unassigned in IDNA2003.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* AsyncRedirectExec: Return the redirect response when the request entity can't be repeated.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* AsyncConnectExec: Do not pool the connection of a refused tunnel.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* TLS: Honor TlsConfig protocols and cipher suites in classic TLS upgrade.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* RequestAddCookies: Set cookie origin when a Cookie header is present (#924).
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* SpkiPinningClientTlsStrategy: Normalise SPKI pin pattern before wildcard validation.
+  Contributed by Javid Khan <dxbjavid at gmail.com>
+
+* SpkiPinningClientTlsStrategy: Strip trailing dot before matching spki pinning rules.
+  Contributed by Javid Khan <dxbjavid at gmail.com>
+
+* RequestSupport: #extractPathPrefix optimization.
+  Contributed by Oleg Kalnichevski <olegk@apache.org> and
+  Parker Winchester <pwinchester at palantir.com>
+
+* ConnectExec, AsyncConnectExec: Reject redirect responses to CONNECT.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Upgrade brotli4j to 1.24.0 for CVE-2026-111497.
+  Contributed by Donghun Ha <donghun.dev at gmail.com>
+
+
 Release 5.6.5
 ------------------
 
@@ -25,7 +80,7 @@ Change Log
   Contributed by Arturo Bernal <abernal at apache.org>
 
 * HTTP cache to treat malformed delta-seconds as absent.
-  Contributed by Arturo Bernal Javid Khan <dxbjavid at gmail.com>
+  Contributed by Javid Khan <dxbjavid at gmail.com>
 
 * Bug-fix: ResponseCachingPolicy incorrectly applies `neverCache1_1ResponsesWithQueryString`
   config parameter. This config parameter and related functionality will be deprecated
