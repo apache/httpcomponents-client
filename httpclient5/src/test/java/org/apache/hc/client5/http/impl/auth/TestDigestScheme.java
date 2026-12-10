@@ -1037,6 +1037,38 @@ class TestDigestScheme {
     }
 
     @Test
+    void testCnonceEntropyMatchesDigestAlgorithm() throws Exception {
+        final HttpRequest request = new BasicHttpRequest("GET", "/");
+        final HttpHost host = new HttpHost("somehost", 80);
+        final CredentialsProvider credentialsProvider = CredentialsProviderBuilder.create()
+                .add(new AuthScope(host, "realm1", null), "username", "password".toCharArray())
+                .build();
+
+        // MD5 keeps a 16 byte cnonce, the SHA-2 algorithms use 32 bytes (RFC 7616 section 3.3)
+        assertCnonceLength("MD5", 32, host, request, credentialsProvider);
+        assertCnonceLength("MD5-sess", 32, host, request, credentialsProvider);
+        assertCnonceLength("SHA-256", 64, host, request, credentialsProvider);
+        assertCnonceLength("SHA-256-sess", 64, host, request, credentialsProvider);
+        assertCnonceLength("SHA-512-256", 64, host, request, credentialsProvider);
+        assertCnonceLength("SHA-512-256-sess", 64, host, request, credentialsProvider);
+    }
+
+    private static void assertCnonceLength(
+            final String algorithm,
+            final int expectedHexLength,
+            final HttpHost host,
+            final HttpRequest request,
+            final CredentialsProvider credentialsProvider) throws Exception {
+        final String challenge = StandardAuthScheme.DIGEST + " qop=\"auth\", realm=\"realm1\", " +
+                "nonce=\"f2a3f18799759d4f1a1c068b92b573cb\", algorithm=" + algorithm;
+        final DigestScheme authscheme = new DigestScheme();
+        authscheme.processChallenge(parse(challenge), null);
+        Assertions.assertTrue(authscheme.isResponseReady(host, credentialsProvider, null));
+        authscheme.generateAuthResponse(host, request, null);
+        Assertions.assertEquals(expectedHexLength, authscheme.getCnonce().length(), algorithm);
+    }
+
+    @Test
     void testDigestSHA256SessA1AndCnonceConsistency() throws Exception {
         final HttpHost host = new HttpHost("somehost", 80);
         final HttpRequest request = new BasicHttpRequest("GET", "/");
