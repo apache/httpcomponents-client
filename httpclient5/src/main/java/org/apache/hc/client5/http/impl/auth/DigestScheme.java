@@ -688,7 +688,7 @@ public class DigestScheme implements AuthScheme, Serializable {
     static byte[] createCnonce(final DigestAlgorithm algorithm) {
         final SecureRandom rnd = new SecureRandom();
         final int length;
-        switch (algorithm.name().toUpperCase()) {
+        switch (algorithm.getBaseAlgorithm()) {
             case "SHA-256":
             case "SHA-512/256":
                 length = 32;
