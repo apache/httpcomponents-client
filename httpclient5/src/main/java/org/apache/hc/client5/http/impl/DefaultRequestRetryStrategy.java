@@ -103,6 +103,8 @@ public class DefaultRequestRetryStrategy implements RequestRetryStrategy {
      * <li>SC_TOO_MANY_REQUESTS (429)</li>
      * <li>SC_SERVICE_UNAVAILABLE (503)</li>
      * </ul>
+     * Non-idempotent requests are re-sent on those status codes only if the
+     * response carries a {@code Retry-After} header.
      * @param maxRetries how many times to retry; 0 means no retries
      * @param defaultIoRetryInterval the default I/O error retry interval between
      * subsequent retries.
@@ -153,7 +155,8 @@ public class DefaultRequestRetryStrategy implements RequestRetryStrategy {
             final HttpContext context) {
         Args.notNull(request, "request");
         Args.notNull(response, "response");
-        if (!isCancelled(request) && isRetriable(execCount) && isRecoverable(response)) {
+        if (!isCancelled(request) && isRetriable(execCount) && isRecoverable(response)
+                && (isIdempotent(request) || response.containsHeader(HttpHeaders.RETRY_AFTER))) {
             final TimeValue retryInterval = parseRetryAfter(response);
             if (context != null) {
                 final HttpClientContext clientContext = HttpClientContext.cast(context);
