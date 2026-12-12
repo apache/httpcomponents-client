@@ -1,12 +1,12 @@
-Release 5.7 BETA1
+Release 5.7
 ------------------
 
-This is the first BETA release in the 5.7 release series. In this release, idle
-connection eviction is deprecated in favor of connection expiration management
-and expired connection eviction. This release also introduces configuration
-improvements to HTTP/2 session pooling (HTTP/2 connection pool with message
-multiplexing) and SSE support improvements as well as HTTP header parsing
-optimization.
+This is the first GA release in the 5.7 release series. The 5.7 line introduces several
+new modules with Server-Sent Events (SSE) client, WebSocket client and Jakarta REST
+client implementations that build upon the common foundation of the core and client
+modules. Please note the Jakarta REST client presently supports a sub-set of jakarta.ws.rs
+APIs only. The 5.7 line also introduces full support for QUERY method including QUERY
+response caching and Happy Eyeballs connectivity.
 
 
 Notable changes and features included in the 5.7 series:
@@ -28,23 +28,231 @@ executed concurrently by the same async client instance.
 
 * QUERY method support / QUERY response caching support.
 
+* [Experimental] Support for Happy Eyeballs connectivity (RFC 8305).
 
 Compatibility notes:
 
 * Client and connection pool builders no longer make direct use of `http(s).protocols`,
 `http(s).proxyUser`, `http(s).proxyPassword`, `http.agent`, `http.keepAlive` and
-`http.auth.ntlm.domain` system properties. Please note that some of those properties may still
-be used by Authenticator#requestPasswordAuthentication internally.
+`http.auth.ntlm.domain` system properties. Please note that some of those properties may
+still be used by Authenticator#requestPasswordAuthentication internally.
 
 * Connection pool builders now respect JSSE system properties by default.
 
 * Standard async HttpClient now uses message exchange multiplexing over active HTTP/2
 connections by default.
 
+* Idle connection eviction is deprecated in favor of connection expiration management
+and expired connection eviction.
+
+* Standard Request retry strategy now pauses for 1 second by default before retrying
+requests failed due to an I/O error.
+
 * IMPORTANT: This is likely the last release series with the Fluent Facade APIs. Users
 of the Fluent Facade are encouraged to migrate to the Jakarta REST client. Fluent Facade
 APIs should be considered deprecated, and support for them will be discontinued in
 the 5.8 release.
+
+
+Change Log
+----------
+
+* DigestScheme: Size the cnonce from the base algorithm.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Upgraded HttpCore to version 5.5.1.
+  Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+* MeteredAsyncConnectionManager: Propagate the TLS upgrade callback.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* H2AsyncClientBuilder: Install RequestValidateTrace interceptor in the protocol
+  pipeline.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* HttpCacheEntryFactory: Strip Cookie from the request headers stored in HttpCacheEntry.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* FileResource: Do not follow a symbolic link when reading a cache file.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* Close selectors with the classic Unix domain socket (#3339).
+  Contributed by sen <45842347+qq2514568380 at users.noreply.github.com>
+
+* FileResourceFactory: Restrict cache file mode and reject symlinks (#3329).
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Redesign of the request retry strategy
+  Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+* MIME: Do not quote the filename* parameter in multipart Content-Disposition.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* ProxyClient: Close proxy connection when error response consumption fails,
+  Contributed by Aayush Tiwari <aayushtiwari1001@gmail.com>
+
+* AuthenticationHandler: Skip malformed auth challenge headers instead of dropping all
+  of them.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* RFC 8305: Race connection attempts across resolved addresses for the Classic client.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* RFC 8305: Stagger connection attempts across resolved addresses.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* RFC 6724: Resolver ordering semantics.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* WebSockets: Inflate the DEFLATE blocks that follow a BFINAL block in permessage-deflate
+  decoders.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* WebSockets: Handle BFINAL deflate blocks in permessage-deflate decoders
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* HTTP cache: Keep '+' and '%2B' in the query distinct in cache keys.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* SpkiPinningClientTlsStrategy: Restrict pinning to the peer's leaf certificate.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* RFC6265CookieSpecFactory: Apply the public suffix filter in the no-arg constructor.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Observation: Do not put the query string of a request into observation names and
+  tags.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* HTTP cache: Do not cache responses whose Vary names Cookie or Authorization.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* Reject cookies whose Domain attribute ends with '.'.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Use the HttpCore5 BOM for dependency management (#956).
+  Contributed by Gary Gregory <garydgregory at gmail.com>
+
+* DateUtils: Parse asctime dates and RFC 850 years 70-99.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* PublicSuffixMatcher: Fix public suffix matching for IDN labels unassigned in IDNA2003.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* AsyncRedirectExec: return the redirect response when the request entity can't be
+  repeated.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* DefaultAsyncClientConnectionOperator: close the session when cancelled during the TLS
+  handshake.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* MinimalHttpAsyncClient: keep the connect cancellable when the lease completes
+  synchronously.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* RFC6265CookieSpec: Ignore empty Domain attributes per RFC 6265.
+  Contributed by Dickson <dickson.wu654 at gmail.com>
+
+* RFC6265CookieSpec: Preserve trailing slash in cookie path matching.
+  Contributed by Dickson <dickson.wu654 at gmail.com>
+
+* AsyncConnectExec: Do not pool the connection of a refused tunnel.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* HTTP cache: Do not store responses to authenticated requests in the shared cache.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* RFC6265LaxSpec, RFC6265StrictSpec: Apply the public suffix filter in the no-arg
+  constructors.
+  Contributed by Dickson <dickson.wu654 at gmail.com>
+
+* AsyncConnectExec: keep the next step cancellable when the lease completes
+  synchronously.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* HttpClientBuilder: deprecate disableDefaultUserAgent() and make it a no-op
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* Add httpclient5-bom module (#937).
+  Contributed by Gary Gregory <garydgregory at gmail.com>
+
+* DefaultUserTokenHandler: Resolve target port in auth exchange lookup.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* SystemDefaultCredentialsProvider: do not hand system proxy credentials to the origin
+  server.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* Jakarta REST client: Do not produce '//' when base URI ends in '/'.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* AutScope: added ChallengeType attribute.
+  Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+* ProtocolExec, AsyncProtocolExec: extract path prefix lazily on demand; test coverage
+  Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+* TLS: Honor TlsConfig protocols and cipher suites in classic TLS upgrade.
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* RequestAddCookies: Set cookie origin when a Cookie header is present (#924)
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* SSE: report socket, connect and HTTP/1.1 and HTTP/2 stream timeouts through onFailure
+  and reconnect.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* SSE: Bound the line length and the event size.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* Verify the TLS endpoint of an HTTPS proxy against the proxy host
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* ProtocolExec, AsyncProtocolExec" Do not treat a 407 received through a tunnel as
+  a proxy challenge.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* TLS: Do not skip hostname verification when the CLIENT policy has no verifier
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* BasicHttpClientConnectionManager: Use PrefixedIncrementingId.
+  Contributed by shinseongsu <tlstjdtn321 at naver.com>
+
+* TlsRequiredAsyncExec: Do not proceed down the exec chain after failing the exchange for
+  a cleartext route.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* TestLinearBackoffManager: Re-enable probeUpdatesRemainingAttemptsIndirectly.
+Author: Sharang Gupta <sharang@sharanggupta.dev>
+
+* RestInvocationHandler: Reject dot-segment path parameters
+  Contributed by Mohammed Hassan <hsnmohd65 at gmail.com>
+
+* DefaultRedirectStrategy: Keep the base path when a redirect location is only a query
+  or a fragment (#904).
+  Contributed by Wleeaf <ts.solidarity at gmail.com>
+
+* RFC6265CookieSpec: Reject cookies with control characters as invalid.
+  Contributed by Javid Khan <dxbjavid at gmail.com>
+
+* SCRAM: Fix authentication lifecycle across consecutive requests
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+* SCRAM: Tighten RFC 7804 SCRAM message validation.
+  Contributed by Arturo Bernal <abernal at apache.org>
+
+
+
+Release 5.7 BETA1
+------------------
+
+This is the first BETA release in the 5.7 release series. In this release, idle
+connection eviction is deprecated in favor of connection expiration management
+and expired connection eviction. This release also introduces configuration
+improvements to HTTP/2 session pooling (HTTP/2 connection pool with message
+multiplexing) and SSE support improvements as well as HTTP header parsing
+optimization.
 
 
 Change Log
