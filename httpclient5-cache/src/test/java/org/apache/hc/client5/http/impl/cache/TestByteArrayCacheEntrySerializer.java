@@ -29,16 +29,26 @@ package org.apache.hc.client5.http.impl.cache;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.time.Instant;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
+import javax.xml.transform.Templates;
+
 import org.apache.hc.client5.http.cache.HttpCacheEntry;
 import org.apache.hc.client5.http.cache.HttpCacheStorageEntry;
 import org.apache.hc.client5.http.cache.Resource;
+import org.apache.hc.client5.http.cache.ResourceIOException;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.message.BasicHeader;
@@ -234,6 +244,32 @@ class TestByteArrayCacheEntrySerializer {
     @Test
     void isAllowedClassNameJavaxManagementMBeanServerInvocationHandlerFalse() {
         assertIsAllowedClassNameFalse("javax.management.MBeanServerInvocationHandler");
+    }
+
+    @Test
+    void deserializeRejectsProxyWithNotAllowedInterface() throws Exception {
+        final Object proxy = Proxy.newProxyInstance(
+                getClass().getClassLoader(),
+                new Class<?>[]{Templates.class},
+                new NoopInvocationHandler());
+        final ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        try (final ObjectOutputStream oos = new ObjectOutputStream(buf)) {
+            oos.writeObject(proxy);
+        }
+        final ResourceIOException ex = assertThrows(ResourceIOException.class,
+                () -> impl.deserialize(buf.toByteArray()));
+        assertTrue(ex.getMessage().contains(Templates.class.getName()));
+    }
+
+    static final class NoopInvocationHandler implements InvocationHandler, Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Object invoke(final Object proxy, final Method method, final Object[] args) {
+            return null;
+        }
+
     }
 
     private static void assertIsAllowedClassNameTrue(final String className) {
