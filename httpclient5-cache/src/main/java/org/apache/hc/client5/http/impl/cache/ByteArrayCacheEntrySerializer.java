@@ -121,6 +121,17 @@ public final class ByteArrayCacheEntrySerializer implements HttpCacheEntrySerial
             return super.resolveClass(objectStreamClass);
         }
 
+        @Override
+        protected Class<?> resolveProxyClass(final String[] interfaces) throws IOException, ClassNotFoundException {
+            for (final String interfaceName : interfaces) {
+                if (!isAllowedClassName(interfaceName)) {
+                    throw new ResourceIOException(String.format(
+                            "Class %s is not allowed for deserialization", interfaceName));
+                }
+            }
+            return super.resolveProxyClass(interfaces);
+        }
+
         // visible for testing
         static boolean isAllowedClassName(final String className) {
             for (final Pattern allowedClassPattern : ALLOWED_CLASS_PATTERNS) {
