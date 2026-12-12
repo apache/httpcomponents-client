@@ -204,6 +204,31 @@ class TestDefaultRequestRetryStrategy {
         }
     }
 
+    @ParameterizedTest
+    @EnumSource(value = Method.class, mode = EnumSource.Mode.MATCH_ALL)
+    void testRetryRequestByResponseOnMethod(final Method httpMethod) {
+        final HttpRequest request = new BasicHttpRequest(httpMethod, "/");
+        final HttpResponse response = new BasicHttpResponse(503, "Oopsie");
+
+        final Optional<TimeValue> retryInterval = retryStrategy.retryRequest(request, response, 1, null);
+        if (retryStrategy.isIdempotent(request)) {
+            assertThat(retryInterval).isPresent().hasValue(TIMEOUT);
+        } else {
+            assertThat(retryInterval).isNotPresent();
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Method.class, mode = EnumSource.Mode.INCLUDE, names = {"POST", "PATCH"})
+    void testRetryRequestByResponseOnNonIdempotentMethodWithRetryAfter(final Method httpMethod) {
+        final HttpRequest request = new BasicHttpRequest(httpMethod, "/");
+        final HttpResponse response = new BasicHttpResponse(503, "Oopsie");
+        response.setHeader(HttpHeaders.RETRY_AFTER, "2");
+
+        final Optional<TimeValue> retryInterval = retryStrategy.retryRequest(request, response, 1, null);
+        assertThat(retryInterval).isPresent().hasValue(TimeValue.ofSeconds(2));
+    }
+
     @Test
     void testParseRetryAfterNoHeader() {
         final HttpResponse response = new BasicHttpResponse(503, "Oopsie");
