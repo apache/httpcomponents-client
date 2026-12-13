@@ -55,6 +55,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.LongSupplier;
 
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.core5.concurrent.FutureCallback;
@@ -178,6 +179,9 @@ class MultihomeIOSessionRequesterTest {
     // -------------------------------------------------------------------------
     // RFC 8305 connection racing (Happy Eyeballs v2)
     // -------------------------------------------------------------------------
+
+    /** Pins the RFC 8305 Section 5 minimum-spacing clock so a race always has 0ms elapsed. */
+    private static final LongSupplier FIXED_CLOCK = () -> 0L;
 
     /** Captures scheduled stagger tasks instead of running them on a timer, for determinism. */
     private static final class FakeScheduler {
@@ -306,7 +310,7 @@ class MultihomeIOSessionRequesterTest {
                 });
 
         final MultihomeIOSessionRequester requester =
-                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock);
+                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock, FIXED_CLOCK);
         final Future<IOSession> future = requester.connect(
                 connectionInitiator, namedEndpoint, null, Timeout.ofSeconds(5), null, null);
 
@@ -315,8 +319,7 @@ class MultihomeIOSessionRequesterTest {
         assertFalse(future.isDone());
         final ArgumentCaptor<Long> delayCaptor = ArgumentCaptor.forClass(Long.class);
         Mockito.verify(scheduler.mock).schedule(any(Runnable.class), delayCaptor.capture(), eq(TimeUnit.MILLISECONDS));
-        assertTrue(delayCaptor.getValue() <= 10L && delayCaptor.getValue() > 0L,
-                "must advance at the minimum spacing (<=10ms), not the full stagger delay: was " + delayCaptor.getValue());
+        assertEquals(10L, delayCaptor.getValue(), "must advance at the minimum spacing, not the full stagger delay");
 
         scheduler.fireNext();
         assertTrue(future.isDone());
@@ -381,7 +384,7 @@ class MultihomeIOSessionRequesterTest {
                 });
 
         final MultihomeIOSessionRequester requester =
-                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock);
+                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock, FIXED_CLOCK);
         final Future<IOSession> future = requester.connect(
                 connectionInitiator, namedEndpoint, null, Timeout.ofSeconds(5), null, null);
 
@@ -556,28 +559,23 @@ class MultihomeIOSessionRequesterTest {
                 });
 
         final MultihomeIOSessionRequester requester =
-                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock);
+                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock, FIXED_CLOCK);
         final Future<IOSession> future = requester.connect(
                 connectionInitiator, namedEndpoint, null, Timeout.ofSeconds(5), null, null);
 
         assertFalse(future.isDone());
-        scheduler.fireNext(); // the minimum-spacing advance after the unexpected cancellation
+        scheduler.fireNext();
         assertTrue(future.isDone());
         assertEquals(winnerSession, future.get());
     }
 
     @Test
     void happyEyeballs_unexpectedCancellationOfLastAttempt_failsRatherThanHangingForever() throws Exception {
-        final List<InetSocketAddress> remoteAddresses = addresses(1);
+        // Use 2 addresses, both cancelled, so the race is driven to full exhaustion.
+        final List<InetSocketAddress> remoteAddresses = addresses(2);
         Mockito.when(namedEndpoint.getHostName()).thenReturn("somehost");
         Mockito.when(namedEndpoint.getPort()).thenReturn(8080);
         Mockito.when(dnsResolver.resolve("somehost", 8080)).thenReturn(remoteAddresses);
-
-        // A single address racing alone still goes through the Race (not the sequential path)
-        // when forced via the 4-arg constructor is not applicable here; use 2 addresses with
-        // the 2nd address also cancelled, so the race is driven to full exhaustion.
-        final List<InetSocketAddress> twoAddresses = addresses(2);
-        Mockito.when(dnsResolver.resolve("somehost", 8080)).thenReturn(twoAddresses);
 
         final FakeScheduler scheduler = new FakeScheduler();
         Mockito.when(connectionInitiator.connect(any(), any(), any(), any(), any(), any()))
@@ -588,14 +586,13 @@ class MultihomeIOSessionRequesterTest {
                 });
 
         final MultihomeIOSessionRequester requester =
-                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock);
+                new MultihomeIOSessionRequester(dnsResolver, true, TimeValue.ofMilliseconds(250), scheduler.mock, FIXED_CLOCK);
         final Future<IOSession> future = requester.connect(
                 connectionInitiator, namedEndpoint, null, Timeout.ofSeconds(5), null, null);
 
         assertFalse(future.isDone());
         scheduler.fireNext();
         assertTrue(future.isDone(), "the future must not be left pending forever after every attempt is cancelled");
-        assertTrue(future.isCancelled() || future.isDone());
         try {
             future.get();
             fail("Expected an ExecutionException rather than an indefinitely pending future");

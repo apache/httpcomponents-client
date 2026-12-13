@@ -43,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.LongSupplier;
 
 import org.apache.hc.client5.http.ConnectExceptionSupport;
 import org.apache.hc.client5.http.DnsResolver;
@@ -91,6 +92,7 @@ final class MultihomeIOSessionRequester {
     private final boolean happyEyeballsEnabled;
     private final TimeValue connectionAttemptDelay;
     private final ScheduledExecutorService staggerScheduler;
+    private final LongSupplier nanoTimeSource;
 
     MultihomeIOSessionRequester(final DnsResolver dnsResolver) {
         this(dnsResolver, false, DEFAULT_CONNECTION_ATTEMPT_DELAY);
@@ -110,6 +112,18 @@ final class MultihomeIOSessionRequester {
             final boolean happyEyeballsEnabled,
             final TimeValue connectionAttemptDelay,
             final ScheduledExecutorService staggerScheduler) {
+        this(dnsResolver, happyEyeballsEnabled, connectionAttemptDelay, staggerScheduler, null);
+    }
+
+    // Package-private: additionally allows unit tests to pin the RFC 8305 Section 5 minimum
+    // inter-attempt-spacing clock, so the choice between advancing synchronously and through
+    // the stagger scheduler does not depend on real elapsed wall-clock time.
+    MultihomeIOSessionRequester(
+            final DnsResolver dnsResolver,
+            final boolean happyEyeballsEnabled,
+            final TimeValue connectionAttemptDelay,
+            final ScheduledExecutorService staggerScheduler,
+            final LongSupplier nanoTimeSource) {
         this.dnsResolver = dnsResolver != null ? dnsResolver : SystemDefaultDnsResolver.INSTANCE;
         this.happyEyeballsEnabled = happyEyeballsEnabled;
         final TimeValue delay = connectionAttemptDelay != null ? connectionAttemptDelay : DEFAULT_CONNECTION_ATTEMPT_DELAY;
@@ -119,6 +133,7 @@ final class MultihomeIOSessionRequester {
         }
         this.connectionAttemptDelay = delay;
         this.staggerScheduler = staggerScheduler;
+        this.nanoTimeSource = nanoTimeSource != null ? nanoTimeSource : System::nanoTime;
     }
 
     private ScheduledExecutorService staggerScheduler() {
@@ -357,7 +372,7 @@ final class MultihomeIOSessionRequester {
                 startNextLocked();
                 return;
             }
-            final long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - lastAttemptStartNanos);
+            final long elapsedMs = TimeUnit.NANOSECONDS.toMillis(nanoTimeSource.getAsLong() - lastAttemptStartNanos);
             if (elapsedMs >= MIN_CONNECTION_ATTEMPT_DELAY_MS) {
                 startNextLocked();
             } else {
@@ -374,7 +389,7 @@ final class MultihomeIOSessionRequester {
             final int index = nextIndex++;
             final InetSocketAddress remoteAddress = remoteAddresses.get(index);
             outstanding++;
-            lastAttemptStartNanos = System.nanoTime();
+            lastAttemptStartNanos = nanoTimeSource.getAsLong();
 
             if (LOG.isDebugEnabled()) {
                 LOG.debug("{}:{} racing attempt {} {}->{} ({})",
