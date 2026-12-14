@@ -51,6 +51,7 @@ import org.apache.hc.core5.http.HttpRequestInterceptor;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.config.Lookup;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.net.PathSegmentCodec;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.util.Args;
 import org.apache.hc.core5.util.TextUtils;
@@ -93,10 +94,40 @@ public class RequestAddCookies implements HttpRequestInterceptor {
         if (end == 0) {
             return "/";
         }
-        if (end == rawPath.length()) {
-            return rawPath;
+        final String path = end == rawPath.length() ? rawPath : rawPath.substring(0, end);
+        // The origin server resolves dot segments before it selects the resource, so the cookie
+        // origin has to be the resolved path as well. Percent-encoding is left untouched: the
+        // path is matched against the raw Path attribute of a stored cookie.
+        if (path.charAt(0) == '/' && containsDotSegment(path)) {
+            final List<String> segments = PathSegmentCodec.optimizePathSegments(
+                    PathSegmentCodec.splitPath(path));
+            if (segments.isEmpty()) {
+                return "/";
+            }
+            final StringBuilder buf = new StringBuilder(path.length());
+            for (final String segment : segments) {
+                buf.append('/').append(segment);
+            }
+            return buf.toString();
         }
-        return rawPath.substring(0, end);
+        return path;
+    }
+
+    private static boolean containsDotSegment(final String path) {
+        int segmentStart = 0;
+        for (int i = 0; i <= path.length(); i++) {
+            if (i == path.length() || path.charAt(i) == '/') {
+                final int len = i - segmentStart;
+                if (len == 1 && path.charAt(segmentStart) == '.') {
+                    return true;
+                }
+                if (len == 2 && path.charAt(segmentStart) == '.' && path.charAt(segmentStart + 1) == '.') {
+                    return true;
+                }
+                segmentStart = i + 1;
+            }
+        }
+        return false;
     }
     public RequestAddCookies() {
         super();
