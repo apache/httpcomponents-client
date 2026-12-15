@@ -672,6 +672,16 @@ class TestRequestAddCookies {
                 {"/stuff#bar?foo", "/stuff"},
                 {"/stuff/", "/stuff/"},
                 {"/stuff/?foo", "/stuff/"},
+                {"/stuff/../private/data", "/private/data"},
+                {"/stuff/./data", "/stuff/data"},
+                {"/stuff/..", "/"},
+                {"/..", "/"},
+                {"/stuff/../private?foo", "/private"},
+                {"/stuff/../private#frag", "/private"},
+                {"/stuff?foo=../bar", "/stuff"},
+                {"/stuff/file.txt", "/stuff/file.txt"},
+                {"/.well-known/stuff", "/.well-known/stuff"},
+                {"/stuff/...", "/stuff/..."},
         };
 
         for (final String[] c : cases) {

@@ -82,53 +82,51 @@ public class RequestAddCookies implements HttpRequestInterceptor {
             return "/";
         }
         int end = rawPath.length();
-
-        final int queryIndex = rawPath.indexOf('?');
-        if (queryIndex >= 0) {
-            end = queryIndex;
+        boolean dotSegment = false;
+        // Leading dots of the segment being scanned, or -1 once it holds another character
+        int dots = 0;
+        for (int i = 0; i < rawPath.length(); i++) {
+            final char ch = rawPath.charAt(i);
+            if (ch == '?' || ch == '#') {
+                end = i;
+                break;
+            }
+            if (ch == '/') {
+                if (dots == 1 || dots == 2) {
+                    dotSegment = true;
+                }
+                dots = 0;
+            } else if (ch == '.' && dots >= 0) {
+                dots++;
+            } else {
+                dots = -1;
+            }
         }
-        final int fragmentIndex = rawPath.indexOf('#');
-        if (fragmentIndex >= 0 && fragmentIndex < end) {
-            end = fragmentIndex;
+        if (dots == 1 || dots == 2) {
+            dotSegment = true;
         }
         if (end == 0) {
             return "/";
         }
         final String path = end == rawPath.length() ? rawPath : rawPath.substring(0, end);
+        if (!dotSegment || path.charAt(0) != '/') {
+            return path;
+        }
         // The origin server resolves dot segments before it selects the resource, so the cookie
         // origin has to be the resolved path as well. Percent-encoding is left untouched: the
         // path is matched against the raw Path attribute of a stored cookie.
-        if (path.charAt(0) == '/' && containsDotSegment(path)) {
-            final List<String> segments = PathSegmentCodec.optimizePathSegments(
-                    PathSegmentCodec.splitPath(path));
-            if (segments.isEmpty()) {
-                return "/";
-            }
-            final StringBuilder buf = new StringBuilder(path.length());
-            for (final String segment : segments) {
-                buf.append('/').append(segment);
-            }
-            return buf.toString();
+        final List<String> segments = PathSegmentCodec.optimizePathSegments(
+                PathSegmentCodec.splitPath(path));
+        if (segments.isEmpty()) {
+            return "/";
         }
-        return path;
+        final StringBuilder buf = new StringBuilder(path.length());
+        for (final String segment : segments) {
+            buf.append('/').append(segment);
+        }
+        return buf.toString();
     }
 
-    private static boolean containsDotSegment(final String path) {
-        int segmentStart = 0;
-        for (int i = 0; i <= path.length(); i++) {
-            if (i == path.length() || path.charAt(i) == '/') {
-                final int len = i - segmentStart;
-                if (len == 1 && path.charAt(segmentStart) == '.') {
-                    return true;
-                }
-                if (len == 2 && path.charAt(segmentStart) == '.' && path.charAt(segmentStart + 1) == '.') {
-                    return true;
-                }
-                segmentStart = i + 1;
-            }
-        }
-        return false;
-    }
     public RequestAddCookies() {
         super();
     }
