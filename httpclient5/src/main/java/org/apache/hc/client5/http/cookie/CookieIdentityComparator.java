@@ -36,8 +36,9 @@ import org.apache.hc.core5.annotation.ThreadingBehavior;
 /**
  * This cookie comparator can be used to compare identity of cookies.
  * <p>
- * Cookies are considered identical if their names are equal and
- * their domain attributes match ignoring case.
+ * Cookies are considered identical if their names are equal, their domain
+ * attributes match ignoring case, their paths are equal and both of them
+ * are host-only cookies or both of them are domain cookies.
  * </p>
  *
  * @since 4.0
@@ -80,7 +81,17 @@ public class CookieIdentityComparator implements Serializable, Comparator<Cookie
             }
             res = p1.compareTo(p2);
         }
+        if (res == 0) {
+            // RFC 6265 section 5.3 (11) makes the host-only flag part of a cookie's identity.
+            // A cookie received with a Domain attribute therefore does not replace a host-only
+            // cookie of the same name, domain and path, nor the other way round.
+            res = Boolean.compare(isHostOnly(c1), isHostOnly(c2));
+        }
         return res;
+    }
+
+    private static boolean isHostOnly(final Cookie cookie) {
+        return !cookie.containsAttribute(Cookie.DOMAIN_ATTR);
     }
 
 }

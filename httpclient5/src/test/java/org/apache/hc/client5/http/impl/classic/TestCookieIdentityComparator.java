@@ -26,6 +26,7 @@
  */
 package org.apache.hc.client5.http.impl.classic;
 
+import org.apache.hc.client5.http.cookie.Cookie;
 import org.apache.hc.client5.http.cookie.CookieIdentityComparator;
 import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
 import org.junit.jupiter.api.Assertions;
@@ -118,6 +119,19 @@ class TestCookieIdentityComparator {
         c4.setDomain("domain.com");
         c4.setPath(null);
         Assertions.assertNotEquals(0, comparator.compare(c3, c4));
+    }
+
+    @Test
+    void testCookieIdentityComparasionByHostOnlyFlag() {
+        final CookieIdentityComparator comparator = CookieIdentityComparator.INSTANCE;
+        final BasicClientCookie hostOnly = new BasicClientCookie("name", "value1");
+        hostOnly.setDomain("domain.com");
+        hostOnly.setPath("/");
+        final BasicClientCookie domainCookie = new BasicClientCookie("name", "value2");
+        domainCookie.setDomain("domain.com");
+        domainCookie.setPath("/");
+        domainCookie.setAttribute(Cookie.DOMAIN_ATTR, "domain.com");
+        Assertions.assertNotEquals(0, comparator.compare(hostOnly, domainCookie));
     }
 
 }
