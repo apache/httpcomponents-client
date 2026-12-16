@@ -98,6 +98,26 @@ class TestBasicCookieStore {
     }
 
     @Test
+    void testDomainCookieDoesNotReplaceHostOnlyCookie() {
+        final BasicCookieStore store = new BasicCookieStore();
+
+        final BasicClientCookie hostOnly = new BasicClientCookie("session", "value1");
+        hostOnly.setDomain("example.com");
+        hostOnly.setPath("/");
+        store.addCookie(hostOnly);
+
+        // Set-Cookie: session=value2; Domain=example.com received from sub.example.com
+        final BasicClientCookie domainCookie = new BasicClientCookie("session", "value2");
+        domainCookie.setDomain("example.com");
+        domainCookie.setPath("/");
+        domainCookie.setAttribute(Cookie.DOMAIN_ATTR, "example.com");
+        store.addCookie(domainCookie);
+
+        final List<Cookie> list = store.getCookies();
+        Assertions.assertEquals(2, list.size());
+    }
+
+    @Test
     void testSerialization() throws Exception {
         final BasicCookieStore orig = new BasicCookieStore();
         orig.addCookie(new BasicClientCookie("name1", "value1"));
