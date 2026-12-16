@@ -35,7 +35,7 @@ import org.apache.hc.core5.http.config.Http1Config;
 import org.apache.hc.core5.http.impl.io.DefaultClassicHttpResponseFactory;
 import org.apache.hc.core5.http.io.HttpMessageParser;
 import org.apache.hc.core5.http.io.HttpMessageParserFactory;
-import org.apache.hc.core5.http.message.BasicLineParser;
+import org.apache.hc.core5.http.message.LazyLineParser;
 import org.apache.hc.core5.http.message.LineParser;
 
 /**
@@ -64,7 +64,7 @@ public class DefaultHttpResponseParserFactory implements HttpMessageParserFactor
             final HttpResponseFactory<ClassicHttpResponse> responseFactory) {
         super();
         this.h1Config = h1Config != null ? h1Config : Http1Config.DEFAULT;
-        this.lineParser = lineParser != null ? lineParser : BasicLineParser.INSTANCE;
+        this.lineParser = lineParser != null ? lineParser : LazyLineParser.INSTANCE;
         this.responseFactory = responseFactory != null ? responseFactory : DefaultClassicHttpResponseFactory.INSTANCE;
     }
 

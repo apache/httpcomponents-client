@@ -50,14 +50,7 @@ public class LenientHttpResponseParser extends DefaultHttpResponseParser {
     private static final Logger LOG = LoggerFactory.getLogger(LenientHttpResponseParser.class);
 
     /**
-     * Creates new instance of DefaultHttpResponseParser.
-     *
-     * @param lineParser      the line parser. If {@code null}
-     *                        {@link org.apache.hc.core5.http.message.BasicLineParser#INSTANCE} will be used.
-     * @param responseFactory HTTP response factory. If {@code null}
-     *                        {@link org.apache.hc.core5.http.impl.io.DefaultClassicHttpResponseFactory#INSTANCE}
-     *                        will be used.
-     * @param h1Config        HTTP/1.1 parameters. If {@code null}. {@link Http1Config#DEFAULT} will be used.
+     * Creates new instance of LenientHttpResponseParser.
      *
      * @since 4.3
      */
