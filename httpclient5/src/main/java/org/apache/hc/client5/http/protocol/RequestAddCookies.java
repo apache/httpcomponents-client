@@ -80,23 +80,69 @@ public class RequestAddCookies implements HttpRequestInterceptor {
         if (TextUtils.isBlank(rawPath)) {
             return "/";
         }
-        int end = rawPath.length();
-
-        final int queryIndex = rawPath.indexOf('?');
+        String path = rawPath;
+        final int queryIndex = path.indexOf('?');
         if (queryIndex >= 0) {
-            end = queryIndex;
+            path = path.substring(0, queryIndex);
         }
-        final int fragmentIndex = rawPath.indexOf('#');
-        if (fragmentIndex >= 0 && fragmentIndex < end) {
-            end = fragmentIndex;
+        final int fragmentIndex = path.indexOf('#');
+        if (fragmentIndex >= 0) {
+            path = path.substring(0, fragmentIndex);
         }
-        if (end == 0) {
+        if (path.isEmpty()) {
             return "/";
         }
-        if (end == rawPath.length()) {
-            return rawPath;
+        if (path.charAt(0) != '/' || !hasDotSegment(path)) {
+            return path;
         }
-        return rawPath.substring(0, end);
+        // The origin server resolves dot segments before it selects the resource, so the
+        // cookie origin has to be the resolved path as well. Percent-encoding is left
+        // untouched: the path is matched against the raw Path attribute of a stored cookie.
+        return removeDotSegments(path);
+    }
+
+    private static boolean hasDotSegment(final String path) {
+        final int len = path.length();
+        int i = path.indexOf("/.");
+        while (i >= 0) {
+            int j = i + 2;
+            if (j < len && path.charAt(j) == '.') {
+                j++;
+            }
+            if (j == len || path.charAt(j) == '/') {
+                return true;
+            }
+            i = path.indexOf("/.", j);
+        }
+        return false;
+    }
+
+    private static String removeDotSegments(final String path) {
+        final int len = path.length();
+        final StringBuilder buf = new StringBuilder(len);
+        boolean dir = false;
+        int i = 1;
+        while (i <= len) {
+            int j = path.indexOf('/', i);
+            if (j < 0) {
+                j = len;
+            }
+            final int n = j - i;
+            if (n == 2 && path.charAt(i) == '.' && path.charAt(i + 1) == '.') {
+                buf.setLength(Math.max(buf.lastIndexOf("/"), 0));
+                dir = true;
+            } else if (n == 0 || n == 1 && path.charAt(i) == '.') {
+                dir = true;
+            } else {
+                buf.append('/').append(path, i, j);
+                dir = false;
+            }
+            i = j + 1;
+        }
+        if (dir) {
+            buf.append('/');
+        }
+        return buf.toString();
     }
     public RequestAddCookies() {
         super();
