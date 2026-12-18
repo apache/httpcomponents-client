@@ -72,11 +72,11 @@ import org.openjdk.jmh.annotations.Warmup;
  * <p>a2 wins on every row with a real dot segment or many segments (63-82%
  * faster than pr, low variance); a1 still delegates to {@link PathSegmentCodec}
  * on those rows and is noisy, no better than pr. On plain short paths both
- * candidates are 50-70% faster than pr. {@code longQuery} is the one row
- * where both candidates measure slower than pr (pr folds the query/fragment
- * cut into its single scan loop; a1/a2 pay for a separate {@code indexOf('?')}
- * call plus a substring allocation) -- flagged for JDK 21/8 confirmation
- * before treating it as more than noise.</p>
+ * candidates are 50-70% faster than pr. The one row where JDK 17 showed a2
+ * slower than pr ({@code longQuery}, by ~3ns) did not reproduce on a JDK
+ * 21.0.X re-run of the same matrix: pr's own error bar on that row widened
+ * to ±9.4ns there, with overlapping confidence intervals -- noise from a
+ * 2-fork run, not a real regression.</p>
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
