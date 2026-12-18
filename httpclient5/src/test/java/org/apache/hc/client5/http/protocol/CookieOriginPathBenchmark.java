@@ -49,10 +49,14 @@ import org.openjdk.jmh.annotations.Warmup;
  * {@code CookieOrigin}. {@code pr} is PR #3348's implementation,
  * {@code a1}/{@code a2} are faster candidates gated on a single
  * {@code indexOf("/.")} check instead of a char-by-char scan on every
- * request; {@code a2} (self-contained resolver, no
- * {@link PathSegmentCodec}) is what {@link RequestAddCookies#normalizeRequestPath}
- * ships with. {@code prePr} is the pre-#3348 baseline, kept only as a cost
- * floor on rows without a dot segment.
+ * request; {@code a1} (same gate, {@link PathSegmentCodec}-based resolver)
+ * is what {@link RequestAddCookies#normalizeRequestPath} ships with -- the
+ * maintainer preferred it to {@code a2}'s self-contained resolver on
+ * readability grounds given this method's limited scope, trading away the
+ * extra win on paths with a real dot segment (rare in practice) for a
+ * smaller, more obviously correct slow path. {@code prePr} is the
+ * pre-#3348 baseline, kept only as a cost floor on rows without a dot
+ * segment.
  *
  * <p>Measured (JDK 17.0.21, Fork 2, 5 warmup/8 measurement iterations x 1s), ns/op:</p>
  * <pre>

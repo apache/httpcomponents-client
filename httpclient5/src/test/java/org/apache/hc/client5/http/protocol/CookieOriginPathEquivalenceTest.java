@@ -37,10 +37,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Proves that {@code pr}, {@code a1} and {@code a2} in
- * {@link CookieOriginPathBenchmark} are behavior-equivalent, both against a
- * fixed correctness table and against a large randomized differential check.
- * {@code a2} is the implementation shipped in
- * {@link RequestAddCookies#normalizeRequestPath}.
+ * {@link CookieOriginPathBenchmark}, and {@link RequestAddCookies#normalizeRequestPath}
+ * itself, are behavior-equivalent, both against a fixed correctness table and
+ * against a large randomized differential check. {@code a1} is the gate/resolver
+ * pair shipped in {@code normalizeRequestPath}.
  */
 class CookieOriginPathEquivalenceTest {
 
@@ -129,6 +129,8 @@ class CookieOriginPathEquivalenceTest {
         assertEquals(expected, prResult, () -> "pr() disagrees with table for input: " + input);
         assertEquals(expected, CookieOriginPathBenchmark.a1(input), () -> "a1() mismatch for input: " + input);
         assertEquals(expected, CookieOriginPathBenchmark.a2(input), () -> "a2() mismatch for input: " + input);
+        assertEquals(expected, RequestAddCookies.normalizeRequestPath(input),
+                () -> "RequestAddCookies.normalizeRequestPath() mismatch for input: " + input);
     }
 
     @org.junit.jupiter.api.Test
@@ -144,6 +146,7 @@ class CookieOriginPathEquivalenceTest {
         assertEquals(longPath, prResult);
         assertEquals(prResult, CookieOriginPathBenchmark.a1(longPath));
         assertEquals(prResult, CookieOriginPathBenchmark.a2(longPath));
+        assertEquals(prResult, RequestAddCookies.normalizeRequestPath(longPath));
     }
 
     @org.junit.jupiter.api.Test
@@ -161,6 +164,7 @@ class CookieOriginPathEquivalenceTest {
         assertEquals(expected, prResult);
         assertEquals(prResult, CookieOriginPathBenchmark.a1(withDotDot));
         assertEquals(prResult, CookieOriginPathBenchmark.a2(withDotDot));
+        assertEquals(prResult, RequestAddCookies.normalizeRequestPath(withDotDot));
         assertEquals(1997, prResult.length());
     }
 
@@ -173,6 +177,7 @@ class CookieOriginPathEquivalenceTest {
         assertEquals("/", CookieOriginPathBenchmark.pr((String) null));
         assertEquals("/", CookieOriginPathBenchmark.a1((String) null));
         assertEquals("/", CookieOriginPathBenchmark.a2((String) null));
+        assertEquals("/", RequestAddCookies.normalizeRequestPath(null));
 
         for (int n = 0; n < iterations; n++) {
             final int len = random.nextInt(41);
@@ -185,11 +190,12 @@ class CookieOriginPathEquivalenceTest {
             final String prResult = CookieOriginPathBenchmark.pr(input);
             final String a1Result = CookieOriginPathBenchmark.a1(input);
             final String a2Result = CookieOriginPathBenchmark.a2(input);
+            final String shippedResult = RequestAddCookies.normalizeRequestPath(input);
 
-            if (!prResult.equals(a1Result) || !prResult.equals(a2Result)) {
+            if (!prResult.equals(a1Result) || !prResult.equals(a2Result) || !prResult.equals(shippedResult)) {
                 throw new AssertionError(String.format(
-                        "Mismatch at iteration %d for input [%s]: pr=[%s] a1=[%s] a2=[%s]",
-                        n, input, prResult, a1Result, a2Result));
+                        "Mismatch at iteration %d for input [%s]: pr=[%s] a1=[%s] a2=[%s] shipped=[%s]",
+                        n, input, prResult, a1Result, a2Result, shippedResult));
             }
         }
     }
