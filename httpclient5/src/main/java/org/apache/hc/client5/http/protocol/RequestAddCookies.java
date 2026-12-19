@@ -51,6 +51,7 @@ import org.apache.hc.core5.http.HttpRequestInterceptor;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.config.Lookup;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.net.PathSegmentCodec;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.util.Args;
 import org.apache.hc.core5.util.TextUtils;
@@ -81,23 +82,51 @@ public class RequestAddCookies implements HttpRequestInterceptor {
             return "/";
         }
         int end = rawPath.length();
-
-        final int queryIndex = rawPath.indexOf('?');
-        if (queryIndex >= 0) {
-            end = queryIndex;
+        boolean dotSegment = false;
+        // Leading dots of the segment being scanned, or -1 once it holds another character
+        int dots = 0;
+        for (int i = 0; i < rawPath.length(); i++) {
+            final char ch = rawPath.charAt(i);
+            if (ch == '?' || ch == '#') {
+                end = i;
+                break;
+            }
+            if (ch == '/') {
+                if (dots == 1 || dots == 2) {
+                    dotSegment = true;
+                }
+                dots = 0;
+            } else if (ch == '.' && dots >= 0) {
+                dots++;
+            } else {
+                dots = -1;
+            }
         }
-        final int fragmentIndex = rawPath.indexOf('#');
-        if (fragmentIndex >= 0 && fragmentIndex < end) {
-            end = fragmentIndex;
+        if (dots == 1 || dots == 2) {
+            dotSegment = true;
         }
         if (end == 0) {
             return "/";
         }
-        if (end == rawPath.length()) {
-            return rawPath;
+        final String path = end == rawPath.length() ? rawPath : rawPath.substring(0, end);
+        if (!dotSegment || path.charAt(0) != '/') {
+            return path;
         }
-        return rawPath.substring(0, end);
+        // The origin server resolves dot segments before it selects the resource, so the cookie
+        // origin has to be the resolved path as well. Percent-encoding is left untouched: the
+        // path is matched against the raw Path attribute of a stored cookie.
+        final List<String> segments = PathSegmentCodec.optimizePathSegments(
+                PathSegmentCodec.splitPath(path));
+        if (segments.isEmpty()) {
+            return "/";
+        }
+        final StringBuilder buf = new StringBuilder(path.length());
+        for (final String segment : segments) {
+            buf.append('/').append(segment);
+        }
+        return buf.toString();
     }
+
     public RequestAddCookies() {
         super();
     }
