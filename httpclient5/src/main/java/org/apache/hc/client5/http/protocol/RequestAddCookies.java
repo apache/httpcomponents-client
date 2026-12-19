@@ -51,6 +51,7 @@ import org.apache.hc.core5.http.HttpRequestInterceptor;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.config.Lookup;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.net.PathSegmentCodec;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.util.Args;
 import org.apache.hc.core5.util.TextUtils;
@@ -76,28 +77,52 @@ public class RequestAddCookies implements HttpRequestInterceptor {
 
     private static final Logger LOG = LoggerFactory.getLogger(RequestAddCookies.class);
 
-    private static String normalizeRequestPath(final String rawPath) {
+    static String normalizeRequestPath(final String rawPath) {
         if (TextUtils.isBlank(rawPath)) {
             return "/";
         }
-        int end = rawPath.length();
-
-        final int queryIndex = rawPath.indexOf('?');
+        String path = rawPath;
+        final int queryIndex = path.indexOf('?');
         if (queryIndex >= 0) {
-            end = queryIndex;
+            path = path.substring(0, queryIndex);
         }
-        final int fragmentIndex = rawPath.indexOf('#');
-        if (fragmentIndex >= 0 && fragmentIndex < end) {
-            end = fragmentIndex;
+        final int fragmentIndex = path.indexOf('#');
+        if (fragmentIndex >= 0) {
+            path = path.substring(0, fragmentIndex);
         }
-        if (end == 0) {
+        if (path.isEmpty()) {
             return "/";
         }
-        if (end == rawPath.length()) {
-            return rawPath;
+        if (path.charAt(0) != '/' || !hasDotSegment(path)) {
+            return path;
         }
-        return rawPath.substring(0, end);
+        // The origin server resolves dot segments before it selects the resource, so the
+        // cookie origin has to be the resolved path as well. Percent-encoding is left
+        // untouched: the path is matched against the raw Path attribute of a stored cookie.
+        final List<String> segments = PathSegmentCodec.optimizePathSegments(PathSegmentCodec.splitPath(path));
+        final StringBuilder buf = new StringBuilder(path.length());
+        for (final String segment : segments) {
+            buf.append('/').append(segment);
+        }
+        return buf.toString();
     }
+
+    private static boolean hasDotSegment(final String path) {
+        final int len = path.length();
+        int i = path.indexOf("/.");
+        while (i >= 0) {
+            int j = i + 2;
+            if (j < len && path.charAt(j) == '.') {
+                j++;
+            }
+            if (j == len || path.charAt(j) == '/') {
+                return true;
+            }
+            i = path.indexOf("/.", j);
+        }
+        return false;
+    }
+
     public RequestAddCookies() {
         super();
     }
