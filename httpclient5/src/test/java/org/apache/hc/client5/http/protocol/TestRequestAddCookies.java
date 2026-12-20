@@ -183,6 +183,31 @@ class TestRequestAddCookies {
     }
 
     @Test
+    void testAddCookiesWithDotSegmentPath() throws Exception {
+        final BasicCookieStore store = new BasicCookieStore();
+        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+        cookie.setDomain("localhost.local");
+        cookie.setPath("/stuff");
+        store.addCookie(cookie);
+
+        final HttpRequest request = new BasicHttpRequest("GET", "/stuff/../private/data");
+        final HttpRoute route = new HttpRoute(this.target, null, false);
+
+        final HttpClientContext context = HttpClientContext.create();
+        context.setRoute(route);
+        context.setCookieStore(store);
+        context.setCookieSpecRegistry(this.cookieSpecRegistry);
+
+        final HttpRequestInterceptor interceptor = RequestAddCookies.INSTANCE;
+        interceptor.process(request, null, context);
+
+        Assertions.assertEquals(0, request.getHeaders("Cookie").length);
+
+        final CookieOrigin cookieOrigin = context.getCookieOrigin();
+        Assertions.assertEquals("/private/data", cookieOrigin.getPath());
+    }
+
+    @Test
     void testCookiesForConnectRequest() throws Exception {
         final HttpRequest request = new BasicHttpRequest("CONNECT", "www.somedomain.com");
 
@@ -647,6 +672,16 @@ class TestRequestAddCookies {
                 {"/stuff#bar?foo", "/stuff"},
                 {"/stuff/", "/stuff/"},
                 {"/stuff/?foo", "/stuff/"},
+                {"/stuff/../private/data", "/private/data"},
+                {"/stuff/./data", "/stuff/data"},
+                {"/stuff/..", "/"},
+                {"/..", "/"},
+                {"/stuff/../private?foo", "/private"},
+                {"/stuff/../private#frag", "/private"},
+                {"/stuff?foo=../bar", "/stuff"},
+                {"/stuff/file.txt", "/stuff/file.txt"},
+                {"/.well-known/stuff", "/.well-known/stuff"},
+                {"/stuff/...", "/stuff/..."},
         };
 
         for (final String[] c : cases) {
