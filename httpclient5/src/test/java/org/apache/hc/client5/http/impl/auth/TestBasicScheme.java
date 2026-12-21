@@ -143,6 +143,42 @@ class TestBasicScheme {
     }
 
     @Test
+    void testBasicAuthenticationRejectsNonUtf8Charset() throws Exception {
+        final AuthChallenge authChallenge = parse("Basic realm=\"test\", charset=\"US-ASCII\"");
+
+        final BasicScheme authscheme = new BasicScheme();
+        authscheme.processChallenge(authChallenge, null);
+
+        final HttpHost host = new HttpHost("somehost", 80);
+        final CredentialsProvider credentialsProvider = CredentialsProviderBuilder.create()
+                .add(new AuthScope(host, "test", null), "test", TEST_UTF8_PASSWORD.toCharArray())
+                .build();
+
+        final HttpRequest request = new BasicHttpRequest("GET", "/");
+        Assertions.assertTrue(authscheme.isResponseReady(host, credentialsProvider, null));
+        Assertions.assertThrows(AuthenticationException.class,
+                () -> authscheme.generateAuthResponse(host, request, null));
+    }
+
+    @Test
+    void testBasicAuthenticationRejectsMalformedCharset() throws Exception {
+        final AuthChallenge authChallenge = parse("Basic realm=\"test\", charset=\"not a charset\"");
+
+        final BasicScheme authscheme = new BasicScheme();
+        authscheme.processChallenge(authChallenge, null);
+
+        final HttpHost host = new HttpHost("somehost", 80);
+        final CredentialsProvider credentialsProvider = CredentialsProviderBuilder.create()
+                .add(new AuthScope(host, "test", null), "test", TEST_UTF8_PASSWORD.toCharArray())
+                .build();
+
+        final HttpRequest request = new BasicHttpRequest("GET", "/");
+        Assertions.assertTrue(authscheme.isResponseReady(host, credentialsProvider, null));
+        Assertions.assertThrows(AuthenticationException.class,
+                () -> authscheme.generateAuthResponse(host, request, null));
+    }
+
+    @Test
     void testSerialization() throws Exception {
         final AuthChallenge authChallenge = parse("Basic realm=\"test\"");
 
