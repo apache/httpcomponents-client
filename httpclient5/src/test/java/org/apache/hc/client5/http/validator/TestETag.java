@@ -71,6 +71,14 @@ class TestETag {
     }
 
     @Test
+    void testParseMissingOpaqueTag() {
+        Assertions.assertNull(ETag.parse(""));
+        Assertions.assertNull(ETag.parse("   "));
+        Assertions.assertNull(ETag.parse("W/"));
+        Assertions.assertNull(ETag.parse("  W/  "));
+    }
+
+    @Test
     void testComparison() {
         Assertions.assertFalse(ETag.strongCompare(new ETag("1", ValidatorType.WEAK), new ETag("1", ValidatorType.WEAK)));
         Assertions.assertTrue(ETag.weakCompare(new ETag("1", ValidatorType.WEAK), new ETag("1", ValidatorType.WEAK)));
