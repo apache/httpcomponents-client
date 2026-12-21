@@ -118,6 +118,9 @@ public final class ETag {
             }
             value = sb.toString();
         }
+        if (value == null) {
+            return null;
+        }
 
         tokenizer.skipWhiteSpace(buf, cursor);
         if (!cursor.atEnd()) {
