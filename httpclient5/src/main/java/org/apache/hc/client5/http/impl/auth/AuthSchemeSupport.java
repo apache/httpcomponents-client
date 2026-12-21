@@ -27,7 +27,7 @@
 package org.apache.hc.client5.http.impl.auth;
 
 import java.nio.charset.Charset;
-import java.nio.charset.UnsupportedCharsetException;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.hc.client5.http.auth.AuthenticationException;
 import org.apache.hc.core5.annotation.Internal;
@@ -38,13 +38,25 @@ import org.apache.hc.core5.annotation.Internal;
 @Internal
 public class AuthSchemeSupport {
 
+    /**
+     * Returns the {@link Charset} the {@code charset} authentication parameter asks for.
+     * <p>
+     * The protocol specification defines {@code UTF-8}, matched case-insensitively, as the
+     * only valid value of that parameter. Any other value is rejected rather than letting
+     * the challenge choose how the credentials get encoded.
+     *
+     * @throws AuthenticationException if {@code charsetName} is neither {@code null} nor
+     *   {@code UTF-8}.
+     */
     public static Charset parseCharset(
             final String charsetName, final Charset defaultCharset) throws AuthenticationException {
-        try {
-            return charsetName != null ? Charset.forName(charsetName) : defaultCharset;
-        } catch (final UnsupportedCharsetException ex) {
+        if (charsetName == null) {
+            return defaultCharset;
+        }
+        if (!StandardCharsets.UTF_8.name().equalsIgnoreCase(charsetName)) {
             throw new AuthenticationException("Unsupported charset: " + charsetName);
         }
+        return StandardCharsets.UTF_8;
     }
 
 }
