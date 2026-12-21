@@ -46,11 +46,17 @@ import org.apache.hc.client5.http.auth.ChallengeType;
 import org.apache.hc.client5.http.auth.StandardAuthScheme;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.cookie.BasicCookieStore;
+import org.apache.hc.client5.http.cookie.CookieSpecFactory;
+import org.apache.hc.client5.http.cookie.StandardCookieSpec;
 import org.apache.hc.client5.http.impl.RequestSupport;
 import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
 import org.apache.hc.client5.http.impl.auth.CredentialsProviderBuilder;
+import org.apache.hc.client5.http.impl.cookie.IgnoreCookieSpecFactory;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.protocol.RequestAddCookies;
+import org.apache.hc.client5.http.protocol.RequestPath;
 import org.apache.hc.core5.concurrent.CancellableDependency;
 import org.apache.hc.core5.function.Factory;
 import org.apache.hc.core5.function.Supplier;
@@ -60,6 +66,8 @@ import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.config.Lookup;
+import org.apache.hc.core5.http.config.RegistryBuilder;
 import org.apache.hc.core5.http.message.BasicHttpResponse;
 import org.apache.hc.core5.http.nio.AsyncDataConsumer;
 import org.apache.hc.core5.http.nio.AsyncEntityProducer;
@@ -449,6 +457,39 @@ class TestAsyncProtocolExec {
         Assertions.assertEquals(2, proceedCount.get());
         Assertions.assertEquals(Collections.singletonList(200), callback.codes);
         Assertions.assertNotNull(requests.get(1).getFirstHeader(HttpHeaders.PROXY_AUTHORIZATION));
+    }
+
+    @Test
+    void testProductionConstructorSharesRequestPathWithCookieInterceptor() throws Exception {
+        final AsyncProtocolExec productionExec = new AsyncProtocolExec(targetAuthStrategy, proxyAuthStrategy, null, false);
+        final HttpRoute route = new HttpRoute(target);
+        final HttpRequest request = BasicRequestBuilder.get("/aaaa/bbbb").build();
+        final HttpClientContext context = HttpClientContext.create();
+        context.setRoute(route);
+        context.setAuthCache(null);
+        context.setCookieStore(new BasicCookieStore());
+        final Lookup<CookieSpecFactory> cookieSpecRegistry = RegistryBuilder.<CookieSpecFactory>create()
+                .register(StandardCookieSpec.STRICT, new IgnoreCookieSpecFactory())
+                .build();
+        context.setCookieSpecRegistry(cookieSpecRegistry);
+
+        final AsyncExecChain.Scope scope = new AsyncExecChain.Scope("test", route, request,
+                Mockito.mock(CancellableDependency.class), context, execRuntime, null, new AtomicInteger(1));
+
+        final AtomicInteger proceedCount = new AtomicInteger(0);
+        final List<HttpRequest> requests = new ArrayList<>();
+        stubChain(proceedCount, requests, 200);
+
+        final RecordingCallback callback = new RecordingCallback();
+
+        productionExec.execute(request, (AsyncEntityProducer) null, scope, chain, callback);
+
+        final RequestPath requestPath = context.getRequestPath();
+        Assertions.assertNotNull(requestPath);
+
+        RequestAddCookies.INSTANCE.process(request, null, context);
+
+        Assertions.assertSame(requestPath, context.getRequestPath());
     }
 
 }

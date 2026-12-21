@@ -42,10 +42,10 @@ import org.apache.hc.client5.http.classic.ExecChainHandler;
 import org.apache.hc.client5.http.classic.ExecRuntime;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
-import org.apache.hc.client5.http.impl.RequestSupport;
 import org.apache.hc.client5.http.impl.auth.AuthCacheKeeper;
 import org.apache.hc.client5.http.impl.auth.AuthenticationHandler;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.protocol.RequestPath;
 import org.apache.hc.core5.annotation.Contract;
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.annotation.ThreadingBehavior;
@@ -86,9 +86,6 @@ public final class ProtocolExec implements ExecChainHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProtocolExec.class);
 
-    private static final Factory<HttpRequest, Supplier<String>> DEFAULT_PREFIX_EXTRACTOR_FACTORY = r ->
-            RequestSupport.pathPrefixSupplier(r.getPath());
-
     private final AuthenticationStrategy targetAuthStrategy;
     private final AuthenticationStrategy proxyAuthStrategy;
     private final AuthenticationHandler authenticator;
@@ -107,7 +104,7 @@ public final class ProtocolExec implements ExecChainHandler {
         this.authenticator = new AuthenticationHandler();
         this.schemePortResolver = schemePortResolver != null ? schemePortResolver : DefaultSchemePortResolver.INSTANCE;
         this.authCacheKeeper = authCachingDisabled ? null : new AuthCacheKeeper(this.schemePortResolver);
-        this.prefixExtractorFactory = prefixExtractorFactory != null ? prefixExtractorFactory : DEFAULT_PREFIX_EXTRACTOR_FACTORY;
+        this.prefixExtractorFactory = prefixExtractorFactory;
     }
 
     public ProtocolExec(
@@ -115,7 +112,7 @@ public final class ProtocolExec implements ExecChainHandler {
             final AuthenticationStrategy proxyAuthStrategy,
             final SchemePortResolver schemePortResolver,
             final boolean authCachingDisabled) {
-        this(targetAuthStrategy, proxyAuthStrategy, schemePortResolver, DEFAULT_PREFIX_EXTRACTOR_FACTORY, authCachingDisabled);
+        this(targetAuthStrategy, proxyAuthStrategy, schemePortResolver, null, authCachingDisabled);
     }
 
     @Override
@@ -168,7 +165,9 @@ public final class ProtocolExec implements ExecChainHandler {
                     request.getScheme(),
                     authority.getHostName(),
                     schemePortResolver.resolve(request.getScheme(), authority));
-            final Supplier<String> pathPrefixSupplier = prefixExtractorFactory.create(request);
+            final Supplier<String> pathPrefixSupplier = prefixExtractorFactory != null ?
+                    prefixExtractorFactory.create(request) :
+                    RequestPath.of(context, request)::getPathPrefix;
 
             final AuthExchange targetAuthExchange = context.getAuthExchange(target);
             final AuthExchange proxyAuthExchange = proxy != null ? context.getAuthExchange(proxy) : new AuthExchange();
