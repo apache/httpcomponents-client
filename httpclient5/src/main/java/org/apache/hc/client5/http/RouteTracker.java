@@ -29,6 +29,7 @@ package org.apache.hc.client5.http;
 
 import java.net.InetAddress;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Objects;
 
 import org.apache.hc.core5.http.HttpHost;
@@ -327,7 +328,7 @@ public final class RouteTracker implements RouteInfo, Cloneable {
                         Objects.equals(this.targetHost, that.targetHost) &&
                         Objects.equals(this.localAddress, that.localAddress) &&
                         Objects.equals(this.unixDomainSocket, that.unixDomainSocket) &&
-                        Objects.equals(this.proxyChain, that.proxyChain);
+                        Arrays.equals(this.proxyChain, that.proxyChain);
     }
 
     /**

@@ -586,4 +586,19 @@ class TestRouteTracker {
         return rts;
     }
 
+    @Test
+    void testEqualsIndependentProxyTrackers() {
+        final RouteTracker rt1 = new RouteTracker(TARGET1, null);
+        rt1.connectProxy(PROXY1, false);
+        final RouteTracker rt2 = new RouteTracker(TARGET1, null);
+        rt2.connectProxy(PROXY1, false);
+        Assertions.assertEquals(rt1, rt2);
+        Assertions.assertEquals(rt1.hashCode(), rt2.hashCode());
+
+        rt1.tunnelProxy(PROXY2, false);
+        rt2.tunnelProxy(PROXY2, false);
+        Assertions.assertEquals(rt1, rt2);
+        Assertions.assertEquals(rt1.hashCode(), rt2.hashCode());
+    }
+
 }
