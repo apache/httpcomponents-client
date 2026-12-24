@@ -178,6 +178,10 @@ public class URIUtils {
         final String s = reference.toASCIIString();
         if (s.startsWith("?")) {
             String baseUri = baseURI.toASCIIString();
+            final int hash = baseUri.indexOf('#');
+            if (hash > -1) {
+                baseUri = baseUri.substring(0, hash);
+            }
             final int i = baseUri.indexOf('?');
             baseUri = i > -1 ? baseUri.substring(0, i) : baseUri;
             return URI.create(baseUri + s);

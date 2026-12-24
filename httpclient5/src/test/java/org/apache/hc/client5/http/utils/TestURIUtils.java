@@ -229,4 +229,14 @@ class TestURIUtils {
         Assertions.assertEquals(expectedURI, location);
     }
 
+    @Test
+    void testResolveQueryReferenceStripsBaseFragment() {
+        Assertions.assertEquals(URI.create("http://a/b/c?y"),
+                URIUtils.resolve(URI.create("http://a/b/c#frag"), URI.create("?y")));
+        Assertions.assertEquals(URI.create("http://a/b/c?y#new"),
+                URIUtils.resolve(URI.create("http://a/b/c#frag"), URI.create("?y#new")));
+        Assertions.assertEquals(URI.create("http://a/b/c?y"),
+                URIUtils.resolve(URI.create("http://a/b/c#frag?old"), URI.create("?y")));
+    }
+
 }
