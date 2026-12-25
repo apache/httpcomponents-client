@@ -162,4 +162,13 @@ class TestByteArrayBuilder {
         Assertions.assertEquals(umlauts, new String(bytes2, StandardCharsets.UTF_8));
     }
 
+    @Test
+    void testShortMultiByteUtf8Append() {
+        for (final String text : new String[] { "\u00e9", "\u4e2d", "\ud83d\ude00" }) {
+            final ByteArrayBuilder buffer = new ByteArrayBuilder().charset(StandardCharsets.UTF_8);
+            buffer.append(text);
+            Assertions.assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), buffer.toByteArray());
+        }
+    }
+
 }
