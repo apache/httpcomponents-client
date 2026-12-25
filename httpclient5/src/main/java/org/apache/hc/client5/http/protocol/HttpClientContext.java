@@ -221,6 +221,8 @@ public class HttpClientContext extends HttpCoreContext {
      */
     private String nextNonce;
 
+    private RequestPath requestPath;
+
     public HttpClientContext(final HttpContext context) {
         super(context);
     }
@@ -488,6 +490,22 @@ public class HttpClientContext extends HttpCoreContext {
     @Internal
     public void setNextNonce(final String nextNonce) {
         this.nextNonce = nextNonce;
+    }
+
+    /**
+     * @since 5.7.1
+     */
+    @Internal
+    public RequestPath getRequestPath() {
+        return requestPath;
+    }
+
+    /**
+     * @since 5.7.1
+     */
+    @Internal
+    public void setRequestPath(final RequestPath requestPath) {
+        this.requestPath = requestPath;
     }
 
     /**

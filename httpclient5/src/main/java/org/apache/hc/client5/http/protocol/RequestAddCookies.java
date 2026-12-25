@@ -77,7 +77,7 @@ public class RequestAddCookies implements HttpRequestInterceptor {
 
     private static final Logger LOG = LoggerFactory.getLogger(RequestAddCookies.class);
 
-    private static String normalizeRequestPath(final String rawPath) {
+    static String normalizeRequestPath(final String rawPath) {
         if (TextUtils.isBlank(rawPath)) {
             return "/";
         }
@@ -199,7 +199,7 @@ public class RequestAddCookies implements HttpRequestInterceptor {
 
         final URIAuthority authority = request.getAuthority();
 
-        final String path = normalizeRequestPath(request.getPath());
+        final String path = RequestPath.of(clientContext, request).getNormalized();
 
         String hostName = authority != null ? authority.getHostName() : null;
         if (hostName == null) {
