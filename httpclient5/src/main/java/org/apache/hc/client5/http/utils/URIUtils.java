@@ -178,8 +178,13 @@ public class URIUtils {
         final String s = reference.toASCIIString();
         if (s.startsWith("?")) {
             String baseUri = baseURI.toASCIIString();
-            final int i = baseUri.indexOf('?');
-            baseUri = i > -1 ? baseUri.substring(0, i) : baseUri;
+            for (int i = 0; i < baseUri.length(); i++) {
+                final char ch = baseUri.charAt(i);
+                if (ch == '?' || ch == '#') {
+                    baseUri = baseUri.substring(0, i);
+                    break;
+                }
+            }
             return URI.create(baseUri + s);
         }
         final boolean emptyReference = s.isEmpty();
