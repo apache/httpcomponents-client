@@ -483,6 +483,12 @@ public class RequestConfig implements Cloneable {
          * Returns the connection lease request timeout used when requesting
          * a connection from the connection manager.
          * <p>
+         * With the default classic pooling connection manager, a zero timeout
+         * does not wait for a lease if one cannot be obtained immediately.
+         * {@link Timeout#INFINITE} and {@link Timeout#DISABLED} are both zero
+         * values and do not disable the lease timeout.
+         * </p>
+         * <p>
          * Default: 3 minutes.
          * </p>
          *
