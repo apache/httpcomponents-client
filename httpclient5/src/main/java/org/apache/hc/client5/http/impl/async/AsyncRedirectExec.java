@@ -282,7 +282,7 @@ public final class AsyncRedirectExec implements AsyncExecChainHandler {
         final RequestConfig config = clientContext.getRequestConfigOrDefault();
 
         final State state = new State();
-        state.maxRedirects = config.getMaxRedirects() > 0 ? config.getMaxRedirects() : 50;
+        state.maxRedirects = config.getMaxRedirects();
         state.redirectCount = 0;
         state.currentRequest = request;
         state.currentEntityProducer = entityProducer;

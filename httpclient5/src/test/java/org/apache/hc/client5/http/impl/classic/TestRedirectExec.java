@@ -159,6 +159,30 @@ class TestRedirectExec {
     }
 
     @Test
+    void testMaxRedirectZero() throws Exception {
+        final HttpRoute route = new HttpRoute(target);
+        final HttpGet request = new HttpGet("/test");
+        final HttpClientContext context = HttpClientContext.create();
+        final RequestConfig config = RequestConfig.custom()
+                .setRedirectsEnabled(true)
+                .setMaxRedirects(0)
+                .build();
+        context.setRequestConfig(config);
+
+        final ClassicHttpResponse response1 = Mockito.spy(new BasicClassicHttpResponse(HttpStatus.SC_MOVED_TEMPORARILY));
+        final URI redirect = new URI("http://localhost:80/redirect");
+        response1.setHeader(HttpHeaders.LOCATION, redirect.toASCIIString());
+
+        Mockito.when(chain.proceed(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(response1);
+
+        final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, endpoint, context);
+        final RedirectException exception = Assertions.assertThrows(RedirectException.class, () ->
+                redirectExec.execute(request, scope, chain));
+        Assertions.assertEquals("Maximum redirects (0) exceeded", exception.getMessage());
+        Mockito.verify(chain, Mockito.times(1)).proceed(ArgumentMatchers.any(), ArgumentMatchers.any());
+    }
+
+    @Test
     void testRelativeRedirect() throws Exception {
         final HttpRoute route = new HttpRoute(target);
         final HttpGet request = new HttpGet("/test");
