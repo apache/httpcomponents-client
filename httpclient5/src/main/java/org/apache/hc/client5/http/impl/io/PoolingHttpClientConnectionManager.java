@@ -389,7 +389,12 @@ public class PoolingHttpClientConnectionManager
                     }
                     final PoolEntry<HttpRoute, ManagedHttpClientConnection> poolEntry;
                     try {
-                        poolEntry = leaseFuture.get(timeout.getDuration(), timeout.getTimeUnit());
+                        // the pool treats a non-positive timeout as no deadline
+                        if (TimeValue.isPositive(timeout)) {
+                            poolEntry = leaseFuture.get(timeout.getDuration(), timeout.getTimeUnit());
+                        } else {
+                            poolEntry = leaseFuture.get();
+                        }
                     } catch (final ExecutionException ex) {
                         leaseFuture.cancel(true);
                         if (ex.getCause() instanceof DeadlineTimeoutException) {
