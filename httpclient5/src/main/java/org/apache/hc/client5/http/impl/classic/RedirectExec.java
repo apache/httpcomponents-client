@@ -102,7 +102,7 @@ public final class RedirectExec implements ExecChainHandler {
         context.setRedirectLocations(null);
 
         final RequestConfig config = context.getRequestConfigOrDefault();
-        final int maxRedirects = config.getMaxRedirects() > 0 ? config.getMaxRedirects() : 50;
+        final int maxRedirects = config.getMaxRedirects();
         ClassicHttpRequest currentRequest = request;
         ExecChain.Scope currentScope = scope;
         for (int redirectCount = 0;;) {
