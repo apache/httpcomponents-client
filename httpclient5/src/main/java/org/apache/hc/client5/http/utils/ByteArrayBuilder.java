@@ -75,9 +75,7 @@ public final class ByteArrayBuilder {
         if (!in.hasRemaining()) {
             return buffer;
         }
-        final int capacity = (int) (in.remaining() * encoder.averageBytesPerChar());
-        ByteBuffer out = ensureFreeCapacity(buffer, capacity);
-        final int growth = Math.max(capacity, (int) Math.ceil(encoder.maxBytesPerChar()));
+        ByteBuffer out = ensureFreeCapacity(buffer, capacity(in, encoder));
         boolean encodingDone = false;
         for (;;) {
             final CoderResult result;
@@ -97,10 +95,14 @@ public final class ByteArrayBuilder {
                 result.throwException();
             }
             if (result.isOverflow()) {
-                out = ensureFreeCapacity(out, out.remaining() + growth);
+                out = ensureFreeCapacity(out, capacity(in, encoder));
             }
         }
         return out;
+    }
+
+    static int capacity(final CharBuffer in, final CharsetEncoder encoder) {
+        return (int) Math.ceil(in.remaining() * encoder.averageBytesPerChar() + encoder.maxBytesPerChar());
     }
 
     public void ensureFreeCapacity(final int freeCapacity) {
