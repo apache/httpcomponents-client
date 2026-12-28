@@ -72,24 +72,37 @@ public final class ByteArrayBuilder {
     static ByteBuffer encode(
             final ByteBuffer buffer, final CharBuffer in, final CharsetEncoder encoder) throws CharacterCodingException {
 
-        final int capacity = (int) (in.remaining() * encoder.averageBytesPerChar());
-        ByteBuffer out = ensureFreeCapacity(buffer, capacity);
-        while (in.hasRemaining()) {
-            CoderResult result = encoder.encode(in, out, true);
+        if (!in.hasRemaining()) {
+            return buffer;
+        }
+        ByteBuffer out = ensureFreeCapacity(buffer, capacity(in, encoder));
+        boolean encodingDone = false;
+        for (;;) {
+            final CoderResult result;
+            if (!encodingDone) {
+                result = encoder.encode(in, out, true);
+                if (result.isUnderflow()) {
+                    encodingDone = true;
+                    continue;
+                }
+            } else {
+                result = encoder.flush(out);
+                if (result.isUnderflow()) {
+                    break;
+                }
+            }
             if (result.isError()) {
                 result.throwException();
             }
-            if (result.isUnderflow()) {
-                result = encoder.flush(out);
-            }
-            if (result.isUnderflow()) {
-                break;
-            }
             if (result.isOverflow()) {
-                out = ensureFreeCapacity(out, capacity);
+                out = ensureFreeCapacity(out, capacity(in, encoder));
             }
         }
         return out;
+    }
+
+    static int capacity(final CharBuffer in, final CharsetEncoder encoder) {
+        return (int) Math.ceil(in.remaining() * encoder.averageBytesPerChar() + encoder.maxBytesPerChar());
     }
 
     public void ensureFreeCapacity(final int freeCapacity) {
