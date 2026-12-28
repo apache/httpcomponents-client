@@ -35,7 +35,6 @@ import org.apache.hc.client5.http.auth.ChallengeType;
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.ParseException;
-import org.apache.hc.core5.http.message.BasicHeaderValueParser;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.hc.core5.http.message.ParserCursor;
 import org.apache.hc.core5.util.TextUtils;
@@ -60,6 +59,7 @@ public class AuthChallengeParser {
     private final static char EQUAL_CHAR = '=';
 
     private static final Tokenizer.Delimiter TERMINATORS = Tokenizer.delimiters(BLANK, EQUAL_CHAR, COMMA_CHAR);
+    private static final Tokenizer.Delimiter PARAM_NAME_DELIMITERS = Tokenizer.delimiters(EQUAL_CHAR, COMMA_CHAR);
     private static final Tokenizer.Delimiter DELIMITER = Tokenizer.delimiters(COMMA_CHAR);
     private static final Tokenizer.Delimiter SPACE = Tokenizer.delimiters(BLANK);
 
@@ -144,13 +144,19 @@ public class AuthChallengeParser {
             final ParserCursor cursor) {
         final List<NameValuePair> params = new ArrayList<>();
         while (!cursor.atEnd()) {
-            final NameValuePair param = BasicHeaderValueParser.INSTANCE.parseNameValuePair(buffer, cursor);
-            params.add(param);
-            if (!cursor.atEnd()) {
-                final char ch = buffer.charAt(cursor.getPos());
-                if (ch == ',') {
-                    cursor.updatePos(cursor.getPos() + 1);
-                }
+            final String name = tokenParser.parseToken(buffer, cursor, PARAM_NAME_DELIMITERS);
+            final String value;
+            if (!cursor.atEnd() && buffer.charAt(cursor.getPos()) == EQUAL_CHAR) {
+                cursor.updatePos(cursor.getPos() + 1);
+                value = tokenParser.parseValue(buffer, cursor, DELIMITER);
+            } else {
+                value = null;
+            }
+            if (!cursor.atEnd() && buffer.charAt(cursor.getPos()) == COMMA_CHAR) {
+                cursor.updatePos(cursor.getPos() + 1);
+            }
+            if (!name.isEmpty() || value != null) {
+                params.add(new BasicNameValuePair(name, value));
             }
         }
         return new AuthChallenge(challengeType, schemeName, null, params);
