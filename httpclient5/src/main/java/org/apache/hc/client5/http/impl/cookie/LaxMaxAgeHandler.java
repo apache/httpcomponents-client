@@ -75,7 +75,7 @@ public class LaxMaxAgeHandler extends AbstractCookieAttributeHandler implements 
             } catch (final NumberFormatException e) {
                 return;
             }
-            final Instant expiryDate = age >= 0 ? Instant.now().plusSeconds(age) :
+            final Instant expiryDate = age > 0 ? Instant.now().plusSeconds(age) :
                     Instant.EPOCH;
             cookie.setExpiryDate(expiryDate);
         }

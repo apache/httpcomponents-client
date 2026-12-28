@@ -59,7 +59,9 @@ class TestLaxCookieAttribHandlers {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = LaxMaxAgeHandler.INSTANCE;
         h.parse(cookie, "0000");
-        Assertions.assertNotNull(cookie.getExpiryInstant());
+        Assertions.assertEquals(java.time.Instant.EPOCH, cookie.getExpiryInstant());
+        h.parse(cookie, "0");
+        Assertions.assertEquals(java.time.Instant.EPOCH, cookie.getExpiryInstant());
     }
 
     @Test
