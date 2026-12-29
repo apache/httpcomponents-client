@@ -26,6 +26,9 @@
  */
 package org.apache.hc.client5.http.impl.cache;
 
+import java.io.IOException;
+import java.time.Instant;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.hc.client5.http.HttpRoute;
@@ -34,14 +37,21 @@ import org.apache.hc.client5.http.async.AsyncExecChain;
 import org.apache.hc.client5.http.async.AsyncExecRuntime;
 import org.apache.hc.client5.http.cache.CacheResponseStatus;
 import org.apache.hc.client5.http.cache.HttpCacheContext;
+import org.apache.hc.client5.http.impl.schedule.ImmediateSchedulingStrategy;
+import org.apache.hc.client5.http.utils.DateUtils;
 import org.apache.hc.core5.concurrent.CancellableDependency;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
+import org.apache.hc.core5.http.impl.BasicEntityDetails;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.http.message.BasicHttpRequest;
+import org.apache.hc.core5.http.message.BasicHttpResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,6 +108,54 @@ class TestAsyncCachingExecChain {
         Assertions.assertEquals(HttpStatus.SC_GATEWAY_TIMEOUT, responseCaptor.getValue().getCode());
         Mockito.verify(callback).completed();
         Assertions.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE, context.getCacheResponseStatus());
+    }
+
+    private AsyncExecCallback startBackgroundRevalidation(final AsyncExecRuntime forkedRuntime) throws Exception {
+        final HttpHost target = new HttpHost("foo.example.com", 80);
+        final HttpRequest request = new BasicHttpRequest(Method.GET, target, "/");
+        final SimpleHttpAsyncCacheStorage storage = new SimpleHttpAsyncCacheStorage();
+        final Instant tenSecondsAgo = Instant.now().minusSeconds(10);
+        storage.map.put(CacheKeyGenerator.INSTANCE.generateKey(target, request, r -> null), HttpTestUtils.makeCacheEntry(
+                tenSecondsAgo, tenSecondsAgo, Method.GET, "http://foo.example.com:80/", null, 200, new Header[]{
+                        new BasicHeader(HttpHeaders.DATE, DateUtils.formatStandardDate(tenSecondsAgo)),
+                        new BasicHeader(HttpHeaders.CACHE_CONTROL, "max-age=5, stale-while-revalidate=60")
+                }, HttpTestUtils.makeNullResource()));
+        impl = new AsyncCachingExec(
+                new BasicHttpAsyncCache(HeapResourceFactory.INSTANCE, storage),
+                new DefaultAsyncCacheRevalidator(Mockito.mock(ScheduledExecutorService.class), ImmediateSchedulingStrategy.INSTANCE),
+                CacheConfig.DEFAULT);
+        Mockito.when(execRuntime.fork()).thenReturn(forkedRuntime);
+        impl.execute(request, null, new AsyncExecChain.Scope(
+                "test", new HttpRoute(target), request, dependency, context, execRuntime, null, new AtomicInteger()), chain, callback);
+        Mockito.verify(callback).completed();
+        final ArgumentCaptor<AsyncExecCallback> captor = ArgumentCaptor.forClass(AsyncExecCallback.class);
+        Mockito.verify(chain).proceed(Mockito.any(), Mockito.any(), Mockito.any(), captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void testBackgroundRevalidationResponseNotPassedToCaller() throws Exception {
+        final AsyncExecRuntime forkedRuntime = Mockito.mock(AsyncExecRuntime.class);
+        final AsyncExecCallback background = startBackgroundRevalidation(forkedRuntime);
+
+        Assertions.assertNotNull(background.handleResponse(
+                new BasicHttpResponse(HttpStatus.SC_SERVICE_UNAVAILABLE), new BasicEntityDetails(10, ContentType.TEXT_PLAIN)));
+        background.completed();
+
+        Mockito.verify(forkedRuntime).releaseEndpoint();
+        Mockito.verify(callback, Mockito.times(1)).handleResponse(Mockito.any(), Mockito.any());
+        Mockito.verify(callback, Mockito.times(1)).completed();
+    }
+
+    @Test
+    void testBackgroundRevalidationFailureNotPassedToCaller() throws Exception {
+        final AsyncExecRuntime forkedRuntime = Mockito.mock(AsyncExecRuntime.class);
+        final AsyncExecCallback background = startBackgroundRevalidation(forkedRuntime);
+
+        background.failed(new IOException("Connection reset"));
+
+        Mockito.verify(forkedRuntime).discardEndpoint();
+        Mockito.verify(callback, Mockito.never()).failed(Mockito.any());
     }
 
 }

@@ -43,6 +43,7 @@ import org.apache.hc.client5.http.HttpRoute;
 import org.apache.hc.client5.http.async.AsyncExecCallback;
 import org.apache.hc.client5.http.async.AsyncExecChain;
 import org.apache.hc.client5.http.async.AsyncExecChainHandler;
+import org.apache.hc.client5.http.async.AsyncExecRuntime;
 import org.apache.hc.client5.http.async.methods.SimpleBody;
 import org.apache.hc.client5.http.async.methods.SimpleHttpRequest;
 import org.apache.hc.client5.http.async.methods.SimpleHttpResponse;
@@ -78,6 +79,7 @@ import org.apache.hc.core5.http.nio.AsyncEntityProducer;
 import org.apache.hc.core5.http.nio.CapacityChannel;
 import org.apache.hc.core5.http.nio.DataStreamChannel;
 import org.apache.hc.core5.http.nio.entity.BasicAsyncEntityProducer;
+import org.apache.hc.core5.http.nio.entity.DiscardingEntityConsumer;
 import org.apache.hc.core5.http.nio.entity.StringAsyncEntityProducer;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.util.Args;
@@ -186,6 +188,43 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
             if (exceptionConsumer != null) {
                 exceptionConsumer.accept(cause);
             }
+        }
+
+    }
+
+    /**
+     * Callback of the background revalidation of a stale entry. The caller is served the stale
+     * response, so the response of the origin is discarded. The endpoint leased by the forked
+     * runtime is released.
+     */
+    static class BackgroundRevalidationCallback implements AsyncExecCallback {
+
+        private final AsyncExecRuntime execRuntime;
+
+        BackgroundRevalidationCallback(final AsyncExecRuntime execRuntime) {
+            this.execRuntime = execRuntime;
+        }
+
+        @Override
+        public AsyncDataConsumer handleResponse(
+                final HttpResponse response,
+                final EntityDetails entityDetails) throws HttpException, IOException {
+            // Without a consumer a response that is too large would be cached without its content.
+            return entityDetails != null ? new DiscardingEntityConsumer<>() : null;
+        }
+
+        @Override
+        public void handleInformationResponse(final HttpResponse response) throws HttpException, IOException {
+        }
+
+        @Override
+        public void completed() {
+            execRuntime.releaseEndpoint();
+        }
+
+        @Override
+        public void failed(final Exception cause) {
+            execRuntime.discardEndpoint();
         }
 
     }
@@ -1041,7 +1080,7 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
                         }
                         cacheRevalidator.revalidateCacheEntry(
                                 hit.getEntryKey(),
-                                asyncExecCallback,
+                                new BackgroundRevalidationCallback(fork.execRuntime),
                                 c -> revalidateCacheEntry(requestCacheControl, responseCacheControl, hit, target, request, fork, chain, c));
                         final SimpleHttpResponse cacheResponse = responseGenerator.generateResponse(request, hit.entry);
                         context.setCacheEntry(hit.entry);
