@@ -211,6 +211,16 @@ public final class AsyncConnectExec implements AsyncExecChainHandler {
         }
     }
 
+    private static void connectEndpoint(
+            final AsyncExecChain.Scope scope,
+            final FutureCallback<AsyncExecRuntime> callback) {
+        // The callback can start the next operation before connectEndpoint returns.
+        // Install a holder first so the completed connect cannot replace that operation.
+        final ComplexCancellable connectCancellable = new ComplexCancellable();
+        scope.cancellableDependency.setDependency(connectCancellable);
+        connectCancellable.setDependency(scope.execRuntime.connectEndpoint(scope.clientContext, callback));
+    }
+
     private void doProceedToNextHop(
             final State state,
             final HttpRequest request,
@@ -222,7 +232,6 @@ public final class AsyncConnectExec implements AsyncExecChainHandler {
         final String exchangeId = scope.exchangeId;
         final HttpRoute route = scope.route;
         final AsyncExecRuntime execRuntime = scope.execRuntime;
-        final CancellableDependency operation = scope.cancellableDependency;
         final HttpClientContext clientContext = scope.clientContext;
 
         final HttpRoute fact = tracker.toRoute();
@@ -230,7 +239,7 @@ public final class AsyncConnectExec implements AsyncExecChainHandler {
 
         switch (step) {
             case HttpRouteDirector.CONNECT_TARGET:
-                operation.setDependency(execRuntime.connectEndpoint(clientContext, new FutureCallback<AsyncExecRuntime>() {
+                connectEndpoint(scope, new FutureCallback<AsyncExecRuntime>() {
 
                     @Override
                     public void completed(final AsyncExecRuntime execRuntime) {
@@ -251,11 +260,11 @@ public final class AsyncConnectExec implements AsyncExecChainHandler {
                         asyncExecCallback.failed(new InterruptedIOException());
                     }
 
-                }));
+                });
                 break;
 
             case HttpRouteDirector.CONNECT_PROXY:
-                operation.setDependency(execRuntime.connectEndpoint(clientContext, new FutureCallback<AsyncExecRuntime>() {
+                connectEndpoint(scope, new FutureCallback<AsyncExecRuntime>() {
 
                     @Override
                     public void completed(final AsyncExecRuntime execRuntime) {
@@ -277,7 +286,7 @@ public final class AsyncConnectExec implements AsyncExecChainHandler {
                         asyncExecCallback.failed(new InterruptedIOException());
                     }
 
-                }));
+                });
                 break;
 
             case HttpRouteDirector.TUNNEL_TARGET:

@@ -55,6 +55,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -214,6 +216,42 @@ class TestAsyncConnectExec {
 
         requestFuture.cancel(true);
         Mockito.verify(connectCancellable).cancel();
+    }
+
+    @ParameterizedTest(name = "via proxy: {0}")
+    @ValueSource(booleans = {false, true})
+    void testCancellationReachesExchangeAfterSynchronousConnect(final boolean viaProxy) throws Exception {
+        final AsyncConnectExec exec = new AsyncConnectExec(proxyHttpProcessor, proxyAuthStrategy, null, true);
+        final HttpHost host = new HttpHost("http", "foo", 80);
+        final HttpRoute route = viaProxy ? new HttpRoute(host, proxy) : new HttpRoute(host);
+        final HttpRequest request = BasicRequestBuilder.get("http://foo/test").build();
+        final ComplexFuture<Object> requestFuture = new ComplexFuture<>(null);
+        final HttpClientContext context = HttpClientContext.create();
+        final AsyncExecChain.Scope scope = new AsyncExecChain.Scope(
+                "test", route, request, requestFuture, context, execRuntime, null, new AtomicInteger(1));
+        final AsyncExecCallback callback = Mockito.mock(AsyncExecCallback.class);
+        final Cancellable connectCancellable = Mockito.mock(Cancellable.class);
+        final Cancellable exchangeCancellable = Mockito.mock(Cancellable.class);
+
+        Mockito.when(execRuntime.isEndpointAcquired()).thenReturn(true);
+        Mockito.when(execRuntime.isEndpointConnected()).thenReturn(false);
+        Mockito.doAnswer(invocation -> {
+            // Complete inline so the exchange starts before connectEndpoint returns its handle.
+            final FutureCallback<AsyncExecRuntime> connectCallback = invocation.getArgument(1);
+            connectCallback.completed(execRuntime);
+            return connectCancellable;
+        }).when(execRuntime).connectEndpoint(Mockito.same(context), Mockito.any());
+        Mockito.doAnswer(invocation -> {
+            scope.cancellableDependency.setDependency(exchangeCancellable);
+            return null;
+        }).when(chain).proceed(request, null, scope, callback);
+
+        exec.execute(request, null, scope, chain, callback);
+        Mockito.verify(chain).proceed(request, null, scope, callback);
+
+        Assertions.assertTrue(requestFuture.cancel(true));
+        Mockito.verify(exchangeCancellable).cancel();
+        Mockito.verify(connectCancellable, Mockito.never()).cancel();
     }
 
     @Test
