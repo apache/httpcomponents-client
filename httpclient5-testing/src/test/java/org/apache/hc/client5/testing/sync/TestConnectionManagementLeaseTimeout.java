@@ -24,28 +24,58 @@
  * <http://www.apache.org/>.
  *
  */
-package org.apache.hc.client5.http.impl.io;
+package org.apache.hc.client5.testing.sync;
 
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.apache.hc.client5.http.HttpRoute;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.io.ConnectionEndpoint;
+import org.apache.hc.client5.testing.extension.ExecutorResource;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.URIScheme;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 /**
  * A non-positive connectionRequestTimeout must block until a connection is available, not fail immediately.
  */
-class TestPoolingHttpClientConnectionManagerLeaseTimeout {
+class TestConnectionManagementLeaseTimeout {
+
+    @RegisterExtension
+    private final ExecutorResource executorResource;
+
+    private HttpRoute route;
+    private PoolingHttpClientConnectionManager mgr;
+
+    TestConnectionManagementLeaseTimeout() {
+        executorResource = new ExecutorResource(1);
+    }
+
+    @BeforeEach
+    void setup() {
+        route = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "disabled.example", 80));
+        mgr = PoolingHttpClientConnectionManagerBuilder.create().build();
+        mgr.setMaxTotal(1);
+        mgr.setMaxPerRoute(route, 1);
+    }
+
+    @AfterEach
+    void cleanup() {
+        if (mgr != null) {
+            mgr.close(CloseMode.IMMEDIATE);
+        }
+    }
 
     private static ConnectionEndpoint lease(final PoolingHttpClientConnectionManager mgr,
                                              final String id, final HttpRoute route,
@@ -55,44 +85,29 @@ class TestPoolingHttpClientConnectionManagerLeaseTimeout {
 
     @Test
     void leaseWithDisabledTimeoutWaitsForReleaseInsteadOfFailingFast() throws Exception {
-        final PoolingHttpClientConnectionManager mgr = PoolingHttpClientConnectionManagerBuilder.create().build();
-        final HttpRoute route = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "disabled.example", 80));
-        mgr.setMaxTotal(1);
-        mgr.setMaxPerRoute(route, 1);
+        final ExecutorService es = executorResource.getExecutorService();
 
         final ConnectionEndpoint held = lease(mgr, "held", route, Timeout.ofSeconds(5));
+        final Future<ConnectionEndpoint> waiter = es.submit(() -> lease(mgr, "waiter", route, Timeout.DISABLED));
 
-        final ExecutorService es = Executors.newSingleThreadExecutor();
-        try {
-            final Future<ConnectionEndpoint> waiter = es.submit(() -> lease(mgr, "waiter", route, Timeout.DISABLED));
+        Thread.sleep(150);
+        Assertions.assertFalse(waiter.isDone(), "lease with Timeout.DISABLED must block, not fail fast");
 
-            Thread.sleep(150);
-            Assertions.assertFalse(waiter.isDone(), "lease with Timeout.DISABLED must block, not fail fast");
+        mgr.release(held, null, TimeValue.ofSeconds(30));
 
-            mgr.release(held, null, TimeValue.ofSeconds(30));
-
-            final ConnectionEndpoint endpoint = waiter.get(5, TimeUnit.SECONDS);
-            Assertions.assertNotNull(endpoint);
-            mgr.release(endpoint, null, TimeValue.ofSeconds(30));
-        } finally {
-            es.shutdownNow();
-            mgr.close(CloseMode.IMMEDIATE);
-        }
+        final ConnectionEndpoint endpoint = waiter.get(5, TimeUnit.SECONDS);
+        Assertions.assertNotNull(endpoint);
+        mgr.release(endpoint, null, TimeValue.ofSeconds(30));
     }
 
     @Test
     void leaseWithPositiveTimeoutStillTimesOutWhenPoolExhausted() throws Exception {
-        final PoolingHttpClientConnectionManager mgr = PoolingHttpClientConnectionManagerBuilder.create().build();
-        final HttpRoute route = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "positive.example", 80));
-        mgr.setMaxTotal(1);
-        mgr.setMaxPerRoute(route, 1);
-
         final ConnectionEndpoint held = lease(mgr, "held", route, Timeout.ofSeconds(5));
         try {
             Assertions.assertThrows(TimeoutException.class, () -> lease(mgr, "waiter", route, Timeout.ofMilliseconds(50)));
         } finally {
             mgr.release(held, null, TimeValue.ofSeconds(30));
-            mgr.close(CloseMode.IMMEDIATE);
         }
     }
+
 }

@@ -24,7 +24,7 @@
  * <http://www.apache.org/>.
  *
  */
-package org.apache.hc.client5.http.impl.io;
+package org.apache.hc.client5.testing.sync;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,8 +38,11 @@ import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLSession;
 
 import org.apache.hc.client5.http.HttpRoute;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.io.ConnectionEndpoint;
 import org.apache.hc.client5.http.io.ManagedHttpClientConnection;
+import org.apache.hc.client5.testing.extension.ExecutorResource;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.EndpointDetails;
@@ -52,9 +55,28 @@ import org.apache.hc.core5.pool.PoolConcurrencyPolicy;
 import org.apache.hc.core5.pool.PoolReusePolicy;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-class TestPoolingHttpClientConnectionManagerOffLockDisposal {
+class TestConnectionManagementOffLockDisposal {
+
+    @RegisterExtension
+    private final ExecutorResource executorResource;
+
+    private HttpRoute route;
+    private PoolingHttpClientConnectionManager mgr;
+
+    TestConnectionManagementOffLockDisposal() {
+        executorResource = new ExecutorResource(2);
+    }
+
+    @AfterEach
+    void cleanup() {
+        if (mgr != null) {
+            mgr.close(CloseMode.IMMEDIATE);
+        }
+    }
 
     // Simulates slow close only for GRACEFUL
     static final class SleeperConnection implements ManagedHttpClientConnection {
@@ -223,7 +245,7 @@ class TestPoolingHttpClientConnectionManagerOffLockDisposal {
 
     @Test
     void strictEviction_offLock_otherThreadLeasesFast() throws Exception {
-        final PoolingHttpClientConnectionManager mgr = newMgrStrict(1200);
+        mgr = newMgrStrict(1200);
 
         final HttpRoute rA = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "a.example", 80));
         final HttpRoute rB = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "b.example", 80));
@@ -239,37 +261,32 @@ class TestPoolingHttpClientConnectionManagerOffLockDisposal {
         final ConnectionEndpoint epB0 = lease(mgr, "seedB", rB, null, 2);
         mgr.release(epB0, null, TimeValue.ofSeconds(30));
 
-        final ExecutorService es = Executors.newFixedThreadPool(2);
-        try {
-            final Callable<Long> t1Lease = () -> {
-                final long start = System.nanoTime();
-                final ConnectionEndpoint epC = lease(mgr, "t1", rC, null, 3);
-                mgr.release(epC, null, TimeValue.ofSeconds(5));
-                return (System.nanoTime() - start) / 1_000_000L;
-            };
+        final ExecutorService es = executorResource.getExecutorService();
+        final Callable<Long> t1Lease = () -> {
+            final long start = System.nanoTime();
+            final ConnectionEndpoint epC = lease(mgr, "t1", rC, null, 3);
+            mgr.release(epC, null, TimeValue.ofSeconds(5));
+            return (System.nanoTime() - start) / 1_000_000L;
+        };
 
-            final Callable<Long> t2Lease = () -> {
-                // small stagger so we overlap with t1’s drain window
-                Thread.sleep(200);
-                return leaseAndMeasure(mgr, "t2", rA, null, 2);
-            };
+        final Callable<Long> t2Lease = () -> {
+            // small stagger so we overlap with t1’s drain window
+            Thread.sleep(200);
+            return leaseAndMeasure(mgr, "t2", rA, null, 2);
+        };
 
-            final long t1LeaseMs = es.submit(t1Lease).get(6, TimeUnit.SECONDS);
-            final long t2LeaseMs = es.submit(t2Lease).get(6, TimeUnit.SECONDS);
+        final long t1LeaseMs = es.submit(t1Lease).get(6, TimeUnit.SECONDS);
+        final long t2LeaseMs = es.submit(t2Lease).get(6, TimeUnit.SECONDS);
 
-            assertTrue(t1LeaseMs >= 900L, "T1 lease should include slow drain: " + t1LeaseMs + "ms");
+        assertTrue(t1LeaseMs >= 900L, "T1 lease should include slow drain: " + t1LeaseMs + "ms");
 
-            assertTrue(t2LeaseMs < 1900L, "T2 lease should complete without timing out: " + t2LeaseMs + "ms");
-        } finally {
-            es.shutdownNow();
-            mgr.close(CloseMode.IMMEDIATE);
-        }
+        assertTrue(t2LeaseMs < 1900L, "T2 lease should complete without timing out: " + t2LeaseMs + "ms");
     }
 
 
     @Test
     void leaseNotBlocked_LAX_stateMismatchDiscard_offLockDisposal() throws Exception {
-        final PoolingHttpClientConnectionManager mgr = newMgrLax(1200);
+        mgr = newMgrLax(1200);
 
         final HttpRoute route = new HttpRoute(new HttpHost(URIScheme.HTTP.id, "lax.example", 80));
         mgr.setMaxTotal(2);
@@ -279,31 +296,25 @@ class TestPoolingHttpClientConnectionManagerOffLockDisposal {
         mgr.release(epA, "A", TimeValue.ofSeconds(30));
 
         final ExecutorService es = Executors.newFixedThreadPool(2);
-        try {
-            final Callable<Long> t1Lease = () -> {
-                final long start = System.nanoTime();
-                final ConnectionEndpoint epB = lease(mgr, "tB", route, "B", 3); // state mismatch discard
-                // drainDisposals() runs in finally inside LeaseRequest#get → this lease measures the drain
-                mgr.release(epB, "B", TimeValue.ofSeconds(5));
-                return (System.nanoTime() - start) / 1_000_000L;
-            };
+        final Callable<Long> t1Lease = () -> {
+            final long start = System.nanoTime();
+            final ConnectionEndpoint epB = lease(mgr, "tB", route, "B", 3); // state mismatch discard
+            // drainDisposals() runs in finally inside LeaseRequest#get → this lease measures the drain
+            mgr.release(epB, "B", TimeValue.ofSeconds(5));
+            return (System.nanoTime() - start) / 1_000_000L;
+        };
 
-            // T2: concurrent lease "B" should be fast
-            final Callable<Long> t2Lease = () -> {
-                Thread.sleep(50);
-                return leaseAndMeasure(mgr, "t2", route, "B", 2);
-            };
+        // T2: concurrent lease "B" should be fast
+        final Callable<Long> t2Lease = () -> {
+            Thread.sleep(50);
+            return leaseAndMeasure(mgr, "t2", route, "B", 2);
+        };
 
-            final long t1LeaseMs = es.submit(t1Lease).get(6, TimeUnit.SECONDS);
-            final long t2LeaseMs = es.submit(t2Lease).get(6, TimeUnit.SECONDS);
+        final long t1LeaseMs = es.submit(t1Lease).get(6, TimeUnit.SECONDS);
+        final long t2LeaseMs = es.submit(t2Lease).get(6, TimeUnit.SECONDS);
 
-            // With drain in LeaseRequest#get, T1 lease is slow; T2 remains fast.
-            assertTrue(t1LeaseMs >= 1000L, "T1 lease should include slow drain: " + t1LeaseMs + "ms");
-            assertTrue(t2LeaseMs < 300L, "Lease blocked by in-thread discard: " + t2LeaseMs + "ms");
-
-        } finally {
-            es.shutdownNow();
-            mgr.close(CloseMode.IMMEDIATE);
-        }
+        // With drain in LeaseRequest#get, T1 lease is slow; T2 remains fast.
+        assertTrue(t1LeaseMs >= 1000L, "T1 lease should include slow drain: " + t1LeaseMs + "ms");
+        assertTrue(t2LeaseMs < 300L, "Lease blocked by in-thread discard: " + t2LeaseMs + "ms");
     }
 }
