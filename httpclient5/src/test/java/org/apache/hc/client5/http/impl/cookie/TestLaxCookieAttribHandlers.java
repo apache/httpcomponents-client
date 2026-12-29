@@ -27,6 +27,7 @@
 
 package org.apache.hc.client5.http.impl.cookie;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoField;
 
@@ -59,9 +60,9 @@ class TestLaxCookieAttribHandlers {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = LaxMaxAgeHandler.INSTANCE;
         h.parse(cookie, "0000");
-        Assertions.assertEquals(java.time.Instant.EPOCH, cookie.getExpiryInstant());
+        Assertions.assertEquals(Instant.EPOCH, cookie.getExpiryInstant());
         h.parse(cookie, "0");
-        Assertions.assertEquals(java.time.Instant.EPOCH, cookie.getExpiryInstant());
+        Assertions.assertEquals(Instant.EPOCH, cookie.getExpiryInstant());
     }
 
     @Test
