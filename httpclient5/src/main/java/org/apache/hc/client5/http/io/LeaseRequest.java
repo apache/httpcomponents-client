@@ -45,7 +45,8 @@ public interface LeaseRequest extends Cancellable {
      * Returns {@link ConnectionEndpoint} within a given time.
      * This method will block until a connection becomes available,
      * the timeout expires, or the connection manager is shut down.
-     * Timeouts are handled with millisecond precision.
+     * Timeouts are handled with millisecond precision. A non-positive
+     * timeout means no deadline.
      *
      * If {@link #cancel()} is called while this is blocking or
      * before this began, an {@link InterruptedException} will
