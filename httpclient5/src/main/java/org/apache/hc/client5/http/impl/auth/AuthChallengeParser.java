@@ -56,10 +56,12 @@ public class AuthChallengeParser {
 
     private final static char BLANK = ' ';
     private final static char COMMA_CHAR = ',';
+    private final static char SEMICOLON_CHAR = ';';
     private final static char EQUAL_CHAR = '=';
 
     private static final Tokenizer.Delimiter TERMINATORS = Tokenizer.delimiters(BLANK, EQUAL_CHAR, COMMA_CHAR);
-    private static final Tokenizer.Delimiter PARAM_NAME_DELIMITERS = Tokenizer.delimiters(EQUAL_CHAR, COMMA_CHAR);
+    private static final Tokenizer.Delimiter PARAM_NAME_DELIMITERS = Tokenizer.delimiters(EQUAL_CHAR, COMMA_CHAR, SEMICOLON_CHAR);
+    private static final Tokenizer.Delimiter PARAM_VALUE_DELIMITERS = Tokenizer.delimiters(COMMA_CHAR, SEMICOLON_CHAR);
     private static final Tokenizer.Delimiter DELIMITER = Tokenizer.delimiters(COMMA_CHAR);
     private static final Tokenizer.Delimiter SPACE = Tokenizer.delimiters(BLANK);
 
@@ -148,12 +150,16 @@ public class AuthChallengeParser {
             final String value;
             if (!cursor.atEnd() && buffer.charAt(cursor.getPos()) == EQUAL_CHAR) {
                 cursor.updatePos(cursor.getPos() + 1);
-                value = tokenParser.parseValue(buffer, cursor, DELIMITER);
+                value = tokenParser.parseValue(buffer, cursor, PARAM_VALUE_DELIMITERS);
             } else {
                 value = null;
             }
-            if (!cursor.atEnd() && buffer.charAt(cursor.getPos()) == COMMA_CHAR) {
-                cursor.updatePos(cursor.getPos() + 1);
+            tokenParser.skipWhiteSpace(buffer, cursor);
+            if (!cursor.atEnd()) {
+                final char ch = buffer.charAt(cursor.getPos());
+                if (ch == COMMA_CHAR || ch == SEMICOLON_CHAR) {
+                    cursor.updatePos(cursor.getPos() + 1);
+                }
             }
             if (!name.isEmpty() || value != null) {
                 params.add(new BasicNameValuePair(name, value));
