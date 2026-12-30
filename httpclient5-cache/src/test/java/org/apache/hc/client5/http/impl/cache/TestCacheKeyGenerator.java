@@ -267,6 +267,24 @@ class TestCacheKeyGenerator {
         Assertions.assertEquals(generateKey(host, req1), generateKey(host, req3));
     }
 
+    @Test
+    void testOctetsThatAreNotUtf8AreNotEquivalent() {
+        final HttpHost host = new HttpHost("foo.example.com");
+        final HttpRequest req1 = new BasicHttpRequest("GET", "/%E9?q=%C4%E3");
+        final HttpRequest req2 = new BasicHttpRequest("GET", "/%E8?q=%C4%E3");
+        final HttpRequest req3 = new BasicHttpRequest("GET", "/%E9?q=%BA%C3");
+        Assertions.assertEquals("http://foo.example.com:80/%E9?q=%C4%E3", generateKey(host, req1));
+        Assertions.assertEquals("http://foo.example.com:80/%E8?q=%C4%E3", generateKey(host, req2));
+        Assertions.assertEquals("http://foo.example.com:80/%E9?q=%BA%C3", generateKey(host, req3));
+    }
+
+    @Test
+    void testEncodingOfUtf8Octets() {
+        final HttpHost host = new HttpHost("foo.example.com");
+        final HttpRequest req = new BasicHttpRequest("GET", "/caf%c3%a9?q=%E2%82%AC");
+        Assertions.assertEquals("http://foo.example.com:80/caf%C3%A9?q=%E2%82%AC", generateKey(host, req));
+    }
+
     private static Iterator<Header> headers(final Header... headers) {
         return new BasicHeaderIterator(headers, null);
     }
