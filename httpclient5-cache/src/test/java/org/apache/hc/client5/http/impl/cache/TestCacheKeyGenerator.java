@@ -336,6 +336,25 @@ class TestCacheKeyGenerator {
                 extractor.generateVariantKey(request, Arrays.asList(HttpHeaders.USER_AGENT, HttpHeaders.ACCEPT_ENCODING, "USER-AGENT", HttpHeaders.ACCEPT_ENCODING)));
     }
 
+    private String userVariantKey(final String... values) {
+        final BasicRequestBuilder builder = BasicRequestBuilder.get("/blah");
+        for (final String value : values) {
+            builder.addHeader("X-User", value);
+        }
+        return extractor.generateVariantKey(builder.build(), Collections.singletonList("X-User"));
+    }
+
+    @Test
+    void testGetVariantKeyOtherHeadersAreNotNormalized() {
+        Assertions.assertEquals("{x-user=Bob}", userVariantKey("Bob"));
+        Assertions.assertEquals("{x-user=bob}", userVariantKey(" bob "));
+        Assertions.assertEquals("{x-user=Ym9i%3D}", userVariantKey("Ym9i="));
+        Assertions.assertEquals("{x-user=%3Dbob}", userVariantKey("=bob"));
+        Assertions.assertEquals("{x-user=b%2C%20a}", userVariantKey("b, a"));
+        Assertions.assertEquals("{x-user=b,a}", userVariantKey("b", "a"));
+        Assertions.assertEquals("{x-user=}", userVariantKey());
+    }
+
     @Test
     void testGetVariantKeyInputNormalizationReservedChars() {
         final HttpRequest request = BasicRequestBuilder.get("/blah")
