@@ -138,6 +138,23 @@ public class CachingExecBase {
         return authExchange != null && authExchange.getState() == AuthExchange.State.SUCCESS;
     }
 
+    /**
+     * Creates the execution context of a background revalidation. It shares the settings of
+     * the original context (request configuration, cookies, credentials) but not the state
+     * of the original exchange, which can still be in use by the caller.
+     */
+    static HttpCacheContext createRevalidationContext(final HttpClientContext original) {
+        final HttpCacheContext context = HttpCacheContext.create();
+        context.setRequestConfig(original.getRequestConfig());
+        context.setCookieSpecRegistry(original.getCookieSpecRegistry());
+        context.setCookieStore(original.getCookieStore());
+        context.setAuthSchemeRegistry(original.getAuthSchemeRegistry());
+        context.setCredentialsProvider(original.getCredentialsProvider());
+        context.setAuthCache(original.getAuthCache());
+        context.setUserToken(original.getUserToken());
+        return context;
+    }
+
     SimpleHttpResponse generateCachedResponse(
             final HttpRequest request,
             final HttpCacheEntry entry,

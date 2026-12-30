@@ -285,4 +285,39 @@ class TestCachingClientIntegration {
         Assertions.assertEquals(2, anonymousHits.get());
     }
 
+    // Background revalidation: the request sent to the origin must use the settings of the
+    // execution context that triggered it.
+
+    @Test
+    void testBackgroundRevalidationUsesCookiesAndCredentials() throws Exception {
+        serverResources.configureServer(bootstrap -> bootstrap
+                .setExchangeHandlerDecorator(requestHandler -> new AuthenticatingDecorator(
+                        requestHandler, new BasicTestAuthenticator("test:test", "test realm")))
+                .register("*", (request, response, context) -> {
+                    if (request.containsHeader(HttpHeaders.COOKIE)) {
+                        response.setCode(HttpStatus.SC_OK);
+                        response.setHeader(HttpHeaders.CACHE_CONTROL, "public, max-age=0, stale-while-revalidate=600");
+                        response.setEntity(new StringEntity("version " + originHits.incrementAndGet(), ContentType.TEXT_PLAIN));
+                    } else {
+                        response.setCode(HttpStatus.SC_FORBIDDEN);
+                    }
+                }));
+        final HttpHost target = startServer();
+        final CloseableHttpClient client = clientResource.client();
+
+        final HttpCacheContext context = sessionContext(target, "some-session");
+        context.setCredentialsProvider(CredentialsProviderBuilder.create()
+                .add(target, "test", "test".toCharArray())
+                .build());
+        Assertions.assertEquals("version 1", fetch(client, target, context));
+        // the stale response is served while the cache entry is revalidated in the background
+        Assertions.assertEquals("version 1", fetch(client, target, context));
+
+        final long deadline = System.nanoTime() + Timeout.ofSeconds(10).toNanoseconds();
+        while (originHits.get() < 2 && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        Assertions.assertEquals(2, originHits.get());
+    }
+
 }

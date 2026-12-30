@@ -390,9 +390,9 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
                 final ExecChain.Scope fork = new ExecChain.Scope(
                         revalidationExchangeId,
                         scope.route,
-                        scope.originalRequest,
+                        ClassicRequestBuilder.copy(scope.originalRequest).build(),
                         scope.execRuntime.fork(null),
-                        HttpCacheContext.create());
+                        createRevalidationContext(context));
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("{} starting asynchronous revalidation exchange {}", exchangeId, revalidationExchangeId);
                 }
