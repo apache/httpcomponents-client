@@ -148,6 +148,30 @@ class TestBasicHttpClientConnectionManager {
     }
 
     @Test
+    void testLeaseConnectionWithUnexpectedInput() throws Exception {
+        final HttpHost target = new HttpHost("somehost", 80);
+        final HttpRoute route = new HttpRoute(target);
+
+        Mockito.when(connFactory.createConnection(Mockito.any())).thenReturn(conn);
+
+        final LeaseRequest connRequest1 = mgr.lease("some-id", route, null);
+        final ConnectionEndpoint endpoint1 = connRequest1.get(Timeout.ZERO_MILLISECONDS);
+        Assertions.assertNotNull(endpoint1);
+
+        Mockito.when(conn.isOpen()).thenReturn(Boolean.TRUE);
+        // more data received while the connection was idle
+        Mockito.when(conn.isConsistent()).thenReturn(Boolean.TRUE, Boolean.FALSE);
+
+        mgr.release(endpoint1, null, TimeValue.ofSeconds(100));
+
+        final LeaseRequest connRequest2 = mgr.lease("some-id", route, null);
+        Assertions.assertNotNull(connRequest2.get(Timeout.ZERO_MILLISECONDS));
+
+        Mockito.verify(conn).close(CloseMode.IMMEDIATE);
+        Mockito.verify(connFactory, Mockito.times(2)).createConnection(Mockito.any());
+    }
+
+    @Test
     void testLeaseReleaseReusableWithState() throws Exception {
         final HttpHost target = new HttpHost("somehost", 80);
         final HttpRoute route = new HttpRoute(target);
@@ -457,6 +481,7 @@ class TestBasicHttpClientConnectionManager {
         Mockito.verify(socket, Mockito.times(1)).connect(new InetSocketAddress(remote, 8080), 234);
 
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
 
         mgr.upgrade(endpoint1, context);
 

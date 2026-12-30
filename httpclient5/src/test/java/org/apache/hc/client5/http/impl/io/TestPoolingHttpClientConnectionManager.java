@@ -55,6 +55,7 @@ import org.apache.hc.core5.http.config.Lookup;
 import org.apache.hc.core5.http.io.SocketConfig;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.http2.HttpVersionPolicy;
+import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.pool.PoolEntry;
 import org.apache.hc.core5.pool.StrictConnPool;
 import org.apache.hc.core5.util.TimeValue;
@@ -201,6 +202,33 @@ class TestPoolingHttpClientConnectionManager {
 
         Mockito.verify(pool).release(entry, true);
         Assertions.assertEquals("some state", entry.getState());
+    }
+
+    @Test
+    void testLeaseConnectionWithUnexpectedInput() throws Exception {
+        final HttpHost target = new HttpHost("localhost", 80);
+        final HttpRoute route = new HttpRoute(target);
+
+        final PoolEntry<HttpRoute, ManagedHttpClientConnection> entry = new PoolEntry<>(route, TimeValue.NEG_ONE_MILLISECOND);
+        entry.assignConnection(conn);
+
+        Mockito.when(future.get(1, TimeUnit.SECONDS)).thenReturn(entry);
+        Mockito.when(pool.lease(
+                Mockito.eq(route),
+                Mockito.eq(null),
+                Mockito.any(),
+                Mockito.eq(null)))
+                .thenReturn(future);
+        Mockito.when(conn.isOpen()).thenReturn(true);
+        // more data received while the connection was idle
+        Mockito.when(conn.isConsistent()).thenReturn(false);
+
+        final LeaseRequest connRequest1 = mgr.lease("some-id", route, null);
+        final ConnectionEndpoint endpoint1 = connRequest1.get(Timeout.ofSeconds(1));
+        Assertions.assertNotNull(endpoint1);
+
+        Mockito.verify(conn).close(CloseMode.IMMEDIATE);
+        Assertions.assertNotSame(conn, entry.getConnection());
     }
 
     @Test
@@ -353,6 +381,7 @@ class TestPoolingHttpClientConnectionManager {
 
         Mockito.when(conn.isOpen()).thenReturn(true);
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
 
         mgr.upgrade(endpoint1, context);
 
@@ -450,6 +479,7 @@ class TestPoolingHttpClientConnectionManager {
 
         Mockito.when(conn.isOpen()).thenReturn(true);
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
 
         mgr.upgrade(endpoint, context);
 
