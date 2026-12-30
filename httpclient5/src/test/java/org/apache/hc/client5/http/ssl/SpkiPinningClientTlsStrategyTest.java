@@ -362,6 +362,126 @@ class SpkiPinningClientTlsStrategyTest {
                 .add("*", pin));
     }
 
+    @Test
+    void verifySessionMatchesIpv6RuleRegardlessOfBrackets() throws Exception {
+        final byte[] spki = new byte[]{1, 2, 3, 4};
+        final String wrongPin = sha256Pin(new byte[]{9, 9, 9, 9});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("::1", wrongPin)
+                .build();
+
+        // Bracketed connection host, unbracketed rule: must still be enforced.
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("[::1]", session));
+    }
+
+    @Test
+    void verifySessionMatchesIpv6RuleRegardlessOfBracketsReversed() throws Exception {
+        final byte[] spki = new byte[]{1, 2, 3, 4};
+        final String wrongPin = sha256Pin(new byte[]{9, 9, 9, 9});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("[::1]", wrongPin)
+                .build();
+
+        // Unbracketed connection host, bracketed rule: must still be enforced.
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("::1", session));
+    }
+
+    @Test
+    void verifySessionMatchesIpv6RuleRegardlessOfCompression() throws Exception {
+        final byte[] spki = new byte[]{1, 2, 3, 4};
+        final String wrongPin = sha256Pin(new byte[]{9, 9, 9, 9});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("[::1]", wrongPin)
+                .build();
+
+        // Expanded form of the same address: must still be enforced.
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("[0:0:0:0:0:0:0:1]", session));
+    }
+
+    @Test
+    void verifySessionAcceptsValidPinForIpv6HostRegardlessOfSpelling() throws Exception {
+        final byte[] spki = new byte[]{5, 6, 7, 8};
+        final String pin = sha256Pin(spki);
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("::1", pin)
+                .build();
+
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertDoesNotThrow(() -> strategy.verifySession("::1", session));
+        assertDoesNotThrow(() -> strategy.verifySession("[::1]", session));
+        assertDoesNotThrow(() -> strategy.verifySession("[0:0:0:0:0:0:0:1]", session));
+    }
+
+    @Test
+    void verifySessionMatchesIpv6RuleRegardlessOfHexCase() throws Exception {
+        final byte[] spki = new byte[]{6, 6, 6, 6};
+        final String wrongPin = sha256Pin(new byte[]{7, 7, 7, 7});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("2001:DB8::A", wrongPin)
+                .build();
+
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("[2001:db8::a]", session));
+    }
+
+    @Test
+    void verifySessionMatchesScopedIpv6RuleRegardlessOfCase() throws Exception {
+        final byte[] spki = new byte[]{8, 8, 8, 8};
+        final String wrongPin = sha256Pin(new byte[]{9, 9, 9, 9});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                // The scope name need not exist on this machine: case must still fold even when
+                // the literal cannot be resolved to a canonical numeric form.
+                .add("FE80::1%zz987", wrongPin)
+                .build();
+
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("fe80::1%zz987", session));
+    }
+
+    @Test
+    void verifySessionDoesNotMatchDifferentIpv6Host() throws Exception {
+        final byte[] spki = new byte[]{4, 4, 4, 4};
+        final String wrongPin = sha256Pin(new byte[]{5, 5, 5, 5});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("::1", wrongPin)
+                .build();
+
+        // Different address entirely: no rule matches, so pinning is not enforced.
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertDoesNotThrow(() -> strategy.verifySession("::2", session));
+    }
+
+    @Test
+    void verifySessionIpv4HostUnaffectedByIpLiteralHandling() throws Exception {
+        final byte[] spki = new byte[]{2, 2, 2, 2};
+        final String wrongPin = sha256Pin(new byte[]{3, 3, 3, 3});
+
+        final SpkiPinningClientTlsStrategy strategy = SpkiPinningClientTlsStrategy
+                .newBuilder(SSLContext.getDefault())
+                .add("127.0.0.1", wrongPin)
+                .build();
+
+        final SSLSession session = new FakeSession(new X509WithKey(spki));
+        assertThrows(SSLException.class, () -> strategy.verifySession("127.0.0.1", session));
+    }
+
     private static final class NonX509Certificate extends Certificate {
         NonX509Certificate() {
             super("Fake");

@@ -46,6 +46,7 @@ import javax.net.ssl.SSLSession;
 
 import org.apache.hc.core5.annotation.Contract;
 import org.apache.hc.core5.annotation.ThreadingBehavior;
+import org.apache.hc.core5.net.InetAddressUtils;
 
 /**
  * <p><strong>SPKI pinning decorator</strong> for client-side TLS.</p>
@@ -58,9 +59,11 @@ import org.apache.hc.core5.annotation.ThreadingBehavior;
  * path validated by PKIX, and only the handshake's proof of possession of the leaf key
  * can be trusted. A pin for an intermediate or CA certificate will never match.</p>
  *
- * <p>Host matching is performed on the IDNA ASCII (Punycode) lowercase form.
- * Wildcards are <em>single-label only</em> (e.g. {@code *.example.com} matches
- * {@code a.example.com} but not {@code a.b.example.com}).</p>
+ * <p>Host matching is performed on the IDNA ASCII (Punycode) lowercase form. An IPv4 or IPv6
+ * literal, bracketed or not, is matched on its numeric form, so a rule matches regardless of
+ * brackets or how the address was compressed. Wildcards are <em>single-label only</em>
+ * (e.g. {@code *.example.com} matches {@code a.example.com} but not
+ * {@code a.b.example.com}).</p>
  *
  * <p><strong>Warning:</strong> Certificate pinning increases operational risk.
  * Always ship at least two leaf-key pins (active + a spare key for rotation) and keep
@@ -113,7 +116,7 @@ public final class SpkiPinningClientTlsStrategy extends DefaultClientTlsStrategy
      * Match rule for a host or single-label wildcard.
      */
     private static final class Rule {
-        final String pattern;      // normalized: IDNA ASCII + lowercase
+        final String pattern;      // normalized: numeric form for an IP literal, else IDNA ASCII + lowercase
         final boolean wildcard;    // true if pattern starts with "*."
         final String tail;         // for wildcard, ".example.com"; otherwise null
         final Set<ByteArrayKey> pins; // unmodifiable set of 32-byte SHA-256 hashes
@@ -125,7 +128,7 @@ public final class SpkiPinningClientTlsStrategy extends DefaultClientTlsStrategy
             final String norm;
             try {
                 // Normalize before validating so that "*.com." is rejected like "*.com".
-                norm = stripRootDot(IDN.toASCII(pattern).toLowerCase(Locale.ROOT));
+                norm = canonicalizeHost(pattern);
             } catch (final IllegalArgumentException e) {
                 throw new IllegalArgumentException("Invalid IDN host pattern: " + pattern, e);
             }
@@ -184,10 +187,7 @@ public final class SpkiPinningClientTlsStrategy extends DefaultClientTlsStrategy
     protected void verifySession(final String hostname, final SSLSession sslSession) throws SSLException {
         final String host;
         try {
-            // Canonicalize host: IDNA (Punycode) + lowercase for consistent matching.
-            // The absolute form "api.example.com." names the same host and passes the
-            // built-in hostname check, so it must be matched against the same rules.
-            host = stripRootDot(IDN.toASCII(hostname == null ? "" : hostname).toLowerCase(Locale.ROOT));
+            host = canonicalizeHost(hostname == null ? "" : hostname);
         } catch (final IllegalArgumentException e) {
             throw new SSLException("Invalid IDN host: " + hostname, e);
         }
@@ -295,6 +295,22 @@ public final class SpkiPinningClientTlsStrategy extends DefaultClientTlsStrategy
 
     private static String stripRootDot(final String host) {
         return host.length() > 1 && host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
+    }
+
+    /**
+     * Normalizes a host for rule matching; IP literals are reduced to the numeric form used by
+     * {@link DefaultHostnameVerifier}.
+     */
+    private static String canonicalizeHost(final String host) {
+        final String unbracketed = InetAddressUtils.isIPv6URLBracketed(host)
+                ? host.substring(1, host.length() - 1) : host;
+        if (InetAddressUtils.isIPv6(unbracketed) || InetAddressUtils.isIPv4(unbracketed)) {
+            // A scope on a link-local address (e.g. "%eth0") that does not name an interface on
+            // this machine is left as-is by normaliseAddress; fold its case too so such a rule
+            // still matches the same connection host.
+            return DefaultHostnameVerifier.normaliseAddress(unbracketed).toLowerCase(Locale.ROOT);
+        }
+        return stripRootDot(IDN.toASCII(host).toLowerCase(Locale.ROOT));
     }
 
     private List<Rule> matchedRules(final String host) {
