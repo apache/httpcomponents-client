@@ -79,6 +79,7 @@ import org.apache.hc.core5.http.nio.CapacityChannel;
 import org.apache.hc.core5.http.nio.DataStreamChannel;
 import org.apache.hc.core5.http.nio.entity.BasicAsyncEntityProducer;
 import org.apache.hc.core5.http.nio.entity.StringAsyncEntityProducer;
+import org.apache.hc.core5.http.support.BasicRequestBuilder;
 import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.util.Args;
 import org.apache.hc.core5.util.ByteArrayBuffer;
@@ -1030,9 +1031,9 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
                         final AsyncExecChain.Scope fork = new AsyncExecChain.Scope(
                                 revalidationExchangeId,
                                 scope.route,
-                                scope.originalRequest,
+                                BasicRequestBuilder.copy(scope.originalRequest).build(),
                                 new ComplexFuture<>(null),
-                                HttpCacheContext.create(),
+                                createRevalidationContext(context),
                                 scope.execRuntime.fork(),
                                 scope.scheduler,
                                 scope.execCount);

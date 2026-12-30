@@ -52,6 +52,10 @@ import org.apache.hc.client5.http.classic.ExecChain;
 import org.apache.hc.client5.http.classic.ExecRuntime;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpOptions;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.cookie.BasicCookieStore;
+import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.utils.DateUtils;
 import org.apache.hc.client5.http.validator.ETag;
 import org.apache.hc.core5.http.ClassicHttpRequest;
@@ -73,10 +77,12 @@ import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.net.URIAuthority;
+import org.apache.hc.core5.util.Timeout;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -1456,6 +1462,51 @@ class TestCachingExecChain {
         Assertions.assertEquals(HttpStatus.SC_OK, result.getCode());
         Mockito.verify(cacheRevalidator).revalidateCacheEntry(Mockito.any(), Mockito.any());
         Assertions.assertEquals(CacheResponseStatus.CACHE_MODULE_RESPONSE, context.getCacheResponseStatus());
+    }
+
+    @Test
+    void testBackgroundRevalidationUsesSettingsOfOriginalContext() throws Exception {
+        impl = new CachingExec(cache, cacheRevalidator, CacheConfig.DEFAULT);
+        context.setRequestConfig(RequestConfig.custom().setResponseTimeout(Timeout.ofSeconds(5)).build());
+        context.setCookieSpecRegistry(name -> null);
+        context.setCookieStore(new BasicCookieStore());
+        context.setAuthSchemeRegistry(name -> null);
+        context.setCredentialsProvider(new BasicCredentialsProvider());
+        context.setAuthCache(new BasicAuthCache());
+        context.setUserToken("some user");
+
+        final ClassicHttpResponse resp1 = HttpTestUtils.make200Response();
+        resp1.setHeader("Date", DateUtils.formatStandardDate(Instant.now().minusSeconds(10)));
+        resp1.setHeader("Cache-Control", "public, max-age=1, stale-while-revalidate=3600");
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(resp1);
+        execute(new BasicClassicHttpRequest("GET", "http://foo.example.com/"));
+
+        final ExecRuntime forkedRuntime = mock(ExecRuntime.class);
+        Mockito.when(mockExecRuntime.fork(Mockito.any())).thenReturn(forkedRuntime);
+        final ClassicHttpRequest req2 = new BasicClassicHttpRequest("GET", "http://foo.example.com/");
+        execute(req2);
+        // the caller is free to re-use the request once it has got the stale response
+        req2.setHeader("X-Test", "another exchange");
+
+        final ArgumentCaptor<DefaultCacheRevalidator.RevalidationCall> callCaptor =
+                ArgumentCaptor.forClass(DefaultCacheRevalidator.RevalidationCall.class);
+        Mockito.verify(cacheRevalidator).revalidateCacheEntry(Mockito.any(), callCaptor.capture());
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(HttpTestUtils.make304Response());
+        callCaptor.getValue().execute();
+
+        final ArgumentCaptor<ExecChain.Scope> scopeCaptor = ArgumentCaptor.forClass(ExecChain.Scope.class);
+        Mockito.verify(mockExecChain, Mockito.times(2)).proceed(Mockito.any(), scopeCaptor.capture());
+        final ExecChain.Scope scope = scopeCaptor.getValue();
+        Assertions.assertSame(forkedRuntime, scope.execRuntime);
+        Assertions.assertNotSame(context, scope.clientContext);
+        Assertions.assertSame(context.getRequestConfig(), scope.clientContext.getRequestConfig());
+        Assertions.assertSame(context.getCookieSpecRegistry(), scope.clientContext.getCookieSpecRegistry());
+        Assertions.assertSame(context.getCookieStore(), scope.clientContext.getCookieStore());
+        Assertions.assertSame(context.getAuthSchemeRegistry(), scope.clientContext.getAuthSchemeRegistry());
+        Assertions.assertSame(context.getCredentialsProvider(), scope.clientContext.getCredentialsProvider());
+        Assertions.assertSame(context.getAuthCache(), scope.clientContext.getAuthCache());
+        Assertions.assertSame(context.getUserToken(), scope.clientContext.getUserToken());
+        Assertions.assertFalse(scope.originalRequest.containsHeader("X-Test"));
     }
 
     @Test
