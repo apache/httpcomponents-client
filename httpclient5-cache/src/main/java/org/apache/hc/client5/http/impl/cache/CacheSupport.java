@@ -28,6 +28,8 @@ package org.apache.hc.client5.http.impl.cache;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import org.apache.hc.client5.http.utils.URIUtils;
@@ -51,6 +53,10 @@ import org.apache.hc.core5.util.TimeValue;
  */
 @Internal
 public final class CacheSupport {
+
+    // Percent-encoded octets do not have to be text in UTF-8. ISO-8859-1 has a character for
+    // every octet, so the octets stay the same when they are decoded and encoded again.
+    private static final Charset OCTETS = StandardCharsets.ISO_8859_1;
 
     /**
      * Returns raw representation of the request URI of the given {@link HttpRequest}.
@@ -99,7 +105,7 @@ public final class CacheSupport {
     }
 
     private static URIBuilder parse(final String uriRaw) throws URISyntaxException {
-        final URIBuilder uriBuilder = new URIBuilder(uriRaw);
+        final URIBuilder uriBuilder = new URIBuilder(uriRaw, OCTETS);
         return normalize(uriBuilder);
     }
 
@@ -145,7 +151,7 @@ public final class CacheSupport {
      */
     public static URI normalize(final URI requestUri) throws URISyntaxException {
         Args.notNull(requestUri, "URI");
-        return normalize(new URIBuilder(requestUri)).build();
+        return normalize(new URIBuilder(requestUri, OCTETS)).build();
     }
 
     static URIBuilder normalize(final URIBuilder builder) {
