@@ -448,6 +448,16 @@ public class PoolingHttpClientConnectionManager
                                 }
                             }
                         }
+                        if (poolEntry.hasConnection()) {
+                            // A connection that has received data while idle must not be re-used
+                            final ManagedHttpClientConnection conn = poolEntry.getConnection();
+                            if (conn.isOpen() && !conn.isConsistent()) {
+                                if (LOG.isDebugEnabled()) {
+                                    LOG.debug("{} connection {} is not consistent", id, ConnPoolSupport.getId(conn));
+                                }
+                                poolEntry.discardConnection(CloseMode.IMMEDIATE);
+                            }
+                        }
 
                         // Single drain point under the lease lock.
                         drainDisposals();

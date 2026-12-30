@@ -379,6 +379,13 @@ public class BasicHttpClientConnectionManager implements HttpClientConnectionMan
                 }
             }
         }
+        // A connection that has received data while idle must not be re-used
+        if (this.conn != null && this.conn.isOpen() && !this.conn.isConsistent()) {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("{} connection {} is not consistent", id, ConnPoolSupport.getId(conn));
+            }
+            closeConnection(CloseMode.IMMEDIATE);
+        }
     }
 
     ManagedHttpClientConnection getConnection(final HttpRoute route, final Object state) throws IOException {

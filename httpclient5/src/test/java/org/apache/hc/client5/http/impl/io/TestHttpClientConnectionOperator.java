@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLSocket;
 
+import org.apache.hc.client5.http.ClientProtocolException;
 import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.HttpHostConnectException;
@@ -264,6 +265,7 @@ class TestHttpClientConnectionOperator {
 
         Mockito.when(conn.isOpen()).thenReturn(true);
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
         Mockito.when(tlsSocketStrategyLookup.lookup("https")).thenReturn(tlsSocketStrategy);
 
         final SSLSocket upgradedSocket = Mockito.mock(SSLSocket.class);
@@ -280,12 +282,30 @@ class TestHttpClientConnectionOperator {
     }
 
     @Test
+    void testUpgradeWithUnexpectedData() throws Exception {
+        final HttpClientContext context = HttpClientContext.create();
+        final HttpHost host = new HttpHost("https", "somehost", -1);
+
+        Mockito.when(conn.isOpen()).thenReturn(true);
+        Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(false);
+        Mockito.when(tlsSocketStrategyLookup.lookup("https")).thenReturn(tlsSocketStrategy);
+
+        Assertions.assertThrows(ClientProtocolException.class, () ->
+                connectionOperator.upgrade(conn, host, context));
+
+        Mockito.verifyNoInteractions(tlsSocketStrategy);
+        Mockito.verify(conn, Mockito.never()).bind(Mockito.any(), Mockito.any());
+    }
+
+    @Test
     void testUpgradeUpsupportedScheme() {
         final HttpClientContext context = HttpClientContext.create();
         final HttpHost host = new HttpHost("httpsssss", "somehost", -1);
 
         Mockito.when(conn.isOpen()).thenReturn(true);
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
 
         Assertions.assertThrows(UnsupportedSchemeException.class, () ->
                 connectionOperator.upgrade(conn, host, context));
@@ -298,6 +318,7 @@ class TestHttpClientConnectionOperator {
 
         Mockito.when(conn.isOpen()).thenReturn(true);
         Mockito.when(conn.getSocket()).thenReturn(socket);
+        Mockito.when(conn.isConsistent()).thenReturn(true);
 
         Assertions.assertThrows(UnsupportedSchemeException.class, () ->
                 connectionOperator.upgrade(conn, host, context));

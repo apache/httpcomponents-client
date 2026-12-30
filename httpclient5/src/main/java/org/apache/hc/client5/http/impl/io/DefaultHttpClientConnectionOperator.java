@@ -39,6 +39,7 @@ import java.util.List;
 
 import javax.net.ssl.SSLSocket;
 
+import org.apache.hc.client5.http.ClientProtocolException;
 import org.apache.hc.client5.http.ConnectExceptionSupport;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
@@ -503,6 +504,10 @@ public class DefaultHttpClientConnectionOperator implements HttpClientConnection
         final Socket socket = conn.getSocket();
         if (socket == null) {
             throw new ConnectionClosedException("Connection is closed");
+        }
+        // Data received before the TLS handshake must not be taken for data received over TLS
+        if (!conn.isConsistent()) {
+            throw new ClientProtocolException("Unexpected data received before the TLS handshake");
         }
         final String newProtocol = URIScheme.HTTP.same(endpointHost.getSchemeName()) ? URIScheme.HTTPS.id : endpointHost.getSchemeName();
         final TlsSocketStrategy tlsSocketStrategy = tlsSocketStrategyLookup != null ? tlsSocketStrategyLookup.lookup(newProtocol) : null;
