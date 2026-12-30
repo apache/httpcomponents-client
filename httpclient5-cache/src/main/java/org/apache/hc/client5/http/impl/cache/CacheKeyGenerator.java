@@ -229,9 +229,22 @@ public class CacheKeyGenerator implements Resolver<URI, String> {
             if (header != null) {
                 consumer.accept(header.getValue().toLowerCase(Locale.ROOT));
             }
-        } else {
+        } else if (isContentNegotiation(headerName)) {
             normalizeElements(message.headerIterator(headerName), consumer);
+        } else {
+            // The meaning of the value is not known: case, order and empty elements can matter
+            for (final Iterator<Header> it = message.headerIterator(headerName); it.hasNext(); ) {
+                final String value = it.next().getValue();
+                consumer.accept(value != null ? value.trim() : "");
+            }
         }
+    }
+
+    private static boolean isContentNegotiation(final String headerName) {
+        return headerName.equalsIgnoreCase(HttpHeaders.ACCEPT)
+                || headerName.equalsIgnoreCase(HttpHeaders.ACCEPT_CHARSET)
+                || headerName.equalsIgnoreCase(HttpHeaders.ACCEPT_ENCODING)
+                || headerName.equalsIgnoreCase(HttpHeaders.ACCEPT_LANGUAGE);
     }
 
     @Internal
