@@ -91,6 +91,7 @@ final class WebSocketH2ServerExchangeHandler implements AsyncServerExchangeHandl
     private final WebSocketConfig config;
     private final WebSocketExtensionRegistry extensionRegistry;
     private final Executor executor;
+    private final WebSocketOriginPolicy originPolicy;
 
     private final BlockingQueue<byte[]> inbound = new LinkedBlockingQueue<>();
     // Entry count is unbounded; outbound memory is bounded by a byte budget (see reserveOutboundBudget).
@@ -126,7 +127,16 @@ final class WebSocketH2ServerExchangeHandler implements AsyncServerExchangeHandl
             final WebSocketConfig config,
             final WebSocketExtensionRegistry extensionRegistry,
             final Executor executor) {
-        this(handler, config, extensionRegistry, executor,
+        this(handler, config, extensionRegistry, executor, null);
+    }
+
+    WebSocketH2ServerExchangeHandler(
+            final WebSocketHandler handler,
+            final WebSocketConfig config,
+            final WebSocketExtensionRegistry extensionRegistry,
+            final Executor executor,
+            final WebSocketOriginPolicy originPolicy) {
+        this(handler, config, extensionRegistry, executor, originPolicy,
                 DEFAULT_OUTBOUND_BUFFER_SIZE, DEFAULT_OUTBOUND_CHUNK_SIZE);
     }
 
@@ -137,10 +147,22 @@ final class WebSocketH2ServerExchangeHandler implements AsyncServerExchangeHandl
             final Executor executor,
             final int outboundBufferSize,
             final int outboundChunkSize) {
+        this(handler, config, extensionRegistry, executor, null, outboundBufferSize, outboundChunkSize);
+    }
+
+    WebSocketH2ServerExchangeHandler(
+            final WebSocketHandler handler,
+            final WebSocketConfig config,
+            final WebSocketExtensionRegistry extensionRegistry,
+            final Executor executor,
+            final WebSocketOriginPolicy originPolicy,
+            final int outboundBufferSize,
+            final int outboundChunkSize) {
         this.handler = Args.notNull(handler, "WebSocket handler");
         this.config = config != null ? config : WebSocketConfig.DEFAULT;
         this.extensionRegistry = extensionRegistry != null ? extensionRegistry : WebSocketExtensionRegistry.createDefault();
         this.executor = executor != null ? executor : DEFAULT_EXECUTOR;
+        this.originPolicy = originPolicy != null ? originPolicy : WebSocketOriginPolicy.SAME_ORIGIN;
         this.outboundBudgetBytes = Args.positive(outboundBufferSize, "Outbound buffer size");
         // A single chunk must never exceed the budget, or a large write could block forever waiting
         // for capacity that can never be freed; cap the chunk size at the budget.
@@ -167,6 +189,11 @@ final class WebSocketH2ServerExchangeHandler implements AsyncServerExchangeHandl
                 : null;
         if (!"websocket".equalsIgnoreCase(protocol)) {
             responseChannel.sendResponse(new BasicHttpResponse(HttpStatus.SC_BAD_REQUEST), null, context);
+            return;
+        }
+
+        if (!WebSocketOriginSupport.isAllowed(request, originPolicy)) {
+            responseChannel.sendResponse(new BasicHttpResponse(HttpStatus.SC_FORBIDDEN), null, context);
             return;
         }
 

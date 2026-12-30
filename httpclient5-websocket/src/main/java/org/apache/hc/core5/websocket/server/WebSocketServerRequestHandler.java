@@ -60,14 +60,24 @@ class WebSocketServerRequestHandler implements HttpServerRequestHandler {
     private final HttpRequestMapper<Supplier<WebSocketHandler>> requestMapper;
     private final WebSocketConfig config;
     private final WebSocketExtensionRegistry extensionRegistry;
+    private final WebSocketOriginPolicy originPolicy;
 
     WebSocketServerRequestHandler(
             final HttpRequestMapper<Supplier<WebSocketHandler>> requestMapper,
             final WebSocketConfig config,
             final WebSocketExtensionRegistry extensionRegistry) {
+        this(requestMapper, config, extensionRegistry, null);
+    }
+
+    WebSocketServerRequestHandler(
+            final HttpRequestMapper<Supplier<WebSocketHandler>> requestMapper,
+            final WebSocketConfig config,
+            final WebSocketExtensionRegistry extensionRegistry,
+            final WebSocketOriginPolicy originPolicy) {
         this.requestMapper = Args.notNull(requestMapper, "Request mapper");
         this.config = config != null ? config : WebSocketConfig.DEFAULT;
         this.extensionRegistry = extensionRegistry != null ? extensionRegistry : new WebSocketExtensionRegistry();
+        this.originPolicy = originPolicy != null ? originPolicy : WebSocketOriginPolicy.SAME_ORIGIN;
     }
 
     @Override
@@ -88,6 +98,10 @@ class WebSocketServerRequestHandler implements HttpServerRequestHandler {
             rejection.addHeader(HttpHeaders.UPGRADE, "websocket");
             rejection.addHeader(WebSocketConstants.SEC_WEBSOCKET_VERSION, "13");
             trigger.submitResponse(rejection);
+            return;
+        }
+        if (!WebSocketOriginSupport.isAllowed(request, originPolicy)) {
+            trigger.submitResponse(new BasicClassicHttpResponse(HttpStatus.SC_FORBIDDEN));
             return;
         }
         final WebSocketHandler handler = supplier.get();

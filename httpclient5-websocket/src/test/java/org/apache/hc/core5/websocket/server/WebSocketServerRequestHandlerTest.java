@@ -27,6 +27,7 @@
 package org.apache.hc.core5.websocket.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -125,6 +126,37 @@ class WebSocketServerRequestHandlerTest {
         assertEquals(HttpStatus.SC_SWITCHING_PROTOCOLS, trigger.response.getCode());
         assertEquals("websocket", trigger.response.getFirstHeader(HttpHeaders.UPGRADE).getValue());
         assertTrue(opened.get());
+        connection.close();
+    }
+
+    @Test
+    void refusesRequestFromOtherOrigin() throws Exception {
+        final AtomicBoolean created = new AtomicBoolean(false);
+        final WebSocketServerRequestHandler handler = new WebSocketServerRequestHandler(
+                (request, context) -> () -> {
+                    created.set(true);
+                    return new WebSocketHandler() {
+                    };
+                },
+                WebSocketConfig.DEFAULT,
+                WebSocketExtensionRegistry.createDefault());
+
+        final BasicClassicHttpRequest request = new BasicClassicHttpRequest("GET", "/ws");
+        request.addHeader(HttpHeaders.HOST, "example.com");
+        request.addHeader(HttpHeaders.CONNECTION, "Upgrade");
+        request.addHeader(HttpHeaders.UPGRADE, "websocket");
+        request.addHeader(WebSocketConstants.SEC_WEBSOCKET_VERSION, "13");
+        request.addHeader(WebSocketConstants.SEC_WEBSOCKET_KEY, "dGhlIHNhbXBsZSBub25jZQ==");
+        request.addHeader("Origin", "https://evil.org");
+
+        final RecordingTrigger trigger = new RecordingTrigger();
+        final HttpContext context = HttpCoreContext.create();
+        final WebSocketServerConnection connection = createConnection();
+        context.setAttribute(WebSocketContextKeys.CONNECTION, connection);
+        handler.handle(request, trigger, context);
+
+        assertEquals(HttpStatus.SC_FORBIDDEN, trigger.response.getCode());
+        assertFalse(created.get());
         connection.close();
     }
 

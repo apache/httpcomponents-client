@@ -75,6 +75,7 @@ public final class WebSocketH2ServerBootstrap {
     private Http1StreamListener http1StreamListener;
     private WebSocketConfig webSocketConfig;
     private WebSocketExtensionRegistry extensionRegistry;
+    private WebSocketOriginPolicy originPolicy;
     private Executor executor;
 
     private WebSocketH2ServerBootstrap() {
@@ -166,6 +167,17 @@ public final class WebSocketH2ServerBootstrap {
         return this;
     }
 
+    /**
+     * Sets the policy for handshakes from web pages. By default, only pages from the host and port the
+     * request was sent to can open a connection, see {@link WebSocketOriginPolicy#SAME_ORIGIN}.
+     *
+     * @since 5.7.1
+     */
+    public WebSocketH2ServerBootstrap setOriginPolicy(final WebSocketOriginPolicy originPolicy) {
+        this.originPolicy = originPolicy;
+        return this;
+    }
+
     public WebSocketH2ServerBootstrap setExecutor(final Executor executor) {
         this.executor = executor;
         return this;
@@ -215,7 +227,8 @@ public final class WebSocketH2ServerBootstrap {
 
         for (final RequestRouter.Entry<Supplier<WebSocketHandler>> entry : routeEntries) {
             final Supplier<AsyncServerExchangeHandler> exchangeSupplier = () ->
-                    new WebSocketH2ServerExchangeHandler(entry.route.handler.get(), cfg, ext, executor);
+                    new WebSocketH2ServerExchangeHandler(
+                            entry.route.handler.get(), cfg, ext, executor, originPolicy);
             if (entry.uriAuthority != null) {
                 bootstrap.register(entry.uriAuthority.getHostName(), entry.route.pattern, exchangeSupplier);
             } else {
