@@ -125,14 +125,20 @@ class CacheRevalidatorBase implements Closeable {
     void scheduleRevalidation(final String cacheKey, final Runnable command) {
         lock.lock();
         try {
-            if (!pendingRequest.contains(cacheKey)) {
-                final int consecutiveFailedAttempts = failureCache.getCount(cacheKey);
-                final TimeValue executionTime = schedulingStrategy.schedule(consecutiveFailedAttempts);
+            // The command can run and complete before the call to the executor returns
+            if (pendingRequest.add(cacheKey)) {
+                boolean scheduled = false;
                 try {
+                    final int consecutiveFailedAttempts = failureCache.getCount(cacheKey);
+                    final TimeValue executionTime = schedulingStrategy.schedule(consecutiveFailedAttempts);
                     scheduledExecutor.schedule(command, executionTime);
-                    pendingRequest.add(cacheKey);
+                    scheduled = true;
                 } catch (final RejectedExecutionException ex) {
                     LOG.debug("Revalidation of cache entry with key {} could not be scheduled", cacheKey, ex);
+                } finally {
+                    if (!scheduled) {
+                        pendingRequest.remove(cacheKey);
+                    }
                 }
             }
         } finally {
