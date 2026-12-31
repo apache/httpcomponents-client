@@ -38,6 +38,7 @@ import org.apache.hc.client5.http.async.methods.SimpleHttpResponse;
 import org.apache.hc.client5.http.cache.HttpCacheEntry;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 import org.apache.hc.core5.util.TimeValue;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -130,6 +131,14 @@ class TestCachedHttpResponseGenerator {
     @Test
     void testResponseContainsEntityToServeGETRequestIfEntryContainsResource() throws Exception {
         final SimpleHttpResponse response = impl.generateResponse(request, entry);
+
+        Assertions.assertNotNull(response.getBody());
+    }
+
+    @Test
+    void testResponseContainsEntityToServeQUERYRequestIfEntryContainsResource() throws Exception {
+        final ClassicHttpRequest queryRequest = new BasicClassicHttpRequest("QUERY", "/stuff");
+        final SimpleHttpResponse response = impl.generateResponse(queryRequest, entry);
 
         Assertions.assertNotNull(response.getBody());
     }

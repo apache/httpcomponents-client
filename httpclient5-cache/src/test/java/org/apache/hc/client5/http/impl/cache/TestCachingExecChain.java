@@ -1682,14 +1682,16 @@ class TestCachingExecChain {
 
         final ClassicHttpResponse resp1 = HttpTestUtils.make200Response();
         resp1.setHeader("Cache-Control", "max-age=3600");
+        resp1.setEntity(new StringEntity("result a", ContentType.TEXT_PLAIN));
 
         Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(resp1);
 
         final ClassicHttpResponse result1 = execute(makeQueryRequest("select a"));
-        EntityUtils.consume(result1.getEntity());
+        Assertions.assertEquals("result a", EntityUtils.toString(result1.getEntity()));
         final ClassicHttpResponse result2 = execute(makeQueryRequest("select a"));
 
         Assertions.assertEquals(HttpStatus.SC_OK, result2.getCode());
+        Assertions.assertEquals("result a", EntityUtils.toString(result2.getEntity()));
         Mockito.verify(mockExecChain, Mockito.times(1)).proceed(Mockito.any(), Mockito.any());
         Assertions.assertEquals(CacheResponseStatus.CACHE_HIT, context.getCacheResponseStatus());
     }
