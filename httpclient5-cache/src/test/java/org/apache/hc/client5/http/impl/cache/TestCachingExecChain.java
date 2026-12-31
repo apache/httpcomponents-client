@@ -51,6 +51,7 @@ import org.apache.hc.client5.http.cache.HttpCacheStorage;
 import org.apache.hc.client5.http.classic.ExecChain;
 import org.apache.hc.client5.http.classic.ExecRuntime;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpHead;
 import org.apache.hc.client5.http.classic.methods.HttpOptions;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.cookie.BasicCookieStore;
@@ -1709,6 +1710,74 @@ class TestCachingExecChain {
         EntityUtils.consume(result2.getEntity());
 
         Mockito.verify(mockExecChain, Mockito.times(2)).proceed(Mockito.any(), Mockito.any());
+    }
+
+    private static ClassicHttpResponse makeResponse(final int code, final Instant date, final String content, final Header... headers) {
+        final ClassicHttpResponse response = new BasicClassicHttpResponse(code);
+        response.addHeader("Date", DateUtils.formatStandardDate(date));
+        response.addHeader("Cache-Control", "max-age=3600");
+        response.addHeader("ETag", "\"etag\"");
+        for (final Header header : headers) {
+            response.addHeader(header);
+        }
+        if (content != null) {
+            response.setEntity(new StringEntity(content));
+        }
+        return response;
+    }
+
+    private ClassicHttpResponse executeAfterHead(
+            final ClassicHttpRequest get, final ClassicHttpResponse headResponse, final ClassicHttpResponse getResponse) throws Exception {
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(headResponse, getResponse);
+        execute(new HttpHead("http://foo.example.com/stuff"));
+        final ClassicHttpResponse response = execute(get);
+        Mockito.verify(mockExecChain, Mockito.times(2)).proceed(Mockito.any(), Mockito.any());
+        return response;
+    }
+
+    @Test
+    void testGetAfterHeadWithNewerDateReturnsContent() throws Exception {
+        final Instant now = Instant.now();
+
+        final ClassicHttpResponse response = executeAfterHead(
+                new HttpGet("http://foo.example.com/stuff"),
+                makeResponse(HttpStatus.SC_OK, now, null),
+                makeResponse(HttpStatus.SC_OK, now.minusSeconds(5), "content"));
+
+        Assertions.assertEquals(HttpStatus.SC_OK, response.getCode());
+        Assertions.assertEquals("content", EntityUtils.toString(response.getEntity()));
+    }
+
+    @Test
+    void testGetIsNotNegotiatedFromVariantOfHead() throws Exception {
+        final Instant now = Instant.now();
+        final Header vary = new BasicHeader("Vary", "Accept");
+        final ClassicHttpRequest get = new HttpGet("http://foo.example.com/stuff");
+        get.addHeader("Accept", "text/plain");
+
+        final ClassicHttpResponse response = executeAfterHead(
+                get,
+                makeResponse(HttpStatus.SC_OK, now, null, vary),
+                makeResponse(HttpStatus.SC_OK, now, "content", vary));
+
+        final ArgumentCaptor<ClassicHttpRequest> captor = ArgumentCaptor.forClass(ClassicHttpRequest.class);
+        Mockito.verify(mockExecChain, Mockito.times(2)).proceed(captor.capture(), Mockito.any());
+        Assertions.assertFalse(captor.getValue().containsHeader("If-None-Match"));
+        Assertions.assertEquals("content", EntityUtils.toString(response.getEntity()));
+    }
+
+    @Test
+    void testConditionalGetAfterHeadReturnsNotModified() throws Exception {
+        final Instant now = Instant.now();
+        final ClassicHttpRequest get = new HttpGet("http://foo.example.com/stuff");
+        get.addHeader("If-None-Match", "\"etag\"");
+
+        final ClassicHttpResponse response = executeAfterHead(
+                get,
+                makeResponse(HttpStatus.SC_OK, now, null),
+                makeResponse(HttpStatus.SC_NOT_MODIFIED, now, null));
+
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, response.getCode());
     }
 
 }

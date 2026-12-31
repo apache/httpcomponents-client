@@ -58,6 +58,7 @@ import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.HttpVersion;
 import org.apache.hc.core5.http.Method;
@@ -567,6 +568,15 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
         return backendResponse;
     }
 
+    /**
+     * Returns the match only if the entry can be used for the method of the request. An entry
+     * stored for a HEAD request may have no content and cannot be used for a GET request.
+     */
+    private CacheHit usableHit(final CacheMatch result, final HttpRequest request) {
+        final CacheHit hit = result != null ? result.hit : null;
+        return hit != null && suitabilityChecker.requestMethodMatch(request, hit.entry) ? hit : null;
+    }
+
     ClassicHttpResponse cacheAndReturnResponse(
             final HttpHost target,
             final SimpleHttpRequest request,
@@ -580,7 +590,7 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
         // handle 304 Not Modified responses
         if (statusCode == HttpStatus.SC_NOT_MODIFIED) {
             final CacheMatch result = responseCache.match(target ,request);
-            final CacheHit hit = result != null ? result.hit : null;
+            final CacheHit hit = usableHit(result, request);
             if (hit != null) {
                 final CacheHit updated = responseCache.update(
                         hit,
@@ -622,7 +632,7 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
         CacheHit hit;
         if (cacheConfig.isFreshnessCheckEnabled() && statusCode != HttpStatus.SC_NOT_MODIFIED) {
             final CacheMatch result = responseCache.match(target ,request);
-            hit = result != null ? result.hit : null;
+            hit = usableHit(result, request);
             if (HttpCacheEntry.isNewer(hit != null ? hit.entry : null, backendResponse)) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("{} backend already contains fresher cache entry", exchangeId);
@@ -694,9 +704,12 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
         final Map<ETag, CacheHit> variantMap = new HashMap<>();
         for (final CacheHit variant : variants) {
             final ETag eTag = variant.entry.getETag();
-            if (eTag != null) {
+            if (eTag != null && suitabilityChecker.requestMethodMatch(request, variant.entry)) {
                 variantMap.put(eTag, variant);
             }
+        }
+        if (variantMap.isEmpty()) {
+            return callBackend(requestCacheControl, target, request, scope, chain);
         }
 
         final SimpleHttpRequest conditional = conditionalRequestBuilder.makeConditionalRequestVariants(
