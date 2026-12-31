@@ -120,6 +120,25 @@ class TestCacheRevalidatorBase {
     }
 
     @Test
+    void testRevalidateCacheEntryCompletedByExecutorAtOnce() {
+        when(mockSchedulingStrategy.schedule(ArgumentMatchers.anyInt())).thenReturn(TimeValue.ZERO_MILLISECONDS);
+        when(mockScheduledExecutor.schedule(ArgumentMatchers.any(), ArgumentMatchers.any())).thenAnswer(invocation -> {
+            invocation.<Runnable>getArgument(0).run();
+            return null;
+        });
+
+        final String cacheKey = "blah";
+        impl.scheduleRevalidation(cacheKey, () -> impl.jobFailed(cacheKey));
+        Assertions.assertEquals(0, impl.getScheduledIdentifiers().size());
+
+        impl.scheduleRevalidation(cacheKey, () -> impl.jobSuccessful(cacheKey));
+        Assertions.assertEquals(0, impl.getScheduledIdentifiers().size());
+
+        verify(mockSchedulingStrategy).schedule(0);
+        verify(mockSchedulingStrategy).schedule(1);
+    }
+
+    @Test
     void testShutdown() throws Exception {
         impl.close();
         impl.awaitTermination(Timeout.ofMinutes(2));
