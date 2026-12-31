@@ -729,6 +729,15 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
 
     }
 
+    /**
+     * Returns the match only if the entry can be used for the method of the request. An entry
+     * stored for a HEAD request may have no content and cannot be used for a GET request.
+     */
+    private CacheHit usableHit(final CacheMatch result, final HttpRequest request) {
+        final CacheHit hit = result != null ? result.hit : null;
+        return hit != null && suitabilityChecker.requestMethodMatch(request, hit.entry) ? hit : null;
+    }
+
     class BackendResponseHandler implements AsyncExecCallback {
 
         private final RequestCacheControl requestCacheControl;
@@ -884,7 +893,7 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
 
                     @Override
                     public void completed(final CacheMatch result) {
-                        final CacheHit hit = result != null ? result.hit : null;
+                        final CacheHit hit = usableHit(result, request);
                         if (hit != null) {
                             if (LOG.isDebugEnabled()) {
                                 LOG.debug("{} existing cache entry found, updating cache entry", exchangeId);
@@ -945,7 +954,7 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
 
                         @Override
                         public void completed(final CacheMatch result) {
-                            final CacheHit hit = result != null ? result.hit : null;
+                            final CacheHit hit = usableHit(result, request);
                             if (HttpCacheEntry.isNewer(hit != null ? hit.entry : null, backendResponse)) {
                                 if (LOG.isDebugEnabled()) {
                                     LOG.debug("{} backend already contains fresher cache entry", exchangeId);
@@ -1481,9 +1490,13 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
         final Map<ETag, CacheHit> variantMap = new HashMap<>();
         for (final CacheHit variant : variants) {
             final ETag eTag = variant.entry.getETag();
-            if (eTag != null) {
+            if (eTag != null && suitabilityChecker.requestMethodMatch(request, variant.entry)) {
                 variantMap.put(eTag, variant);
             }
+        }
+        if (variantMap.isEmpty()) {
+            callBackend(requestCacheControl, target, request, scope, chain, asyncExecCallback);
+            return;
         }
 
         final SimpleHttpRequest conditional = conditionalRequestBuilder.makeConditionalRequestVariants(

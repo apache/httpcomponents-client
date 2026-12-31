@@ -27,6 +27,8 @@
 package org.apache.hc.client5.http.impl.cache;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,6 +43,7 @@ import org.apache.hc.client5.http.impl.schedule.ImmediateSchedulingStrategy;
 import org.apache.hc.client5.http.utils.DateUtils;
 import org.apache.hc.core5.concurrent.CancellableDependency;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.EntityDetails;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
@@ -52,6 +55,7 @@ import org.apache.hc.core5.http.impl.BasicEntityDetails;
 import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.http.message.BasicHttpResponse;
+import org.apache.hc.core5.http.nio.AsyncDataConsumer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -156,6 +160,95 @@ class TestAsyncCachingExecChain {
 
         Mockito.verify(forkedRuntime).discardEndpoint();
         Mockito.verify(callback, Mockito.never()).failed(Mockito.any());
+    }
+
+    private static HttpResponse makeResponse(final int code, final Instant date, final Header... headers) {
+        final HttpResponse response = new BasicHttpResponse(code);
+        response.addHeader(HttpHeaders.DATE, DateUtils.formatStandardDate(date));
+        response.addHeader(HttpHeaders.CACHE_CONTROL, "max-age=3600");
+        response.addHeader(HttpHeaders.ETAG, "\"etag\"");
+        for (final Header header : headers) {
+            response.addHeader(header);
+        }
+        return response;
+    }
+
+    /**
+     * Executes a request, lets the backend answer it and returns the content passed to the caller.
+     */
+    private String executeWithBackendResponse(
+            final HttpRequest request, final HttpResponse backendResponse, final String content) throws Exception {
+        final HttpHost target = new HttpHost("foo.example.com", 80);
+        Mockito.reset(chain, callback);
+        final AsyncDataConsumer consumer = Mockito.mock(AsyncDataConsumer.class);
+        final StringBuilder received = new StringBuilder();
+        Mockito.lenient().doAnswer(invocation -> {
+            received.append(StandardCharsets.UTF_8.decode(invocation.getArgument(0)));
+            return null;
+        }).when(consumer).consume(Mockito.any());
+        Mockito.when(callback.handleResponse(Mockito.any(), Mockito.any())).thenReturn(consumer);
+        Mockito.doAnswer(invocation -> {
+            final AsyncExecCallback backendCallback = invocation.getArgument(3);
+            final EntityDetails entityDetails = content != null ?
+                    new BasicEntityDetails(content.length(), ContentType.TEXT_PLAIN) : null;
+            final AsyncDataConsumer dataConsumer = backendCallback.handleResponse(backendResponse, entityDetails);
+            if (dataConsumer != null && content != null) {
+                dataConsumer.consume(ByteBuffer.wrap(content.getBytes(StandardCharsets.UTF_8)));
+                dataConsumer.streamEnd(null);
+            }
+            backendCallback.completed();
+            return null;
+        }).when(chain).proceed(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
+
+        impl.execute(request, null, new AsyncExecChain.Scope(
+                "test", new HttpRoute(target), request, dependency, context, execRuntime, null, new AtomicInteger()), chain, callback);
+
+        Mockito.verify(callback).completed();
+        return received.toString();
+    }
+
+    private static HttpRequest makeRequest(final Method method) {
+        return new BasicHttpRequest(method, new HttpHost("foo.example.com", 80), "/");
+    }
+
+    @Test
+    void testGetAfterHeadWithNewerDateReturnsContent() throws Exception {
+        final Instant now = Instant.now();
+
+        executeWithBackendResponse(makeRequest(Method.HEAD), makeResponse(HttpStatus.SC_OK, now), null);
+
+        Assertions.assertEquals("content", executeWithBackendResponse(
+                makeRequest(Method.GET), makeResponse(HttpStatus.SC_OK, now.minusSeconds(5)), "content"));
+    }
+
+    @Test
+    void testGetIsNotNegotiatedFromVariantOfHead() throws Exception {
+        final Instant now = Instant.now();
+        final Header vary = new BasicHeader(HttpHeaders.VARY, "Accept");
+
+        executeWithBackendResponse(makeRequest(Method.HEAD), makeResponse(HttpStatus.SC_OK, now, vary), null);
+
+        final HttpRequest get = makeRequest(Method.GET);
+        get.addHeader(HttpHeaders.ACCEPT, "text/plain");
+        Assertions.assertEquals("content", executeWithBackendResponse(
+                get, makeResponse(HttpStatus.SC_OK, now, vary), "content"));
+        final ArgumentCaptor<HttpRequest> captor = ArgumentCaptor.forClass(HttpRequest.class);
+        Mockito.verify(chain).proceed(captor.capture(), Mockito.any(), Mockito.any(), Mockito.any());
+        Assertions.assertFalse(captor.getValue().containsHeader(HttpHeaders.IF_NONE_MATCH));
+    }
+
+    @Test
+    void testConditionalGetAfterHeadReturnsNotModified() throws Exception {
+        final Instant now = Instant.now();
+
+        executeWithBackendResponse(makeRequest(Method.HEAD), makeResponse(HttpStatus.SC_OK, now), null);
+
+        final HttpRequest get = makeRequest(Method.GET);
+        get.addHeader(HttpHeaders.IF_NONE_MATCH, "\"etag\"");
+        executeWithBackendResponse(get, makeResponse(HttpStatus.SC_NOT_MODIFIED, now), null);
+        final ArgumentCaptor<HttpResponse> captor = ArgumentCaptor.forClass(HttpResponse.class);
+        Mockito.verify(callback).handleResponse(captor.capture(), Mockito.any());
+        Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, captor.getValue().getCode());
     }
 
 }
