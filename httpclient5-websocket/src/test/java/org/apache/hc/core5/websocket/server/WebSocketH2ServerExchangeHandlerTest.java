@@ -62,6 +62,7 @@ import org.apache.hc.core5.http.nio.DataStreamChannel;
 import org.apache.hc.core5.http.nio.ResponseChannel;
 import org.apache.hc.core5.http.protocol.HttpContext;
 import org.apache.hc.core5.http.protocol.HttpCoreContext;
+import org.apache.hc.core5.net.URIAuthority;
 import org.apache.hc.core5.websocket.WebSocketConstants;
 import org.apache.hc.core5.websocket.WebSocketExtension;
 import org.apache.hc.core5.websocket.WebSocketExtensionData;
@@ -170,6 +171,25 @@ class WebSocketH2ServerExchangeHandlerTest {
 
         assertNotNull(channel.getResponse());
         assertEquals(HttpStatus.SC_BAD_REQUEST, channel.getResponse().getCode());
+    }
+
+    @Test
+    void refusesRequestFromOtherOrigin() throws Exception {
+        final WebSocketH2ServerExchangeHandler handler = new WebSocketH2ServerExchangeHandler(
+                new WebSocketHandler() {
+                }, null, WebSocketExtensionRegistry.createDefault());
+
+        final HttpRequest request = new BasicHttpRequest(Method.CONNECT, "/echo");
+        request.setScheme("https");
+        request.setAuthority(new URIAuthority("example.com"));
+        request.addHeader(WebSocketConstants.PSEUDO_PROTOCOL, "websocket");
+        request.addHeader("origin", "https://evil.org");
+
+        final CapturingResponseChannel channel = new CapturingResponseChannel();
+        handler.handleRequest(request, null, channel, HttpCoreContext.create());
+
+        assertNotNull(channel.getResponse());
+        assertEquals(HttpStatus.SC_FORBIDDEN, channel.getResponse().getCode());
     }
 
     @Test

@@ -82,6 +82,7 @@ public class WebSocketServerBootstrap {
     private WebSocketConfig webSocketConfig;
     private HttpConnectionFactory<? extends WebSocketServerConnection> connectionFactory;
     private WebSocketExtensionRegistry extensionRegistry;
+    private WebSocketOriginPolicy originPolicy;
 
     private WebSocketServerBootstrap() {
         this.routeEntries = new ArrayList<>();
@@ -176,6 +177,17 @@ public class WebSocketServerBootstrap {
         return this;
     }
 
+    /**
+     * Sets the policy for handshakes from web pages. By default, only pages from the host and port the
+     * request was sent to can open a connection, see {@link WebSocketOriginPolicy#SAME_ORIGIN}.
+     *
+     * @since 5.7.1
+     */
+    public WebSocketServerBootstrap setOriginPolicy(final WebSocketOriginPolicy originPolicy) {
+        this.originPolicy = originPolicy;
+        return this;
+    }
+
     public WebSocketServerBootstrap setConnectionFactory(
             final HttpConnectionFactory<? extends WebSocketServerConnection> connectionFactory) {
         this.connectionFactory = connectionFactory;
@@ -218,7 +230,8 @@ public class WebSocketServerBootstrap {
         final WebSocketServerRequestHandler requestHandler = new WebSocketServerRequestHandler(
                 router,
                 webSocketConfig != null ? webSocketConfig : WebSocketConfig.DEFAULT,
-                extensions);
+                extensions,
+                originPolicy);
 
         final HttpProcessor processor = httpProcessor != null ? httpProcessor : HttpProcessors.server();
         final WebSocketHttpService httpService = new WebSocketHttpService(
