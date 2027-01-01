@@ -26,6 +26,7 @@
  */
 package org.apache.hc.client5.http.impl.cookie;
 
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.Month;
 import java.time.ZoneId;
@@ -184,8 +185,13 @@ public class LaxExpiresHandler extends AbstractCookieAttributeHandler implements
             throw new MalformedCookieException("Invalid 'expires' attribute: " + value);
         }
 
-        final Instant expiryDate = ZonedDateTime.of(year, month.getValue(), day, hour, minute, second, 0,
-                ZoneId.of("UTC")).toInstant();
+        final Instant expiryDate;
+        try {
+            expiryDate = ZonedDateTime.of(year, month.getValue(), day, hour, minute, second, 0,
+                    ZoneId.of("UTC")).toInstant();
+        } catch (final DateTimeException ignore) {
+            throw new MalformedCookieException("Invalid 'expires' attribute: " + value);
+        }
         cookie.setExpiryDate(expiryDate);
     }
 

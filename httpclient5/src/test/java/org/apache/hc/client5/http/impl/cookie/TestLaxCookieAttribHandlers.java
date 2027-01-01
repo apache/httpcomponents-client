@@ -247,6 +247,16 @@ class TestLaxCookieAttribHandlers {
     }
 
     @Test
+    void testParseExpiryNonexistentDate() {
+        final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+        final CookieAttributeHandler h = LaxExpiresHandler.INSTANCE;
+        Assertions.assertThrows(MalformedCookieException.class, () ->
+                h.parse(cookie, "1:0:12 31 feb 2027"));
+        Assertions.assertThrows(MalformedCookieException.class, () ->
+                h.parse(cookie, "1:0:12 29 feb 2027"));
+    }
+
+    @Test
     void testParseExpiryFunnyDayOfMonth() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = LaxExpiresHandler.INSTANCE;
