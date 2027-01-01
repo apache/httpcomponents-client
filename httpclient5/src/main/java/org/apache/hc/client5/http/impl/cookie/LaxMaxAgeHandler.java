@@ -69,13 +69,13 @@ public class LaxMaxAgeHandler extends AbstractCookieAttributeHandler implements 
         }
         final Matcher matcher = MAX_AGE_PATTERN.matcher(value);
         if (matcher.matches()) {
-            final int age;
+            final long age;
             try {
-                age = Integer.parseInt(value);
+                age = Long.parseLong(value);
             } catch (final NumberFormatException e) {
                 return;
             }
-            final Instant expiryDate = age > 0 ? Instant.now().plusSeconds(age) :
+            final Instant expiryDate = age > 0 ? Instant.now().plusSeconds(Math.min(age, Integer.MAX_VALUE)) :
                     Instant.EPOCH;
             cookie.setExpiryDate(expiryDate);
         }

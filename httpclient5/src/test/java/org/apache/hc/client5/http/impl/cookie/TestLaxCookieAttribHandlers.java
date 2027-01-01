@@ -66,6 +66,21 @@ class TestLaxCookieAttribHandlers {
     }
 
     @Test
+    void testParseMaxAgeLargeValue() throws Exception {
+        final CookieAttributeHandler h = LaxMaxAgeHandler.INSTANCE;
+        for (final String value : new String[] {"2147483648", "3153600000", "9223372036854775807"}) {
+            final BasicClientCookie cookie = new BasicClientCookie("name", "value");
+            h.parse(cookie, value);
+            final Instant expiry = cookie.getExpiryInstant();
+            Assertions.assertNotNull(expiry, value);
+            Assertions.assertTrue(expiry.isAfter(Instant.now().plusSeconds(Integer.MAX_VALUE - 60L)), value);
+        }
+        final BasicClientCookie expired = new BasicClientCookie("name", "value");
+        h.parse(expired, "-3153600000");
+        Assertions.assertEquals(Instant.EPOCH, expired.getExpiryInstant());
+    }
+
+    @Test
     void testBasicMaxAgeParseEmpty() throws Exception {
         final BasicClientCookie cookie = new BasicClientCookie("name", "value");
         final CookieAttributeHandler h = LaxMaxAgeHandler.INSTANCE;
