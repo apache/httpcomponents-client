@@ -62,9 +62,9 @@ public class BasicMaxAgeHandler extends AbstractCookieAttributeHandler implement
         if (value == null) {
             throw new MalformedCookieException("Missing value for 'max-age' attribute");
         }
-        final int age;
+        final long age;
         try {
-            age = Integer.parseInt(value);
+            age = Long.parseLong(value);
         } catch (final NumberFormatException e) {
             throw new MalformedCookieException ("Invalid 'max-age' attribute: "
                     + value);
@@ -74,7 +74,7 @@ public class BasicMaxAgeHandler extends AbstractCookieAttributeHandler implement
             cookie.setExpiryDate(Instant.EPOCH);
             return;
         }
-        cookie.setExpiryDate(Instant.now().plusSeconds(age));
+        cookie.setExpiryDate(Instant.now().plusSeconds(Math.min(age, Integer.MAX_VALUE)));
     }
 
     @Override
