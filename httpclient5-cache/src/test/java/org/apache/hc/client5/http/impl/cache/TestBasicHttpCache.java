@@ -36,6 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -46,6 +47,7 @@ import java.util.stream.Collectors;
 import org.apache.hc.client5.http.HeadersMatcher;
 import org.apache.hc.client5.http.async.methods.SimpleHttpRequest;
 import org.apache.hc.client5.http.cache.HttpCacheEntry;
+import org.apache.hc.client5.http.cache.HttpCacheStorageEntry;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.utils.DateUtils;
 import org.apache.hc.core5.http.ContentType;
@@ -461,6 +463,32 @@ class TestBasicHttpCache {
         impl.evictInvalidatedEntries(host, request2, response2);
 
         verifyNoMoreInteractions(backing);
+    }
+
+    @Test
+    void testNegotiatedVariantDoesNotExposeSensitiveHeader() throws Exception {
+        final SimpleHttpRequest request1 = new SimpleHttpRequest("GET", "http://foo.example.com/bar");
+        request1.setHeader("X-API-Key", "public");
+
+        final HttpResponse response1 = new BasicHttpResponse(HttpStatus.SC_OK, "OK");
+        response1.setHeader("Date", DateUtils.formatStandardDate(tenSecondsAgo));
+        response1.setHeader("Cache-Control", "max-age=3600, public");
+        response1.setHeader("ETag", "\"etag1\"");
+        response1.setHeader("Vary", "X-API-Key");
+        final CacheHit hit = impl.store(host, request1, response1, HttpTestUtils.makeRandomBuffer(128), tenSecondsAgo, tenSecondsAgo);
+
+        final SimpleHttpRequest request2 = new SimpleHttpRequest("GET", "http://foo.example.com/bar");
+        request2.setHeader(new BasicHeader("X-API-Key", "super-secret", true));
+        final HttpResponse response2 = new BasicHttpResponse(HttpStatus.SC_NOT_MODIFIED);
+        response2.setHeader("Date", DateUtils.formatStandardDate(now));
+        response2.setHeader("ETag", "\"etag1\"");
+        impl.storeFromNegotiated(hit, host, request2, response2, now, now);
+
+        for (final Map.Entry<String, HttpCacheEntry> e : backing.map.entrySet()) {
+            final byte[] bytes = HttpByteArrayCacheEntrySerializer.INSTANCE.serialize(
+                    new HttpCacheStorageEntry(e.getKey(), e.getValue()));
+            assertFalse(new String(bytes, StandardCharsets.ISO_8859_1).contains("super-secret"));
+        }
     }
 
     @Test

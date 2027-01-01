@@ -193,7 +193,8 @@ class ResponseCachingPolicy {
         // `Vary: Cookie` and `Vary: Authorization`: both headers are added below the cache -
         // Cookie by the request processor, Authorization by the protocol exec - so the cache
         // can never see the value a variant would need to be selected on and must not store
-        // the response at all.
+        // the response at all. The value of a request header marked as sensitive is not kept in
+        // the cache, so a variant cannot be selected on it either.
         final Iterator<String> it = MessageSupport.iterateTokens(response, HttpHeaders.VARY);
         while (it.hasNext()) {
             final String token = it.next();
@@ -203,7 +204,7 @@ class ResponseCachingPolicy {
                 }
                 return false;
             }
-            if (HttpHeaders.COOKIE.equalsIgnoreCase(token) || HttpHeaders.AUTHORIZATION.equalsIgnoreCase(token)) {
+            if (CacheSupport.isSensitive(request, token)) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Vary: {} found", token);
                 }

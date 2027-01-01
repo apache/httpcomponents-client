@@ -44,6 +44,7 @@ import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.HttpVersion;
 import org.apache.hc.core5.http.Method;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.http.message.BasicHttpResponse;
 import org.junit.jupiter.api.Assertions;
@@ -450,6 +451,15 @@ class TestResponseCachingPolicy {
     void testVaryAuthorizationCombinedWithOtherHeaderIsNotCacheable() {
         response.setHeader("Vary", "Accept-Encoding, Authorization");
         Assertions.assertFalse(policy.isResponseCacheable(requestCacheControl, responseCacheControl, request, response));
+    }
+
+    @Test
+    void testVarySensitiveRequestHeaderIsNotCacheable() {
+        response.setHeader("Vary", "Accept-Encoding, x-api-key");
+        request.setHeader(new BasicHeader("X-API-Key", "super-secret", true));
+        Assertions.assertFalse(policy.isResponseCacheable(requestCacheControl, responseCacheControl, request, response));
+        request.setHeader(new BasicHeader("X-API-Key", "super-secret"));
+        Assertions.assertTrue(policy.isResponseCacheable(requestCacheControl, responseCacheControl, request, response));
     }
 
     @Test

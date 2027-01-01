@@ -306,6 +306,29 @@ class TestHttpCacheEntryFactory {
     }
 
     @Test
+    void testSensitiveRequestHeadersAreNotStored() {
+        request.setHeaders(
+                new BasicHeader(HttpHeaders.ACCEPT, "stuff"),
+                new BasicHeader("X-API-Key", "super-secret", true)
+        );
+        response.setHeaders(
+                new BasicHeader(HttpHeaders.DATE, DateUtils.formatStandardDate(twoSecondsAgo)),
+                new BasicHeader(HttpHeaders.ETAG, "\"some-etag\"")
+        );
+
+        final Resource resource = HttpTestUtils.makeRandomResource(128);
+        final HttpCacheEntry newEntry = impl.create(tenSecondsAgo, oneSecondAgo, host, request, response, resource);
+        Assertions.assertFalse(newEntry.requestHeaders().containsHeader("X-API-Key"));
+        Assertions.assertTrue(newEntry.requestHeaders().containsHeader(HttpHeaders.ACCEPT));
+
+        response.setCode(HttpStatus.SC_NOT_MODIFIED);
+        final HttpCacheEntry updatedEntry = impl.createUpdated(oneSecondAgo, now, host, request, response, newEntry);
+        Assertions.assertNotSame(newEntry, updatedEntry);
+        Assertions.assertFalse(updatedEntry.requestHeaders().containsHeader("X-API-Key"));
+        Assertions.assertTrue(updatedEntry.requestHeaders().containsHeader(HttpHeaders.ACCEPT));
+    }
+
+    @Test
     void testCreateEntryWithRequestContent() {
         final byte[] requestContent = "{\"criteria\":\"value\"}".getBytes(StandardCharsets.UTF_8);
         final Resource resource = HttpTestUtils.makeRandomResource(128);

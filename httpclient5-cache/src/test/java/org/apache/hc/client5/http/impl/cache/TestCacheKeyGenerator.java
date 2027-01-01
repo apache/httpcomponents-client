@@ -409,6 +409,27 @@ class TestCacheKeyGenerator {
     }
 
     @Test
+    void testVariantKeyDoesNotExposeSensitiveHeaders() {
+        final HttpRequest request1 = BasicRequestBuilder.get("/blah")
+                .addHeader("Accept-Encoding", "gzip")
+                .addHeader("Cookie", "secret1")
+                .addHeader(new BasicHeader("X-API-Key", "secret1", true))
+                .build();
+        final HttpRequest request2 = BasicRequestBuilder.get("/blah")
+                .addHeader("Accept-Encoding", "gzip")
+                .addHeader("Cookie", "secret1")
+                .addHeader(new BasicHeader("X-API-Key", "secret2", true))
+                .build();
+        final List<String> variantNames = Arrays.asList("Accept-Encoding", "Cookie", "X-API-Key");
+
+        final String key1 = extractor.generateVariantKey(request1, variantNames);
+        Assertions.assertFalse(key1.contains("secret"));
+        Assertions.assertTrue(key1.contains("accept-encoding=gzip"));
+        Assertions.assertEquals(key1, extractor.generateVariantKey(request1, variantNames));
+        Assertions.assertNotEquals(key1, extractor.generateVariantKey(request2, variantNames));
+    }
+
+    @Test
     void testQueryKeyIncorporatesRequestContent() {
         final HttpHost host = new HttpHost("foo.example.com");
         final SimpleHttpRequest query1 = SimpleRequestBuilder.query("http://foo.example.com/stuff")

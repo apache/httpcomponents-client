@@ -30,11 +30,13 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.Objects;
 
 import org.apache.hc.client5.http.utils.URIUtils;
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.MessageHeaders;
@@ -57,6 +59,28 @@ public final class CacheSupport {
     // Percent-encoded octets do not have to be text in UTF-8. ISO-8859-1 has a character for
     // every octet, so the octets stay the same when they are decoded and encoded again.
     private static final Charset OCTETS = StandardCharsets.ISO_8859_1;
+
+    /**
+     * Tests whether the values of the request headers with the given name must not be kept in
+     * the cache. This is the case for {@literal Authorization}, for {@literal Cookie} and for
+     * headers marked as sensitive, see {@link Header#isSensitive()}.
+     *
+     * @param request the {@link HttpRequest}
+     * @param headerName the header name
+     *
+     * @since 5.7.1
+     */
+    public static boolean isSensitive(final HttpRequest request, final String headerName) {
+        if (HttpHeaders.AUTHORIZATION.equalsIgnoreCase(headerName) || HttpHeaders.COOKIE.equalsIgnoreCase(headerName)) {
+            return true;
+        }
+        for (final Iterator<Header> it = request.headerIterator(headerName); it.hasNext(); ) {
+            if (it.next().isSensitive()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * Returns raw representation of the request URI of the given {@link HttpRequest}.

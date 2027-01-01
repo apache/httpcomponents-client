@@ -105,6 +105,20 @@ public class HttpCacheEntryFactory {
         return headerGroup;
     }
 
+    /**
+     * Strips hop-by-hop headers and the headers with credentials: AUTHORIZATION, COOKIE and
+     * those the caller has marked as sensitive.
+     */
+    private static HeaderGroup filterRequestHeaders(final HttpRequest request) {
+        final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
+        for (final Header header : requestHeaders.getHeaders()) {
+            if (CacheSupport.isSensitive(request, header.getName())) {
+                requestHeaders.removeHeaders(header.getName());
+            }
+        }
+        return requestHeaders;
+    }
+
     static void ensureDate(final HeaderGroup headers, final Instant instant) {
         if (!headers.containsHeader(HttpHeaders.DATE)) {
             headers.addHeader(new BasicHeader(HttpHeaders.DATE, DateUtils.formatStandardDate(instant)));
@@ -182,10 +196,7 @@ public class HttpCacheEntryFactory {
         Args.notNull(request, "Request");
         Args.notNull(response, "Origin response");
         final String uri = CacheSupport.requestUriNormalized(host, request);
-        final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
-        // Strip AUTHORIZATION and COOKIE from request headers
-        requestHeaders.removeHeaders(HttpHeaders.AUTHORIZATION);
-        requestHeaders.removeHeaders(HttpHeaders.COOKIE);
+        final HeaderGroup requestHeaders = filterRequestHeaders(request);
         final HeaderGroup responseHeaders = filterHopByHopHeaders(response);
         ensureDate(responseHeaders, responseInstant);
         return new HttpCacheEntry(
@@ -229,10 +240,7 @@ public class HttpCacheEntryFactory {
             return entry;
         }
         final String uri = CacheSupport.requestUriNormalized(host, request);
-        final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
-        // Strip AUTHORIZATION and COOKIE from request headers
-        requestHeaders.removeHeaders(HttpHeaders.AUTHORIZATION);
-        requestHeaders.removeHeaders(HttpHeaders.COOKIE);
+        final HeaderGroup requestHeaders = filterRequestHeaders(request);
         final HeaderGroup mergedHeaders = mergeHeaders(entry, response);
         return new HttpCacheEntry(
                 requestInstant,
