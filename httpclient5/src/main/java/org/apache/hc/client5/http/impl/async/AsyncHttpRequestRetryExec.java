@@ -97,6 +97,7 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
     private static class State {
 
         volatile boolean retrying;
+        volatile boolean responseCommitted;
         volatile int status;
         volatile TimeValue delay;
 
@@ -123,18 +124,17 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
                     if (LOG.isDebugEnabled()) {
                         LOG.debug("{} cannot retry non-repeatable request", exchangeId);
                     }
-                    return asyncExecCallback.handleResponse(response, entityDetails);
-                }
-                final Optional<TimeValue> retryPeriod = retryStrategy.retryRequest(request, response, scope.execCount.get(), clientContext);
-                if (retryPeriod.isPresent()) {
-                    state.retrying = true;
-                    state.status = response.getCode();
-                    state.delay = retryPeriod.get();
-                    return new DiscardingEntityConsumer<>();
                 } else {
-                    state.retrying = false;
-                    return asyncExecCallback.handleResponse(response, entityDetails);
+                    final Optional<TimeValue> retryPeriod = retryStrategy.retryRequest(request, response, scope.execCount.get(), clientContext);
+                    if (retryPeriod.isPresent()) {
+                        state.retrying = true;
+                        state.status = response.getCode();
+                        state.delay = retryPeriod.get();
+                        return new DiscardingEntityConsumer<>();
+                    }
                 }
+                state.responseCommitted = true;
+                return asyncExecCallback.handleResponse(response, entityDetails);
             }
 
             @Override
@@ -170,7 +170,7 @@ public final class AsyncHttpRequestRetryExec implements AsyncExecChainHandler {
 
             @Override
             public void failed(final Exception cause) {
-                if (cause instanceof IOException) {
+                if (cause instanceof IOException && !state.responseCommitted) {
                     final HttpHost target = scope.route.getTargetHost();
                     final HttpClientContext clientContext = scope.clientContext;
                     if (entityProducer != null && !entityProducer.isRepeatable()) {
