@@ -172,7 +172,16 @@ class CachingExec extends CachingExecBase implements ExecChainHandler {
             cacheStatus.forward(CacheSupport.isMethodCacheSupported(request.getMethod())
                     ? CacheStatus.ForwardReason.BYPASS
                     : CacheStatus.ForwardReason.METHOD);
-            return chain.proceed(request, scope);
+            // The content is not needed to find the entries invalidated by the exchange
+            final SimpleHttpRequest requestHead = SimpleRequestBuilder.copy(request).build();
+            final ClassicHttpResponse backendResponse = chain.proceed(request, scope);
+            try {
+                responseCache.evictInvalidatedEntries(target, requestHead, backendResponse);
+                return backendResponse;
+            } catch (final RuntimeException ex) {
+                backendResponse.close();
+                throw ex;
+            }
         }
 
         final RequestCacheControl requestCacheControl;

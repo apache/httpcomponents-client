@@ -1782,4 +1782,22 @@ class TestCachingExecChain {
         Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, response.getCode());
     }
 
+    @Test
+    void testUnsafeRequestWithContentInvalidatesCacheEntry() throws Exception {
+        final Instant now = Instant.now();
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(
+                makeResponse(HttpStatus.SC_OK, now, "old content"),
+                makeResponse(HttpStatus.SC_NO_CONTENT, now, null),
+                makeResponse(HttpStatus.SC_OK, now, "new content"));
+
+        execute(new HttpGet("http://foo.example.com/stuff"));
+
+        final ClassicHttpRequest put = new BasicClassicHttpRequest("PUT", new HttpHost("foo.example.com"), "/stuff");
+        put.setEntity(new StringEntity("new content"));
+        execute(put);
+
+        final ClassicHttpResponse response = execute(new HttpGet("http://foo.example.com/stuff"));
+        Assertions.assertEquals("new content", EntityUtils.toString(response.getEntity()));
+    }
+
 }
