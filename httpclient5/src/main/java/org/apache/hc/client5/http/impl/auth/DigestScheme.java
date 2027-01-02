@@ -490,7 +490,7 @@ public class DigestScheme implements AuthScheme, Serializable {
 
 
         // Extract username and username*
-        String username = credentials.getUserName();
+        final String username = credentials.getUserName();
         String encodedUsername = null;
         // Check if 'username' has invalid characters and use 'username*'
         if (username != null && containsInvalidABNFChars(username)) {
@@ -502,7 +502,6 @@ public class DigestScheme implements AuthScheme, Serializable {
             final String usernameRealm = username + ":" + realm;
             final byte[] hashedBytes = digester.digest(usernameRealm.getBytes(StandardCharsets.UTF_8));
             usernameForDigest = formatHex(hashedBytes); // Use hashed username for digest
-            username = usernameForDigest;
         } else if (encodedUsername != null) {
             usernameForDigest = encodedUsername; // Use encoded username for digest
         } else {
