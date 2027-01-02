@@ -68,7 +68,7 @@ public final class DeflatingAsyncEntityProducer implements AsyncEntityProducer {
     /**
      * holds compressed bytes not yet sent downstream
      */
-    private final ByteBuffer pending = ByteBuffer.allocate(OUT_BUF);
+    private ByteBuffer pending = ByteBuffer.allocate(OUT_BUF);
     private final byte[] in = new byte[IN_BUF];
 
     private final AtomicBoolean delegateEnded = new AtomicBoolean(false);
@@ -165,10 +165,9 @@ public final class DeflatingAsyncEntityProducer implements AsyncEntityProducer {
     private void deflateToPending() {
         /* switch pending to write-mode */
         pending.compact();
-        final byte[] out = pending.array();
         int total;
         do {
-            total = deflater.deflate(out, pending.position(), pending.remaining(),
+            total = deflater.deflate(pending.array(), pending.position(), pending.remaining(),
                     Deflater.NO_FLUSH);
             pending.position(pending.position() + total);
             if (!pending.hasRemaining() && total > 0) {
@@ -176,8 +175,7 @@ public final class DeflatingAsyncEntityProducer implements AsyncEntityProducer {
                 final ByteBuffer bigger = ByteBuffer.allocate(pending.capacity() * 2);
                 pending.flip();
                 bigger.put(pending);
-                pending.clear();
-                pending.put(bigger);
+                pending = bigger;
             }
         } while (total > 0);
         pending.flip(); // back to read-mode

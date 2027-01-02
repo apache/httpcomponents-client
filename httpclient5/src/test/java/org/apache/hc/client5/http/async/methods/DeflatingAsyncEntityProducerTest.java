@@ -26,18 +26,23 @@
  */
 package org.apache.hc.client5.http.async.methods;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Random;
+import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.nio.AsyncEntityProducer;
 import org.apache.hc.core5.http.nio.DataStreamChannel;
+import org.apache.hc.core5.http.nio.entity.BasicAsyncEntityProducer;
 import org.apache.hc.core5.http.nio.entity.StringAsyncEntityProducer;
 import org.junit.jupiter.api.Test;
 
@@ -49,6 +54,7 @@ class DeflatingAsyncEntityProducerTest {
     private static final class ThrottledChannel implements DataStreamChannel {
         private final ByteArrayOutputStream sink = new ByteArrayOutputStream();
         private final int maxChunk;
+        private boolean ended;
 
         ThrottledChannel(final int max) {
             this.maxChunk = max;
@@ -69,6 +75,7 @@ class DeflatingAsyncEntityProducerTest {
 
         @Override
         public void endStream() {
+            ended = true;
         }
 
         @Override
@@ -89,6 +96,37 @@ class DeflatingAsyncEntityProducerTest {
         return sb.toString();
     }
 
+    private static byte[] inflate(final byte[] compressed) throws DataFormatException {
+        // Inflate (raw DEFLATE)
+        final Inflater inflater = new Inflater(true);
+        inflater.setInput(compressed);
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        final byte[] buf = new byte[8192];
+        while (!inflater.finished()) {
+            final int n = inflater.inflate(buf);
+            if (n == 0 && inflater.needsInput()) break;
+            out.write(buf, 0, n);
+        }
+        inflater.end();
+        return out.toByteArray();
+    }
+
+    @Test
+    void roundTripIncompressibleData() throws Exception {
+        final byte[] data = new byte[100_000];
+        new Random(1).nextBytes(data);
+
+        final DeflatingAsyncEntityProducer def = new DeflatingAsyncEntityProducer(
+                new BasicAsyncEntityProducer(data, ContentType.DEFAULT_BINARY));
+        final ThrottledChannel ch = new ThrottledChannel(Integer.MAX_VALUE);
+        for (int i = 0; i < 1000 && !ch.ended; i++) {
+            def.produce(ch);
+        }
+
+        assertTrue(ch.ended);
+        assertArrayEquals(data, inflate(ch.data()));
+    }
+
     @Test
     void roundTrip() throws Exception {
         final String text = longText();
@@ -107,19 +145,7 @@ class DeflatingAsyncEntityProducerTest {
         final byte[] compressed = ch.data();
         assertTrue(compressed.length > 0);
 
-        // Inflate (raw DEFLATE)
-        final Inflater inflater = new Inflater(true);
-        inflater.setInput(compressed);
-        final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        final byte[] buf = new byte[8192];
-        while (!inflater.finished()) {
-            final int n = inflater.inflate(buf);
-            if (n == 0 && inflater.needsInput()) break;
-            out.write(buf, 0, n);
-        }
-        inflater.end();
-
-        assertEquals(text, out.toString("UTF-8"));
+        assertEquals(text, new String(inflate(compressed), StandardCharsets.UTF_8));
         assertEquals("deflate", def.getContentEncoding());
         assertTrue(def.isChunked());
         assertEquals(-1, def.getContentLength());
