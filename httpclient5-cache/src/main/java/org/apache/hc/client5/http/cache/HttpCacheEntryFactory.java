@@ -110,13 +110,15 @@ public class HttpCacheEntryFactory {
      * those the caller has marked as sensitive.
      */
     private static HeaderGroup filterRequestHeaders(final HttpRequest request) {
-        final HeaderGroup requestHeaders = filterHopByHopHeaders(request);
-        for (final Header header : requestHeaders.getHeaders()) {
-            if (CacheSupport.isSensitive(request, header.getName())) {
-                requestHeaders.removeHeaders(header.getName());
+        final Set<String> hopByHop = MessageSupport.hopByHopConnectionSpecific(request);
+        final HeaderGroup headerGroup = new HeaderGroup();
+        for (final Iterator<Header> it = request.headerIterator(); it.hasNext(); ) {
+            final Header header = it.next();
+            if (!hopByHop.contains(header.getName()) && !CacheSupport.isSensitive(header)) {
+                headerGroup.addHeader(header);
             }
         }
-        return requestHeaders;
+        return headerGroup;
     }
 
     static void ensureDate(final HeaderGroup headers, final Instant instant) {

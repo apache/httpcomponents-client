@@ -39,6 +39,7 @@ import org.apache.hc.client5.http.async.AsyncExecChain;
 import org.apache.hc.client5.http.async.AsyncExecRuntime;
 import org.apache.hc.client5.http.cache.CacheResponseStatus;
 import org.apache.hc.client5.http.cache.HttpCacheContext;
+import org.apache.hc.client5.http.cache.HttpCacheEntry;
 import org.apache.hc.client5.http.impl.schedule.ImmediateSchedulingStrategy;
 import org.apache.hc.client5.http.utils.DateUtils;
 import org.apache.hc.core5.concurrent.CancellableDependency;
@@ -187,7 +188,7 @@ class TestAsyncCachingExecChain {
             return null;
         }).when(consumer).consume(Mockito.any());
         Mockito.when(callback.handleResponse(Mockito.any(), Mockito.any())).thenReturn(consumer);
-        Mockito.doAnswer(invocation -> {
+        Mockito.lenient().doAnswer(invocation -> {
             final AsyncExecCallback backendCallback = invocation.getArgument(3);
             final EntityDetails entityDetails = content != null ?
                     new BasicEntityDetails(content.length(), ContentType.TEXT_PLAIN) : null;
@@ -249,6 +250,49 @@ class TestAsyncCachingExecChain {
         final ArgumentCaptor<HttpResponse> captor = ArgumentCaptor.forClass(HttpResponse.class);
         Mockito.verify(callback).handleResponse(captor.capture(), Mockito.any());
         Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, captor.getValue().getCode());
+    }
+
+    private static HttpRequest makeRequestWithSensitiveHeader(final String value) {
+        final HttpRequest request = makeRequest(Method.GET);
+        request.addHeader(new BasicHeader("X-API-Key", value, true));
+        return request;
+    }
+
+    @Test
+    void testSensitiveRequestHeaderIsNotStoredInCache() throws Exception {
+        final SimpleHttpAsyncCacheStorage storage = new SimpleHttpAsyncCacheStorage();
+        impl = new AsyncCachingExec(
+                new BasicHttpAsyncCache(HeapResourceFactory.INSTANCE, storage), null, CacheConfig.DEFAULT);
+        final Instant now = Instant.now();
+
+        executeWithBackendResponse(
+                makeRequestWithSensitiveHeader("super-secret"), makeResponse(HttpStatus.SC_OK, now), "content");
+        Mockito.verify(chain).proceed(
+                Mockito.argThat(r -> "super-secret".equals(r.getFirstHeader("X-API-Key").getValue())),
+                Mockito.any(), Mockito.any(), Mockito.any());
+        Assertions.assertEquals(1, storage.map.size());
+        for (final HttpCacheEntry stored : storage.map.values()) {
+            Assertions.assertFalse(stored.requestHeaders().containsHeader("X-API-Key"));
+        }
+
+        Assertions.assertEquals("content", executeWithBackendResponse(
+                makeRequestWithSensitiveHeader("super-secret"), makeResponse(HttpStatus.SC_OK, now), "other content"));
+        Mockito.verify(chain, Mockito.never()).proceed(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    void testResponseThatVariesOnSensitiveRequestHeaderIsNotCached() throws Exception {
+        final SimpleHttpAsyncCacheStorage storage = new SimpleHttpAsyncCacheStorage();
+        impl = new AsyncCachingExec(
+                new BasicHttpAsyncCache(HeapResourceFactory.INSTANCE, storage), null, CacheConfig.DEFAULT);
+        final Instant now = Instant.now();
+        final Header vary = new BasicHeader(HttpHeaders.VARY, "X-API-Key");
+
+        executeWithBackendResponse(
+                makeRequestWithSensitiveHeader("super-secret"), makeResponse(HttpStatus.SC_OK, now, vary), "content");
+        Assertions.assertEquals("other content", executeWithBackendResponse(
+                makeRequestWithSensitiveHeader("super-secret"), makeResponse(HttpStatus.SC_OK, now, vary), "other content"));
+        Assertions.assertTrue(storage.map.isEmpty());
     }
 
 }

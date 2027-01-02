@@ -60,18 +60,30 @@ public final class CacheSupport {
     // every octet, so the octets stay the same when they are decoded and encoded again.
     private static final Charset OCTETS = StandardCharsets.ISO_8859_1;
 
+    private static boolean isCredentials(final String headerName) {
+        return HttpHeaders.AUTHORIZATION.equalsIgnoreCase(headerName) || HttpHeaders.COOKIE.equalsIgnoreCase(headerName);
+    }
+
     /**
-     * Tests whether the values of the request headers with the given name must not be kept in
-     * the cache. This is the case for {@literal Authorization}, for {@literal Cookie} and for
-     * headers marked as sensitive, see {@link Header#isSensitive()}.
+     * Tests whether the value of the given request header must not be kept in the cache. This is
+     * the case for {@literal Authorization}, for {@literal Cookie} and for headers marked as
+     * sensitive, see {@link Header#isSensitive()}.
+     *
+     * @param header the request header
+     */
+    public static boolean isSensitive(final Header header) {
+        return header.isSensitive() || isCredentials(header.getName());
+    }
+
+    /**
+     * Tests whether the request headers with the given name have a value that must not be kept
+     * in the cache, see {@link #isSensitive(Header)}.
      *
      * @param request the {@link HttpRequest}
      * @param headerName the header name
-     *
-     * @since 5.7.1
      */
-    public static boolean isSensitive(final HttpRequest request, final String headerName) {
-        if (HttpHeaders.AUTHORIZATION.equalsIgnoreCase(headerName) || HttpHeaders.COOKIE.equalsIgnoreCase(headerName)) {
+    static boolean isSensitive(final HttpRequest request, final String headerName) {
+        if (isCredentials(headerName)) {
             return true;
         }
         for (final Iterator<Header> it = request.headerIterator(headerName); it.hasNext(); ) {
