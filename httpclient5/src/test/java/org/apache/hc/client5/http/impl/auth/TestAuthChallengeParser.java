@@ -362,4 +362,37 @@ class TestAuthChallengeParser {
         assertNameValuePair(params.get(3), "name", "value");
     }
 
+    @Test
+    void testParseAuthInfoWithSemicolonDoesNotLoop() {
+        final CharArrayBuffer buffer = new CharArrayBuffer(64);
+        buffer.append("nextnonce=\"abc\"; qop=auth, rspauth=\"def\"");
+        final ParserCursor cursor = new ParserCursor(0, buffer.length());
+        final AuthChallenge challenge = Assertions.assertTimeoutPreemptively(
+                java.time.Duration.ofSeconds(2),
+                () -> parser.parse(ChallengeType.TARGET, StandardAuthScheme.DIGEST, buffer, cursor));
+        Assertions.assertTrue(cursor.atEnd());
+        Assertions.assertEquals(StandardAuthScheme.DIGEST, challenge.getSchemeName());
+        final List<NameValuePair> params = challenge.getParams();
+        Assertions.assertNotNull(params);
+        Assertions.assertEquals(3, params.size());
+        assertNameValuePair(params.get(0), "nextnonce", "abc");
+        assertNameValuePair(params.get(1), "qop", "auth");
+        assertNameValuePair(params.get(2), "rspauth", "def");
+    }
+
+    @Test
+    void testParseAuthInfoWithSemicolonInQuotedValue() {
+        final CharArrayBuffer buffer = new CharArrayBuffer(64);
+        buffer.append("nextnonce=\"a;b\", qop=\"auth;int\", rspauth=\"def\"");
+        final ParserCursor cursor = new ParserCursor(0, buffer.length());
+        final AuthChallenge challenge = parser.parse(ChallengeType.TARGET, StandardAuthScheme.DIGEST, buffer, cursor);
+        Assertions.assertTrue(cursor.atEnd());
+        final List<NameValuePair> params = challenge.getParams();
+        Assertions.assertNotNull(params);
+        Assertions.assertEquals(3, params.size());
+        assertNameValuePair(params.get(0), "nextnonce", "a;b");
+        assertNameValuePair(params.get(1), "qop", "auth;int");
+        assertNameValuePair(params.get(2), "rspauth", "def");
+    }
+
 }
