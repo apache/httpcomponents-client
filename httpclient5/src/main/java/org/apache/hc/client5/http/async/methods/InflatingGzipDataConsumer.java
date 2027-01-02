@@ -27,7 +27,6 @@
 
 package org.apache.hc.client5.http.async.methods;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -55,15 +54,36 @@ public final class InflatingGzipDataConsumer implements AsyncDataConsumer {
 
     private static final int OUT = 8 * 1024;
 
+    /* RFC 1952 section 2.3.1: FLG bits */
+    private static final int FHCRC = 0x02;
+    private static final int FEXTRA = 0x04;
+    private static final int FNAME = 0x08;
+    private static final int FCOMMENT = 0x10;
+
+    /* RFC 1952 section 2.3: member framing */
+    private static final int HEADER = 0;
+    private static final int EXTRA_LEN = 1;
+    private static final int EXTRA = 2;
+    private static final int NAME = 3;
+    private static final int COMMENT = 4;
+    private static final int HEADER_CRC = 5;
+    private static final int BODY = 6;
+    private static final int TRAILER = 7;
+
     private final AsyncDataConsumer downstream;
     private final Inflater inflater = new Inflater(true); // raw DEFLATE
     private final CRC32 crc = new CRC32();
 
     private final byte[] out = new byte[OUT];
-    private final ByteArrayOutputStream headerBuf = new ByteArrayOutputStream(18);
+    /** Holds the 10 byte fixed header, the 2 byte XLEN field and the 8 byte trailer. */
+    private final byte[] fixed = new byte[10];
 
-    private boolean headerDone = false;
     private final AtomicBoolean closed = new AtomicBoolean(false);
+
+    private int state = HEADER;
+    private int flg;
+    private int collected;
+    private int skipping;
 
     public InflatingGzipDataConsumer(final AsyncDataConsumer downstream) {
         this.downstream = Args.notNull(downstream, "Downstream data consumer");
@@ -76,60 +96,95 @@ public final class InflatingGzipDataConsumer implements AsyncDataConsumer {
 
     @Override
     public void consume(final ByteBuffer src) throws IOException {
-        if (closed.get()) return;
-
-        /* ----------- parse GZIP header first ------------------------ */
-        if (!headerDone) {
-            while (src.hasRemaining() && headerBuf.size() < 10) {
-                headerBuf.write(src.get());
-            }
-            if (headerBuf.size() < 10) {
-                return;  // need more
-            }
-
-            final byte[] hdr = headerBuf.toByteArray();
-            if (hdr[0] != 0x1f || hdr[1] != (byte) 0x8b || hdr[2] != 8) {
-                throw new IOException("Malformed GZIP header");
-            }
-            int flg = hdr[3] & 0xff;
-
-            int need = 10;
-            if ((flg & 0x04) != 0) {
-                need += 2;         // extra len (will read later)
-            }
-            if ((flg & 0x08) != 0) {
-                need = Integer.MAX_VALUE; // fname – scan to 0
-            }
-            if ((flg & 0x10) != 0) {
-                need = Integer.MAX_VALUE; // fcomment – scan to 0
-            }
-            if ((flg & 0x02) != 0) {
-                need += 2;         // header CRC
-            }
-
-            while (src.hasRemaining() && headerBuf.size() < need) {
-                headerBuf.write(src.get());
-                if (need == Integer.MAX_VALUE && headerBuf.toByteArray()[headerBuf.size() - 1] == 0) {
-                    // zero-terminated section finished; keep reading until flags handled
-                    if (flg == 0x08 || flg == 0x10) {
-                        flg ^= flg & 0x18; // clear fname/fcomment flag
-                    }
-                    if ((flg & 0x18) == 0) {
-                        need = headerBuf.size();      // done
-                    }
-                }
-            }
-            if (headerBuf.size() < need) {
-                return; // still need more
-            }
-            headerDone = true;
+        if (closed.get()) {
+            return;
         }
+        while (src.hasRemaining()) {
+            switch (state) {
+                case HEADER:
+                    if (!collect(src, 10)) {
+                        return;
+                    }
+                    if (fixed[0] != 0x1f || fixed[1] != (byte) 0x8b || fixed[2] != 8) {
+                        throw new IOException("Malformed GZIP header");
+                    }
+                    flg = fixed[3] & 0xff;
+                    nextHeaderField();
+                    break;
+                case EXTRA_LEN:
+                    if (!collect(src, 2)) {
+                        return;
+                    }
+                    skipping = (fixed[0] & 0xff) | ((fixed[1] & 0xff) << 8);
+                    state = EXTRA;
+                    break;
+                case EXTRA:
+                    if (!skip(src)) {
+                        return;
+                    }
+                    nextHeaderField();
+                    break;
+                case NAME:
+                case COMMENT:
+                    if (!skipZeroTerminated(src)) {
+                        return;
+                    }
+                    nextHeaderField();
+                    break;
+                case HEADER_CRC:
+                    if (!skip(src)) {
+                        return;
+                    }
+                    nextHeaderField();
+                    break;
+                case BODY:
+                    inflate(src);
+                    break;
+                case TRAILER:
+                    if (!collect(src, 8)) {
+                        return;
+                    }
+                    verifyTrailer();
+                    // A GZIP stream may hold more than one member
+                    inflater.reset();
+                    crc.reset();
+                    collected = 0;
+                    state = HEADER;
+                    break;
+                default:
+                    throw new IllegalStateException("Unexpected GZIP decoder state: " + state);
+            }
+        }
+    }
 
-        /* ----------- body ------------------------------------------ */
+    /**
+     * Selects the next optional header field in the order mandated by RFC 1952 section 2.3,
+     * or the deflated body once all the fields the FLG byte announced have been consumed.
+     */
+    private void nextHeaderField() {
+        if ((flg & FEXTRA) != 0) {
+            flg &= ~FEXTRA;
+            collected = 0;
+            state = EXTRA_LEN;
+        } else if ((flg & FNAME) != 0) {
+            flg &= ~FNAME;
+            state = NAME;
+        } else if ((flg & FCOMMENT) != 0) {
+            flg &= ~FCOMMENT;
+            state = COMMENT;
+        } else if ((flg & FHCRC) != 0) {
+            flg &= ~FHCRC;
+            skipping = 2;
+            state = HEADER_CRC;
+        } else {
+            state = BODY;
+        }
+    }
+
+    private void inflate(final ByteBuffer src) throws IOException {
         final byte[] in = new byte[src.remaining()];
         src.get(in);
         inflater.setInput(in);
-
         try {
             int n;
             while ((n = inflater.inflate(out)) > 0) {
@@ -139,13 +194,73 @@ public final class InflatingGzipDataConsumer implements AsyncDataConsumer {
         } catch (final DataFormatException ex) {
             throw new IOException("Corrupt GZIP stream", ex);
         }
+        if (inflater.finished()) {
+            // Hand back whatever follows the final DEFLATE block: it is the member trailer
+            src.position(src.position() - inflater.getRemaining());
+            collected = 0;
+            state = TRAILER;
+        }
+    }
+
+    private void verifyTrailer() throws IOException {
+        if (readUInt32(fixed, 0) != crc.getValue()) {
+            throw new IOException("Corrupt GZIP stream: CRC32 mismatch");
+        }
+        if (readUInt32(fixed, 4) != (inflater.getBytesWritten() & 0xffffffffL)) {
+            throw new IOException("Corrupt GZIP stream: inflated size mismatch");
+        }
+    }
+
+    /**
+     * Collects {@code n} bytes into {@link #fixed}. Returns {@code false} when more input
+     * is needed to complete the field.
+     */
+    private boolean collect(final ByteBuffer src, final int n) {
+        while (collected < n && src.hasRemaining()) {
+            fixed[collected++] = src.get();
+        }
+        return collected == n;
+    }
+
+    /**
+     * Discards up to {@link #skipping} bytes. Returns {@code false} when more input is needed.
+     */
+    private boolean skip(final ByteBuffer src) {
+        final int n = Math.min(skipping, src.remaining());
+        src.position(src.position() + n);
+        skipping -= n;
+        return skipping == 0;
+    }
+
+    /**
+     * Discards a zero terminated header field without retaining it. Returns {@code false}
+     * when the terminator has not been seen yet.
+     */
+    private static boolean skipZeroTerminated(final ByteBuffer src) {
+        while (src.hasRemaining()) {
+            if (src.get() == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static long readUInt32(final byte[] b, final int off) {
+        return (b[off] & 0xffL)
+                | ((b[off + 1] & 0xffL) << 8)
+                | ((b[off + 2] & 0xffL) << 16)
+                | ((b[off + 3] & 0xffL) << 24);
     }
 
     @Override
     public void streamEnd(final List<? extends Header> trailers)
             throws HttpException, IOException {
         if (closed.compareAndSet(false, true)) {
+            final boolean incomplete = state != HEADER || collected != 0;
             inflater.end();
+            if (incomplete) {
+                throw new IOException("Truncated GZIP stream");
+            }
             downstream.streamEnd(trailers);
         }
     }
