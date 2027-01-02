@@ -150,6 +150,49 @@ class TestCachingExecChain {
                 Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
     }
 
+    private static ClassicHttpRequest makeRequestWithSensitiveHeader(final String value) {
+        final ClassicHttpRequest request = HttpTestUtils.makeDefaultRequest();
+        request.setHeader(new BasicHeader("X-API-Key", value, true));
+        return request;
+    }
+
+    @Test
+    void testSensitiveRequestHeaderIsNotStoredInCache() throws Exception {
+        final SimpleHttpCacheStorage storage = new SimpleHttpCacheStorage();
+        impl = new CachingExec(new BasicHttpCache(HeapResourceFactory.INSTANCE, storage), null, CacheConfig.DEFAULT);
+        final ClassicHttpResponse response = HttpTestUtils.make200Response();
+        response.setHeader("Cache-Control", "max-age=3600");
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenReturn(response);
+
+        execute(makeRequestWithSensitiveHeader("super-secret"));
+        execute(makeRequestWithSensitiveHeader("super-secret"));
+
+        Mockito.verify(mockExecChain).proceed(
+                Mockito.argThat(r -> "super-secret".equals(r.getFirstHeader("X-API-Key").getValue())), Mockito.any());
+        Assertions.assertEquals(1, storage.map.size());
+        for (final HttpCacheEntry stored : storage.map.values()) {
+            Assertions.assertFalse(stored.requestHeaders().containsHeader("X-API-Key"));
+        }
+    }
+
+    @Test
+    void testResponseThatVariesOnSensitiveRequestHeaderIsNotCached() throws Exception {
+        final SimpleHttpCacheStorage storage = new SimpleHttpCacheStorage();
+        impl = new CachingExec(new BasicHttpCache(HeapResourceFactory.INSTANCE, storage), null, CacheConfig.DEFAULT);
+        Mockito.when(mockExecChain.proceed(Mockito.any(), Mockito.any())).thenAnswer(i -> {
+            final ClassicHttpResponse response = HttpTestUtils.make200Response();
+            response.setHeader("Cache-Control", "max-age=3600");
+            response.setHeader("Vary", "X-API-Key");
+            return response;
+        });
+
+        execute(makeRequestWithSensitiveHeader("super-secret"));
+        execute(makeRequestWithSensitiveHeader("super-secret"));
+
+        Mockito.verify(mockExecChain, Mockito.times(2)).proceed(Mockito.any(), Mockito.any());
+        Assertions.assertTrue(storage.map.isEmpty());
+    }
+
     @Test
     void testResponseToRequestWithNoStoreIsNotCached() throws Exception {
         final ClassicHttpRequest req = HttpTestUtils.makeDefaultRequest();

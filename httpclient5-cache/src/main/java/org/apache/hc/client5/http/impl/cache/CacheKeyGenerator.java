@@ -304,12 +304,16 @@ public class CacheKeyGenerator implements Resolver<URI, String> {
                         buf.append("&");
                     }
                     buf.append(PercentCodec.encode(h, StandardCharsets.UTF_8)).append("=");
+                    final boolean sensitive = CacheSupport.isSensitive(request, h);
                     final AtomicBoolean firstToken = new AtomicBoolean();
                     normalizeElements(request, h, t -> {
                         if (!firstToken.compareAndSet(false, true)) {
                             buf.append(",");
                         }
-                        buf.append(PercentCodec.encode(t, StandardCharsets.UTF_8));
+                        // The key is stored and logged: do not expose the value of a sensitive header
+                        buf.append(sensitive ?
+                                generateContentDigest(null, t.getBytes(StandardCharsets.UTF_8)) :
+                                PercentCodec.encode(t, StandardCharsets.UTF_8));
                     });
                 });
         buf.append("}");
