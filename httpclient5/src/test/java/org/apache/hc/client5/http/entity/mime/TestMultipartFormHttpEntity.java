@@ -131,4 +131,20 @@ class TestMultipartFormHttpEntity {
         Assertions.assertEquals(-1, entity.getContentLength());
     }
 
+    @Test
+    void testNonRepeatableWithKnownLength() throws Exception {
+        final byte[] content = "blah blah".getBytes();
+        final HttpEntity entity = MultipartEntityBuilder.create()
+            .addPart("p1", new InputStreamBody(
+                new ByteArrayInputStream(content), ContentType.DEFAULT_BINARY, "file", content.length))
+            .build();
+        Assertions.assertFalse(entity.isRepeatable());
+        Assertions.assertFalse(entity.isChunked());
+        Assertions.assertTrue(entity.isStreaming());
+
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        entity.writeTo(out);
+        Assertions.assertEquals(out.size(), entity.getContentLength());
+    }
+
 }

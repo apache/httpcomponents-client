@@ -47,6 +47,7 @@ class MultipartFormEntity implements HttpEntity {
     private final AbstractMultipartFormat multipart;
     private final ContentType contentType;
     private final long contentLength;
+    private final boolean repeatable;
 
     MultipartFormEntity(
             final AbstractMultipartFormat multipart,
@@ -56,6 +57,8 @@ class MultipartFormEntity implements HttpEntity {
         this.multipart = multipart;
         this.contentType = contentType;
         this.contentLength = contentLength;
+        this.repeatable = contentLength != -1
+                && multipart.getParts().stream().noneMatch(part -> part.getBody() instanceof InputStreamBody);
     }
 
     AbstractMultipartFormat getMultipart() {
@@ -64,12 +67,12 @@ class MultipartFormEntity implements HttpEntity {
 
     @Override
     public boolean isRepeatable() {
-        return this.contentLength != -1;
+        return this.repeatable;
     }
 
     @Override
     public boolean isChunked() {
-        return !isRepeatable();
+        return this.contentLength == -1;
     }
 
     @Override
