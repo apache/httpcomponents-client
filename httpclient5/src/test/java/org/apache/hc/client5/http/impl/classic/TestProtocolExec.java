@@ -46,12 +46,18 @@ import org.apache.hc.client5.http.classic.ExecChain;
 import org.apache.hc.client5.http.classic.ExecRuntime;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.cookie.BasicCookieStore;
+import org.apache.hc.client5.http.cookie.CookieSpecFactory;
+import org.apache.hc.client5.http.cookie.StandardCookieSpec;
 import org.apache.hc.client5.http.entity.EntityBuilder;
 import org.apache.hc.client5.http.impl.RequestSupport;
 import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
 import org.apache.hc.client5.http.impl.auth.CredentialsProviderBuilder;
+import org.apache.hc.client5.http.impl.cookie.IgnoreCookieSpecFactory;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.protocol.RequestAddCookies;
+import org.apache.hc.client5.http.protocol.RequestPath;
 import org.apache.hc.core5.function.Factory;
 import org.apache.hc.core5.function.Supplier;
 import org.apache.hc.core5.http.ClassicHttpRequest;
@@ -62,6 +68,8 @@ import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.ProtocolException;
+import org.apache.hc.core5.http.config.Lookup;
+import org.apache.hc.core5.http.config.RegistryBuilder;
 import org.apache.hc.core5.http.io.support.ClassicResponseBuilder;
 import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.junit.jupiter.api.Assertions;
@@ -580,6 +588,35 @@ class TestProtocolExec {
         final ArgumentCaptor<ClassicHttpRequest> captor = ArgumentCaptor.forClass(ClassicHttpRequest.class);
         Mockito.verify(chain, Mockito.times(2)).proceed(captor.capture(), Mockito.same(scope));
         Assertions.assertNotNull(captor.getAllValues().get(1).getFirstHeader(HttpHeaders.PROXY_AUTHORIZATION));
+    }
+
+    @Test
+    void testProductionConstructorSharesRequestPathWithCookieInterceptor() throws Exception {
+        final ProtocolExec productionExec = new ProtocolExec(targetAuthStrategy, proxyAuthStrategy, null, false);
+        final HttpRoute route = new HttpRoute(target);
+        final ClassicHttpRequest request = new HttpGet("/aaaa/bbbb");
+        final HttpClientContext context = HttpClientContext.create();
+        context.setRoute(route);
+        context.setAuthCache(null);
+        context.setCookieStore(new BasicCookieStore());
+        final Lookup<CookieSpecFactory> cookieSpecRegistry = RegistryBuilder.<CookieSpecFactory>create()
+                .register(StandardCookieSpec.STRICT, new IgnoreCookieSpecFactory())
+                .build();
+        context.setCookieSpecRegistry(cookieSpecRegistry);
+
+        final ExecChain.Scope scope = new ExecChain.Scope("test", route, request, execRuntime, context);
+        Mockito.when(chain.proceed(
+                Mockito.same(request),
+                Mockito.any())).thenReturn(new BasicClassicHttpResponse(200));
+
+        productionExec.execute(request, scope, chain);
+
+        final RequestPath requestPath = context.getRequestPath();
+        Assertions.assertNotNull(requestPath);
+
+        RequestAddCookies.INSTANCE.process(request, null, context);
+
+        Assertions.assertSame(requestPath, context.getRequestPath());
     }
 
 }

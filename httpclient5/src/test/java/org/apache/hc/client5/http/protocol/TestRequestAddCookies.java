@@ -704,5 +704,24 @@ class TestRequestAddCookies {
         }
     }
 
+    @Test
+    void testCookieOriginPathPerRequestWithSharedContext() throws Exception {
+        final HttpRoute route = new HttpRoute(this.target, null, false);
+        final HttpClientContext context = HttpClientContext.create();
+        context.setRoute(route);
+        context.setCookieStore(new BasicCookieStore());
+        context.setCookieSpecRegistry(this.cookieSpecRegistry);
+
+        final HttpRequest request1 = new BasicHttpRequest("GET", "/stuff/../private/data");
+        RequestAddCookies.INSTANCE.process(request1, null, context);
+        Assertions.assertEquals("/private/data", context.getCookieOrigin().getPath());
+        Assertions.assertNotNull(context.getRequestPath());
+        Assertions.assertEquals(context.getCookieOrigin().getPath(), context.getRequestPath().getNormalized());
+
+        final HttpRequest request2 = new BasicHttpRequest("GET", "/other");
+        RequestAddCookies.INSTANCE.process(request2, null, context);
+        Assertions.assertEquals("/other", context.getCookieOrigin().getPath());
+        Assertions.assertEquals(context.getCookieOrigin().getPath(), context.getRequestPath().getNormalized());
+    }
 
 }

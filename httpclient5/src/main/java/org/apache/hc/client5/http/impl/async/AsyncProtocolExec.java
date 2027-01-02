@@ -43,10 +43,10 @@ import org.apache.hc.client5.http.auth.ChallengeType;
 import org.apache.hc.client5.http.auth.MalformedChallengeException;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
-import org.apache.hc.client5.http.impl.RequestSupport;
 import org.apache.hc.client5.http.impl.auth.AuthCacheKeeper;
 import org.apache.hc.client5.http.impl.auth.AuthenticationHandler;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.client5.http.protocol.RequestPath;
 import org.apache.hc.core5.annotation.Contract;
 import org.apache.hc.core5.annotation.Internal;
 import org.apache.hc.core5.annotation.ThreadingBehavior;
@@ -86,9 +86,6 @@ public final class AsyncProtocolExec implements AsyncExecChainHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(AsyncProtocolExec.class);
 
-    private static final Factory<HttpRequest, Supplier<String>> DEFAULT_PREFIX_EXTRACTOR_FACTORY = r ->
-            RequestSupport.pathPrefixSupplier(r.getPath());
-
     private final AuthenticationStrategy targetAuthStrategy;
     private final AuthenticationStrategy proxyAuthStrategy;
     private final AuthenticationHandler authenticator;
@@ -106,7 +103,7 @@ public final class AsyncProtocolExec implements AsyncExecChainHandler {
         this.proxyAuthStrategy = Args.notNull(proxyAuthStrategy, "Proxy authentication strategy");
         this.authenticator = new AuthenticationHandler();
         this.schemePortResolver = schemePortResolver != null ? schemePortResolver : DefaultSchemePortResolver.INSTANCE;
-        this.prefixExtractorFactory = prefixExtractorFactory != null ? prefixExtractorFactory : DEFAULT_PREFIX_EXTRACTOR_FACTORY;
+        this.prefixExtractorFactory = prefixExtractorFactory;
         this.authCacheKeeper = authCachingDisabled ? null : new AuthCacheKeeper(this.schemePortResolver);
     }
 
@@ -115,7 +112,7 @@ public final class AsyncProtocolExec implements AsyncExecChainHandler {
             final AuthenticationStrategy proxyAuthStrategy,
             final SchemePortResolver schemePortResolver,
             final boolean authCachingDisabled) {
-        this(targetAuthStrategy, proxyAuthStrategy, schemePortResolver, DEFAULT_PREFIX_EXTRACTOR_FACTORY, authCachingDisabled);
+        this(targetAuthStrategy, proxyAuthStrategy, schemePortResolver, null, authCachingDisabled);
     }
 
     @Override
@@ -164,7 +161,9 @@ public final class AsyncProtocolExec implements AsyncExecChainHandler {
                 request.getScheme(),
                 authority.getHostName(),
                 schemePortResolver.resolve(request.getScheme(), authority));
-        final Supplier<String> pathPrefixSupplier = prefixExtractorFactory.create(request);
+        final Supplier<String> pathPrefixSupplier = prefixExtractorFactory != null ?
+                prefixExtractorFactory.create(request) :
+                RequestPath.of(clientContext, request)::getPathPrefix;
         final AuthExchange targetAuthExchange = clientContext.getAuthExchange(target);
         final AuthExchange proxyAuthExchange = proxy != null ? clientContext.getAuthExchange(proxy) : new AuthExchange();
 
