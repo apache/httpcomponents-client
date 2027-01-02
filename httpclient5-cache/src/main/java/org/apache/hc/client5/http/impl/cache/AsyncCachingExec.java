@@ -320,7 +320,34 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
             cacheStatus.forward(CacheSupport.isMethodCacheSupported(request.getMethod())
                     ? CacheStatus.ForwardReason.BYPASS
                     : CacheStatus.ForwardReason.METHOD);
-            chain.proceed(request, entityProducer, scope, asyncExecCallback);
+            // The content is not needed to find the entries invalidated by the exchange
+            final SimpleHttpRequest requestHead = SimpleRequestBuilder.copy(request).build();
+            chain.proceed(request, entityProducer, scope, new AsyncExecCallback() {
+
+                @Override
+                public AsyncDataConsumer handleResponse(
+                        final HttpResponse response,
+                        final EntityDetails entityDetails) throws HttpException, IOException {
+                    evictInvalidatedEntries(exchangeId, target, requestHead, response);
+                    return asyncExecCallback.handleResponse(response, entityDetails);
+                }
+
+                @Override
+                public void handleInformationResponse(final HttpResponse response) throws HttpException, IOException {
+                    asyncExecCallback.handleInformationResponse(response);
+                }
+
+                @Override
+                public void completed() {
+                    asyncExecCallback.completed();
+                }
+
+                @Override
+                public void failed(final Exception cause) {
+                    asyncExecCallback.failed(cause);
+                }
+
+            });
             return;
         }
 
@@ -346,7 +373,7 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
             cacheStatus.forward(CacheSupport.isMethodCacheSupported(cacheRequest.getMethod())
                     ? CacheStatus.ForwardReason.BYPASS
                     : CacheStatus.ForwardReason.METHOD);
-            callChain(cacheRequest, scope, chain, asyncExecCallback);
+            callBackend(requestCacheControl, target, cacheRequest, scope, chain, asyncExecCallback);
             return;
         }
 
@@ -738,6 +765,28 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
         return hit != null && suitabilityChecker.requestMethodMatch(request, hit.entry) ? hit : null;
     }
 
+    private void evictInvalidatedEntries(
+            final String exchangeId, final HttpHost target, final SimpleHttpRequest request, final HttpResponse response) {
+        responseCache.evictInvalidatedEntries(target, request, response, new FutureCallback<Boolean>() {
+
+            @Override
+            public void completed(final Boolean result) {
+            }
+
+            @Override
+            public void failed(final Exception ex) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("{} unable to flush invalidated entries from cache", exchangeId, ex);
+                }
+            }
+
+            @Override
+            public void cancelled() {
+            }
+
+        });
+    }
+
     class BackendResponseHandler implements AsyncExecCallback {
 
         private final RequestCacheControl requestCacheControl;
@@ -772,24 +821,7 @@ class AsyncCachingExec extends CachingExecBase implements AsyncExecChainHandler 
                 final HttpResponse backendResponse,
                 final EntityDetails entityDetails) throws HttpException, IOException {
             final String exchangeId = scope.exchangeId;
-            responseCache.evictInvalidatedEntries(target, request, backendResponse, new FutureCallback<Boolean>() {
-
-                @Override
-                public void completed(final Boolean result) {
-                }
-
-                @Override
-                public void failed(final Exception ex) {
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("{} unable to flush invalidated entries from cache", exchangeId, ex);
-                    }
-                }
-
-                @Override
-                public void cancelled() {
-                }
-
-            });
+            evictInvalidatedEntries(exchangeId, target, request, backendResponse);
             if (isResponseTooBig(entityDetails)) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("{} backend response is known to be too big", exchangeId);

@@ -56,6 +56,7 @@ import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.http.message.BasicHttpResponse;
 import org.apache.hc.core5.http.nio.AsyncDataConsumer;
+import org.apache.hc.core5.http.nio.entity.StringAsyncEntityProducer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -249,6 +250,39 @@ class TestAsyncCachingExecChain {
         final ArgumentCaptor<HttpResponse> captor = ArgumentCaptor.forClass(HttpResponse.class);
         Mockito.verify(callback).handleResponse(captor.capture(), Mockito.any());
         Assertions.assertEquals(HttpStatus.SC_NOT_MODIFIED, captor.getValue().getCode());
+    }
+
+    private void testUnsafeRequestInvalidatesCacheEntry(final Method method, final String requestContent) throws Exception {
+        final Instant now = Instant.now();
+        final HttpHost target = new HttpHost("foo.example.com", 80);
+
+        executeWithBackendResponse(makeRequest(Method.GET), makeResponse(HttpStatus.SC_OK, now), "old content");
+
+        Mockito.reset(chain, callback);
+        impl.execute(makeRequest(method), requestContent != null ? new StringAsyncEntityProducer(requestContent) : null,
+                new AsyncExecChain.Scope("test", new HttpRoute(target), makeRequest(method), dependency, context, execRuntime,
+                        null, new AtomicInteger()), chain, callback);
+        final ArgumentCaptor<AsyncExecCallback> captor = ArgumentCaptor.forClass(AsyncExecCallback.class);
+        Mockito.verify(chain).proceed(Mockito.any(), Mockito.any(), Mockito.any(), captor.capture());
+        captor.getValue().handleResponse(new BasicHttpResponse(HttpStatus.SC_NO_CONTENT), null);
+        captor.getValue().completed();
+        Mockito.verify(callback).completed();
+
+        Mockito.reset(chain);
+        impl.execute(makeRequest(Method.GET), null, new AsyncExecChain.Scope(
+                "test", new HttpRoute(target), makeRequest(Method.GET), dependency, context, execRuntime,
+                null, new AtomicInteger()), chain, callback);
+        Mockito.verify(chain).proceed(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    void testUnsafeRequestWithContentInvalidatesCacheEntry() throws Exception {
+        testUnsafeRequestInvalidatesCacheEntry(Method.PUT, "new content");
+    }
+
+    @Test
+    void testUnsafeRequestWithoutContentInvalidatesCacheEntry() throws Exception {
+        testUnsafeRequestInvalidatesCacheEntry(Method.DELETE, null);
     }
 
 }
