@@ -773,7 +773,9 @@ class TestDigestScheme {
         Assertions.assertEquals("realm1", table.get("realm"));
         Assertions.assertEquals("/", table.get("uri"));
         Assertions.assertEquals("f2a3f18799759d4f1a1c068b92b573cb", table.get("nonce"));
-        Assertions.assertEquals("3b6561ceb73e5ffe9314a695179f23f9", table.get("response"));
+        // The response is calculated from the plain username
+        Assertions.assertEquals("username:realm1:password", authscheme.getA1());
+        Assertions.assertEquals("e95a7ddf37c2eab009568b1ed134f89a", table.get("response"));
     }
 
     private static String bytesToHex(final byte[] bytes) {
